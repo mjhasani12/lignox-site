@@ -1,0 +1,179 @@
+/* LignoX 360 — chart options (Apache ECharts) + accessible table fallbacks.
+   Every series is built ONLY from the result object of the respondent's own answers. */
+(function (root) {
+  "use strict";
+  const C = { blue: "#2f7bff", blue2: "#5b9bff", cyan: "#2ad1f5", gold: "#bd9055", goldL: "#e2bd85", ink: "#0b1424", muted: "#4b586b", line: "rgba(11,20,36,.12)", light: "#e6ebf2", sky: "#9fc2ff", brown: "#8a6130" };
+  const FONT = "Vazirmatn, Tahoma, sans-serif";
+  const fa = n => (n == null ? "—" : Number(n).toLocaleString("fa-IR"));
+  const base = () => ({ textStyle: { fontFamily: FONT, color: C.ink }, animation: false, tooltip: { textStyle: { fontFamily: FONT }, confine: true },
+    toolbox: { right: 6, top: 0, feature: { saveAsImage: { title: "ذخیره تصویر", pixelRatio: 2, name: "LignoX-360-chart" } } } });
+  const BANDCOL = [[20, C.brown], [40, C.gold], [60, C.goldL], [80, C.sky], [101, C.blue]];
+  const bandColor = v => (v == null ? "#d5dbe4" : BANDCOL.find(([hi]) => v < hi)[1]);
+  const short = s => (s.length > 14 ? s.slice(0, 13) + "…" : s);
+
+  function domainsOk(r) { return Object.values(r.domains).filter(d => d.status === "ok"); }
+
+  const opts = {
+    radar(r, compact) {
+      const ds = domainsOk(r); if (ds.length < 3) return null;
+      return Object.assign(base(), {
+        legend: { bottom: 0, data: ["وضعیت فعلی", "هدف انتخاب‌شده"], textStyle: { fontFamily: FONT } },
+        radar: { indicator: ds.map(d => ({ name: compact ? short(d.name) : d.name, max: 100 })), radius: compact ? "58%" : "64%", center: ["50%", "50%"],
+          axisName: { color: C.muted, fontFamily: FONT, fontSize: compact ? 9 : 10.5 }, nameGap: 6, splitArea: { areaStyle: { color: ["#fff", "#f5f7fa"] } }, splitLine: { lineStyle: { color: C.line } }, axisLine: { lineStyle: { color: C.line } } },
+        series: [{ type: "radar", data: [
+          { name: "وضعیت فعلی", value: ds.map(d => d.score), areaStyle: { color: "rgba(47,123,255,.18)" }, lineStyle: { color: C.blue, width: 2 }, itemStyle: { color: C.blue }, symbolSize: 4 },
+          { name: "هدف انتخاب‌شده", value: ds.map(() => r.target.score), lineStyle: { color: C.gold, type: "dashed", width: 1.6 }, itemStyle: { color: C.gold }, symbol: "none" }] }]
+      });
+    },
+    heatmap(r, compact) {
+      const dims = [["define", "تعریف و مستندسازی"], ["measure", "اندازه‌گیری"], ["execute", "اجرا و هماهنگی"], ["improve", "بهبود و یادگیری"]];
+      const ds = Object.values(r.domains).filter(d => d.status !== "na"); if (!ds.length) return null;
+      const data = []; ds.forEach((d, y) => dims.forEach(([k], x) => { const v = d.dims[k]; data.push([x, y, v == null ? "-" : Math.round(v)]); }));
+      return Object.assign(base(), {
+        grid: { left: compact ? 110 : 150, right: 16, top: 34, bottom: 60 },
+        xAxis: { type: "category", data: compact ? ["تعریف", "اندازه‌گیری", "اجرا", "بهبود"] : dims.map(d => d[1]), position: "top", axisLabel: { fontFamily: FONT, fontSize: compact ? 9 : 11, color: C.muted, interval: 0 }, splitArea: { show: true } },
+        yAxis: { type: "category", data: ds.map(d => d.name), inverse: true, axisLabel: { fontFamily: FONT, fontSize: compact ? 9.5 : 11, color: C.ink } },
+        visualMap: { type: "piecewise", orient: "horizontal", left: "center", bottom: 0, textStyle: { fontFamily: FONT, fontSize: 10 },
+          pieces: [{ min: 0, max: 19.99, label: "بحرانی", color: C.brown }, { min: 20, max: 39.99, label: "ضعیف", color: C.gold }, { min: 40, max: 59.99, label: "نیازمند بهبود", color: C.goldL },
+            { min: 60, max: 79.99, label: "مناسب", color: C.sky }, { min: 80, max: 100, label: "بالغ", color: C.blue }] },
+        tooltip: { formatter: p => `${ds[p.value[1]].name} — ${dims[p.value[0]][1]}: ${p.value[2] === "-" ? "بدون داده" : fa(p.value[2])}` },
+        series: [{ type: "heatmap", data, label: { show: true, fontFamily: FONT, fontSize: compact ? 9 : 10, color: "#0b1424", formatter: p => (p.value[2] === "-" ? "—" : fa(p.value[2])) },
+          itemStyle: { borderColor: "#fff", borderWidth: 2 }, emphasis: { itemStyle: { borderColor: C.ink } } }]
+      });
+    },
+    gap(r, compact) {
+      const ds = domainsOk(r).map(d => ({ name: d.name, gap: Math.max(0, r.target.score - d.score), score: d.score })).sort((a, b) => a.gap - b.gap);
+      if (!ds.length) return null;
+      return Object.assign(base(), {
+        grid: { left: compact ? 108 : 140, right: 40, top: 20, bottom: 24 },
+        xAxis: { type: "value", max: 100, axisLabel: { fontFamily: FONT, formatter: v => fa(v) }, splitLine: { lineStyle: { color: C.line } } },
+        yAxis: { type: "category", data: ds.map(d => d.name), axisLabel: { fontFamily: FONT, fontSize: compact ? 9.5 : 11 } },
+        tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: p => `${p[0].name}<br/>وضعیت فعلی: ${fa(ds[p[0].dataIndex].score)}<br/>هدف: ${fa(r.target.score)}<br/>شکاف: ${fa(ds[p[0].dataIndex].gap)}` },
+        series: [{ type: "bar", data: ds.map(d => ({ value: d.gap, itemStyle: { color: d.gap >= 40 ? C.gold : d.gap >= 20 ? C.goldL : C.sky, borderRadius: [0, 4, 4, 0] } })), barWidth: compact ? 8 : 12,
+          label: { show: true, position: "right", fontFamily: FONT, fontSize: 10, formatter: p => fa(p.value) } }]
+      });
+    },
+    maturity(r) {
+      if (r.maturity.level == null) return null;
+      const names = ["واکنشی", "ابتدایی و وابسته به افراد", "استانداردشده", "مدیریت‌شده و داده‌محور", "بهینه‌شده و هوشمند"];
+      return Object.assign(base(), {
+        grid: { left: 12, right: 12, top: 30, bottom: 64, containLabel: false },
+        xAxis: { type: "category", data: names.map((n, i) => `سطح ${fa(i + 1)}\n${n}`), axisLabel: { fontFamily: FONT, fontSize: 10, interval: 0, lineHeight: 15, width: 90, overflow: "break" } },
+        yAxis: { show: false, max: 5.6 },
+        series: [{ type: "bar", data: names.map((_, i) => ({ value: i + 1, itemStyle: { color: i + 1 === r.maturity.level ? C.blue : i + 1 === r.target.level ? "rgba(189,144,85,.45)" : "#e6ebf2", borderRadius: [6, 6, 0, 0] } })),
+          barWidth: "62%", label: { show: true, position: "top", fontFamily: FONT, fontSize: 11, formatter: p => (p.dataIndex + 1 === r.maturity.level ? "وضعیت فعلی" : p.dataIndex + 1 === r.target.level ? "هدف" : "") } }]
+      });
+    },
+    erpMatrix(r) {
+      const n = r.indices.ENI.value, e = r.indices.ERI.value; if (n == null || e == null) return null;
+      return Object.assign(base(), {
+        grid: { left: 56, right: 20, top: 26, bottom: 50 },
+        xAxis: { name: "آمادگی استقرار ERP (ERI)", nameLocation: "middle", nameGap: 30, min: 0, max: 100, nameTextStyle: { fontFamily: FONT }, axisLabel: { formatter: v => fa(v) }, splitLine: { show: false } },
+        yAxis: { name: "ضرورت ERP (ENI)", nameLocation: "middle", nameGap: 38, min: 0, max: 100, nameTextStyle: { fontFamily: FONT }, axisLabel: { formatter: v => fa(v) }, splitLine: { show: false } },
+        series: [{ type: "scatter", symbolSize: 18, itemStyle: { color: C.blue, borderColor: "#fff", borderWidth: 2 }, data: [[e, n]],
+          label: { show: true, position: "top", fontFamily: FONT, fontWeight: 700, formatter: "سازمان شما" },
+          markArea: { silent: true, label: { fontFamily: FONT, fontSize: 10.5, color: C.muted }, data: [
+            [{ xAxis: 0, yAxis: 50, name: "ضروری، اما آماده نیست", itemStyle: { color: "rgba(189,144,85,.10)" } }, { xAxis: 50, yAxis: 100 }],
+            [{ xAxis: 50, yAxis: 50, name: "ضروری و آماده", itemStyle: { color: "rgba(47,123,255,.08)" } }, { xAxis: 100, yAxis: 100 }],
+            [{ xAxis: 0, yAxis: 0, name: "نه ضروری، نه آماده", itemStyle: { color: "rgba(11,20,36,.03)" } }, { xAxis: 50, yAxis: 50 }],
+            [{ xAxis: 50, yAxis: 0, name: "آماده، اما ضرورت پایین", itemStyle: { color: "rgba(42,209,245,.07)" } }, { xAxis: 100, yAxis: 50 }]] } }]
+      });
+    },
+    fit(r, compact) {
+      const ns = r.fit.needs; if (!ns.length || r.fit.code === "INSUFFICIENT") return null;
+      const col = { Available: C.blue, Beta: C.cyan, Partial: C.goldL };
+      return Object.assign(base(), {
+        grid: { left: compact ? 130 : 170, right: 70, top: 16, bottom: 24 },
+        xAxis: { type: "value", max: 100, axisLabel: { formatter: v => fa(v) + "٪" }, splitLine: { lineStyle: { color: C.line } } },
+        yAxis: { type: "category", inverse: true, data: ns.map(n => (n.critical ? "★ " : "") + n.name), axisLabel: { fontFamily: FONT, fontSize: compact ? 9.5 : 11 } },
+        tooltip: { formatter: p => `${ns[p.dataIndex].name}<br/>وضعیت در LignoX: ${ns[p.dataIndex].statusLabel}<br/>پوشش محاسبه‌شده: ${fa(Math.round(ns[p.dataIndex].coverage * 100))}٪` },
+        series: [{ type: "bar", barWidth: compact ? 9 : 12, data: ns.map(n => ({ value: Math.round(n.coverage * 100), itemStyle: { color: col[n.status] || "#c7ced9", borderRadius: [0, 4, 4, 0] } })),
+          label: { show: true, position: "right", fontFamily: FONT, fontSize: 10, formatter: p => ns[p.dataIndex].statusLabel } }]
+      });
+    },
+    confidence(r) {
+      const v = r.confidence.value;
+      return Object.assign(base(), { series: [{ type: "gauge", startAngle: 200, endAngle: -20, min: 0, max: 100, radius: "92%", center: ["50%", "60%"],
+        progress: { show: true, width: 14, itemStyle: { color: v >= 75 ? C.blue : v >= 50 ? C.goldL : C.gold } }, axisLine: { lineStyle: { width: 14, color: [[1, "#e6ebf2"]] } },
+        axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, pointer: { show: false }, anchor: { show: false },
+        title: { show: true, offsetCenter: [0, "34%"], fontFamily: FONT, fontSize: 12, color: C.muted },
+        detail: { valueAnimation: false, offsetCenter: [0, "-4%"], fontFamily: FONT, fontSize: 30, fontWeight: 800, color: C.ink, formatter: x => fa(Math.round(x)) },
+        data: [{ value: v, name: "اطمینان: " + r.confidence.level }] }] });
+    },
+    pareto(r) {
+      const fs = r.findings.slice(0, 10); if (fs.length < 2) return null;
+      const tot = fs.reduce((s, f) => s + f.severity, 0); let acc = 0;
+      const cum = fs.map(f => Math.round(((acc += f.severity) / tot) * 100));
+      return Object.assign(base(), {
+        grid: { left: 40, right: 44, top: 30, bottom: 80 },
+        legend: { top: 0, textStyle: { fontFamily: FONT }, data: ["شدت عارضه", "سهم تجمعی"] },
+        xAxis: { type: "category", data: fs.map(f => f.domainName), axisLabel: { fontFamily: FONT, fontSize: 10, interval: 0, rotate: 35 } },
+        yAxis: [{ type: "value", max: 100, axisLabel: { formatter: v => fa(v) } }, { type: "value", max: 100, axisLabel: { formatter: v => fa(v) + "٪" }, splitLine: { show: false } }],
+        series: [{ name: "شدت عارضه", type: "bar", data: fs.map(f => f.severity), itemStyle: { color: C.gold, borderRadius: [4, 4, 0, 0] }, barWidth: "50%" },
+          { name: "سهم تجمعی", type: "line", yAxisIndex: 1, data: cum, itemStyle: { color: C.blue }, lineStyle: { color: C.blue } }]
+      });
+    },
+    impactUrgency(r) {
+      const fs = r.findings; if (!fs.length) return null;
+      return Object.assign(base(), {
+        grid: { left: 50, right: 20, top: 20, bottom: 50 },
+        xAxis: { name: "فوریت (برآورد مدل)", nameLocation: "middle", nameGap: 30, min: 0, max: 100, nameTextStyle: { fontFamily: FONT }, axisLabel: { formatter: v => fa(v) }, splitLine: { lineStyle: { color: C.line } } },
+        yAxis: { name: "شدت اثر", nameLocation: "middle", nameGap: 34, min: 0, max: 100, nameTextStyle: { fontFamily: FONT }, axisLabel: { formatter: v => fa(v) }, splitLine: { lineStyle: { color: C.line } } },
+        tooltip: { formatter: p => `${fs[p.dataIndex].title}<br/>اثر: ${fa(p.value[1])} · فوریت: ${fa(p.value[0])}` },
+        series: [{ type: "scatter", symbolSize: 14, data: fs.map(f => [f.urgency, f.impactScore]), itemStyle: { color: C.gold, borderColor: "#fff" },
+          label: { show: true, position: "right", fontFamily: FONT, fontSize: 9.5, formatter: p => fs[p.dataIndex].domainName },
+          markLine: { silent: true, symbol: "none", lineStyle: { color: C.line, type: "dashed" }, data: [{ xAxis: 50 }, { yAxis: 50 }], label: { show: false } } }]
+      });
+    },
+    solutions(r, types) {
+      const d = r.solutionsDistribution, keys = Object.keys(d); if (!keys.length) return null;
+      const tot = keys.reduce((s, k) => s + d[k], 0);
+      const pal = [C.blue, C.gold, C.cyan, C.goldL, C.sky, C.blue2, C.brown, "#8a96a8", "#16a3d9"];
+      return Object.assign(base(), {
+        tooltip: { formatter: p => `${p.name}: ${fa(Math.round((p.value / tot) * 100))}٪ از اقدامات پیشنهادی` },
+        legend: { bottom: 0, textStyle: { fontFamily: FONT, fontSize: 10.5 } },
+        series: [{ type: "pie", radius: ["40%", "66%"], center: ["50%", "44%"], data: keys.map((k, i) => ({ name: types[k] || k, value: d[k], itemStyle: { color: pal[i % pal.length] } })),
+          label: { fontFamily: FONT, fontSize: 10.5, formatter: p => fa(Math.round(p.percent)) + "٪" } }]
+      });
+    },
+    alternatives(r) {
+      const a = r.alternatives; if (!a.length) return null;
+      return Object.assign(base(), {
+        grid: { left: 130, right: 90, top: 10, bottom: 24 },
+        xAxis: { type: "value", max: 100, show: false },
+        yAxis: { type: "category", inverse: true, data: a.map(x => x.name), axisLabel: { fontFamily: FONT, fontSize: 11 } },
+        series: [{ type: "bar", barWidth: 12, data: a.map(x => ({ value: x.value, itemStyle: { color: x.value >= 80 ? C.blue : x.value >= 55 ? C.sky : x.value >= 30 ? C.goldL : "#d5dbe4", borderRadius: [0, 4, 4, 0] } })),
+          label: { show: true, position: "right", fontFamily: FONT, fontSize: 10.5, formatter: p => a[p.dataIndex].suitability } }]
+      });
+    }
+  };
+
+  /* table fallbacks (also used in the PDF) */
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const tables = {
+    domains(r) {
+      return `<table class="rt"><thead><tr><th>حوزه</th><th>امتیاز</th><th>وضعیت</th><th>هدف</th><th>شکاف</th></tr></thead><tbody>${Object.values(r.domains).filter(d => d.status !== "na").map(d =>
+        `<tr><td>${esc(d.name)}</td><td>${d.status === "ok" ? fa(d.score) : "اطلاعات ناکافی"}</td><td>${esc(d.band || "—")}</td><td>${fa(r.target.score)}</td><td>${d.status === "ok" ? fa(Math.max(0, r.target.score - d.score)) : "—"}</td></tr>`).join("")}</tbody></table>`;
+    },
+    heatmap(r) {
+      const dims = [["define", "تعریف"], ["measure", "اندازه‌گیری"], ["execute", "اجرا"], ["improve", "بهبود"]];
+      return `<table class="rt"><thead><tr><th>حوزه</th>${dims.map(d => `<th>${d[1]}</th>`).join("")}</tr></thead><tbody>${Object.values(r.domains).filter(d => d.status !== "na").map(d =>
+        `<tr><td>${esc(d.name)}</td>${dims.map(([k]) => `<td style="background:${bandColor(d.dims[k])}22">${d.dims[k] == null ? "—" : fa(Math.round(d.dims[k]))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    },
+    fit(r) {
+      if (!r.fit.needs.length) return `<p class="muted">نیاز نرم‌افزاری مشخصی برای سنجش تناسب تشخیص داده نشد.</p>`;
+      return `<table class="rt"><thead><tr><th>نیاز</th><th>منشأ</th><th>وضعیت در LignoX</th><th>پوشش محاسبه‌شده</th></tr></thead><tbody>${r.fit.needs.map(n =>
+        `<tr><td>${n.critical ? "★ " : ""}${esc(n.name)}</td><td>${esc(n.from.join("، "))}</td><td>${esc(n.statusLabel)}</td><td>${fa(Math.round(n.coverage * 100))}٪</td></tr>`).join("")}</tbody></table>`;
+    },
+    findings(r) {
+      if (!r.findings.length) return `<p class="muted">عارضه‌ای با شدت قابل توجه در پاسخ‌ها دیده نشد.</p>`;
+      return `<table class="rt"><thead><tr><th>عارضه</th><th>شدت</th><th>اثر</th><th>فوریت</th><th>اطمینان</th></tr></thead><tbody>${r.findings.map(f =>
+        `<tr><td>${esc(f.title)}</td><td>${fa(f.severity)}</td><td>${fa(f.impactScore)}</td><td>${fa(f.urgency)}</td><td>${esc(f.confidenceLabel)}</td></tr>`).join("")}</tbody></table>`;
+    },
+    alternatives(r) {
+      return `<table class="rt"><thead><tr><th>گزینه</th><th>تناسب</th><th>توضیح</th></tr></thead><tbody>${r.alternatives.map(a => `<tr><td>${esc(a.name)}</td><td>${esc(a.suitability)}</td><td>${esc(a.reason)}</td></tr>`).join("")}</tbody></table>`;
+    }
+  };
+
+  root.LX360Charts = { opts, tables, fa, esc, bandColor, C, FONT };
+})(typeof self !== "undefined" ? self : this);

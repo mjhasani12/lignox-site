@@ -1,0 +1,30 @@
+# Test report — v2 P0 (2026-12-06)
+
+## Automated
+- `node --test _tests/360/*.test.js` → **18/18 pass** (normalisation & reverse scoring, «نمی‌دانم» lowers confidence not score, «نامرتبط» excluded, conditional skips, «اطلاعات ناکافی», Planned/Unverified never counted as coverage, JSON schema/§14 fields, all JS parses, 10 validation scenarios, phone/email validation).
+- `python3 _tools/linkcheck.py` → **37 HTML pages, 3,283 internal href/src refs, 0 broken** (including anchors).
+- Headless Chromium smoke of all 36 routes: **0 JS errors, 0 failed/4xx requests.**
+
+## §45 validation scenarios (engine output)
+- S1 : ERP=NOT_NEEDED FIT=NO_FIT ENI=22 ERI=75 LFI=null DCI=100 lead=Not Suitable SOS=7 COS=16
+- S2 : ERP=PREPARE_FIRST FIT=PREPARE ENI=71 ERI=39 LFI=76 DCI=100 lead=Consulting Lead SOS=41 COS=57
+- S3 : ERP=KEEP_ERP FIT=PREPARE ENI=48 ERI=39 LFI=100 DCI=100 lead=Future Opportunity SOS=40 COS=49
+- S4 : ERP=MODULAR FIT=COMPLEMENT ENI=53 ERI=73 LFI=70 DCI=92 lead=Software Lead SOS=66 COS=41
+- S5 : ERP=INTEGRATED FIT=REVIEW ENI=66 ERI=78 LFI=100 DCI=100 lead=Software Lead SOS=81 COS=42
+- S6 : ERP=PREPARE_FIRST FIT=NO_FIT ENI=49 ERI=39 LFI=null DCI=100 lead=Consulting Lead SOS=10 COS=69
+- S7 : ERP=INTEGRATED FIT=PHASED ENI=70 ERI=58 LFI=76 DCI=100 lead=Hybrid Lead SOS=70 COS=61
+- S8 : ERP=INSUFFICIENT FIT=INSUFFICIENT ENI=47 ERI=null LFI=null DCI=4 lead=Insufficient Information SOS=8 COS=41 contradictions=4
+- S9 : payload without contact fields; notifyFounder=false; not_configured when no endpoint
+- S10 : failed→queued in storage; results/PDF available; retry→sent; queue cleared
+
+Expected vs actual: S1 ERP not necessary ✔ · S2 possible ERP need + preparation + consulting (production & process) ✔ · S3 fix management, keep ERP ✔ · S4 critical missing capability (accounting) → COMPLEMENT, no full recommendation ✔ · S5 verified-capability match → REVIEW ✔ · S6 Consulting Lead ✔ · S7 Hybrid Lead ✔ · S8 low confidence (4) + contradictions + further review ✔ · S9 no contact data/internal scores in payload, nothing pretended sent ✔ · S10 failed send queued, PDF available, retry succeeds ✔.
+
+## End-to-end UI (Playwright, desktop 1440 & mobile 390)
+Intake validation → 44 questions answered through the real UI (incl. one «نمی‌دانم»), back button keeps answer, page reload mid-quiz resumes from localStorage, results with all 11 ECharts charts rendered (radar, heatmap, gap, maturity, ERP necessity×readiness, confidence, Pareto, impact×urgency, solution distribution, technology alternatives, LignoX fit), lead form without endpoint shows honest "not sent" message, report page renders and prints to a 23-page A4 PDF (header/footer, page X of Y, confidentiality line, report ID, model version, QR).
+No horizontal overflow on any tested page at 1440 or 390 (scripted check), screenshots reviewed manually.
+
+## Fixed during QA
+Chart syntax error; ECharts RTL label clipping (charts now render in an LTR box); Persian digits in generated text; middle-dot glyph after Persian digits; checkbox sizing in intake; PDF cover overflow; legacy blue-on-blue button text in light sections; misplaced try-box on home; mega-menu label spacing.
+
+## Not tested / limitations
+Real Safari iOS, Firefox, Edge and physical Android devices (only Chromium emulation). Email/DB/admin flows (no backend). Print output from browsers other than Chromium (Firefox ignores @page margin boxes → no running header/footer there).

@@ -1,0 +1,49 @@
+/* LignoX v2 — navigation (mega menu). Loaded on every page AFTER the page's inline styles.
+   Uses the existing tokens (--night, --line-d, --muted-d, --blue, --cyan …) defined in each page. */
+.v2nav{align-items:center}
+.v2nav>a,.v2nav .nv-trigger{color:var(--muted-d);font-size:15px;font-weight:500}
+.v2nav>a:hover,.v2nav .nv-trigger:hover{color:#fff;text-decoration:none}
+.v2nav>a[aria-current="page"],.v2nav .nv-trigger.is-current{color:#fff}
+.nv-item{position:relative}
+.nv-trigger{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:inherit;line-height:1.85}
+.nv-trigger svg{width:12px;height:12px;transition:transform .25s var(--ease,ease)}
+.nv-trigger[aria-expanded="true"] svg{transform:rotate(180deg)}
+.nv-trigger:focus-visible{outline:2px solid var(--cyan);outline-offset:4px;border-radius:6px}
+.nv-panel{display:none;position:absolute;top:calc(100% + 18px);inset-inline-start:-24px;z-index:70;min-width:520px;padding:22px;border-radius:18px;background:rgba(10,18,34,.98);box-shadow:0 0 0 1px var(--line-d),0 30px 60px -20px rgba(0,0,0,.8)}
+.nv-panel::before{content:"";position:absolute;inset:-18px 0 auto 0;height:18px}
+.nv-item:hover>.nv-panel,.nv-item:focus-within>.nv-panel,.nv-trigger[aria-expanded="true"]+.nv-panel{display:block}
+.nv-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+.nv-cols.one{grid-template-columns:1fr}
+.nv-h{font-size:11px;letter-spacing:.18em;color:#7f8ba0;margin:0 0 6px;padding-inline-start:10px}
+.v2nav .nv-panel a{display:block;padding:9px 10px;border-radius:10px;color:var(--text-d,#e9eef7);font-size:14.5px;font-weight:700;line-height:1.5}
+.v2nav .nv-panel a small{display:block;font-size:12.5px;font-weight:500;color:var(--muted-d)}
+.v2nav .nv-panel a:hover{background:rgba(255,255,255,.06);text-decoration:none}
+.v2nav .nv-panel a[aria-current="page"]{background:rgba(47,123,255,.14)}
+.v2nav .nv-panel .mono{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--blue-2);margin:0 0 1px;text-align:right}
+.v2nav .nv-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;margin-inline-start:6px;vertical-align:1px;background:rgba(91,155,255,.16);color:#a9c6ff}
+@media (min-width:1101px) and (max-width:1280px){.v2nav{gap:20px!important}.header-inner{gap:24px!important}}
+/* Collapse to the hamburger earlier than the legacy 860px, because the v2 menu has more items. */
+@media (max-width:1100px){
+.menu-toggle{display:inline-flex!important}
+.header-cta .btn{display:none!important}
+.header-inner{justify-content:space-between;padding:0 16px;height:64px}
+.js .main-nav.v2nav{display:none;position:fixed;inset:64px 0 0 0;background:var(--night);flex-direction:column;align-items:stretch;gap:0;padding:12px 24px 40px;margin:0;overflow:auto;z-index:65}
+.js .main-nav.v2nav.is-open{display:flex}
+.js .main-nav.v2nav>a,.js .main-nav.v2nav .nv-trigger{font-size:20px;font-weight:800;color:#fff;padding:16px 0;border-bottom:1px solid var(--line-d);display:flex;width:100%;justify-content:space-between}
+.js .main-nav.v2nav .nv-trigger svg{width:16px;height:16px}
+.js .main-nav.v2nav .nav-demo{display:block;margin-top:24px;border:0;background:var(--blue);text-align:center;border-radius:999px;padding:16px;font-size:17px;justify-content:center}
+.nv-item:hover>.nv-panel,.nv-item:focus-within>.nv-panel{display:none}
+.nv-trigger[aria-expanded="true"]+.nv-panel{display:block!important}
+.nv-panel{position:static;min-width:0;padding:6px 0 14px;background:none;box-shadow:none;border-radius:0}
+.nv-panel::before{display:none}
+.nv-cols{grid-template-columns:1fr}
+.js .main-nav.v2nav .nv-panel a{font-size:16px;font-weight:700;padding:10px 12px;border-bottom:0;color:#dfe6f2}
+body.menu-open{overflow:hidden}
+}
+html:not(.js) .v2nav .nv-panel{display:none}
+@media (prefers-reduced-motion:reduce){.nv-trigger svg{transition:none}}
+/* footer additions */
+.foot-legal{display:flex;flex-wrap:wrap;gap:8px 22px;width:100%;order:4;font-size:13px}
+.foot-legal a{color:var(--muted-d)}
+/* legacy fix: ".light a" (0,1,1) overrode ".btn-primary" text colour inside light sections */
+.light a.btn-primary{color:#fff}
