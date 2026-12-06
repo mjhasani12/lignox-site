@@ -156,3 +156,5 @@
 .x-domains .mono{color:var(--accent);font-size:11px}.x-domains b{font-size:var(--fs-sm)}.x-domains small{font-size:12px;color:var(--muted);line-height:1.7}
 @media (max-width:1080px){.x-domains{grid-template-columns:repeat(3,1fr)}}@media (max-width:760px){.x-domains{grid-template-columns:1fr 1fr}}@media (max-width:420px){.x-domains{grid-template-columns:1fr}}
 .x-hero .x360-preview{margin-top:10px}
+.x-mock{overflow:visible}
+@media (max-width:560px){.x-mock,.x-mock.static{height:380px;transform:none;margin-bottom:0;max-width:340px}.pdf{width:210px;padding:16px}.pdf.p1{top:20px}.pdf.p2{top:50px;right:70px}.pdf.p3{top:80px;right:120px}.pdf.p1 b{font-size:15px}}

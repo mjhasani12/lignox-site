@@ -594,3 +594,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .svc-card .feature-list{margin-top:6px}
 .svc-card .x-link{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-size:var(--fs-xs);color:var(--muted)}
 .svc-card .x-link b{color:var(--accent)}
+@media (max-width:760px){.hero .hero-pillars,.hero .hero-clip{display:none}}
+html{overflow-x:clip}
+.sec,.page-hero,.hero{overflow-x:clip}

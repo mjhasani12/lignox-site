@@ -6,3 +6,5 @@ html.lx-legacy main{padding-top:0}
 html.lx-legacy .site-header,html.lx-legacy .main-nav,html.lx-legacy #menuToggle{display:none!important}
 html.lx-legacy .lx-chrome .btn{all:unset}
 html.lx-legacy body>.lx-header+.lx-drawer+main>section:first-child{margin-top:0}
+html.lx-legacy .btn-primary{background:#BD9055!important;color:#0D1316!important;border-color:#BD9055!important;box-shadow:0 8px 20px -10px rgba(189,144,85,.8)!important}
+html.lx-legacy .btn-primary:hover{background:#D9B98A!important}

@@ -40,6 +40,8 @@ for dp, _, fs in os.walk(out):
         if not f.endswith((".html", ".css", ".js", ".json", ".webmanifest", ".xml", ".txt")):
             continue
         p = os.path.join(dp, f)
+        if f.startswith("lx360") and f.endswith(".js"):
+            continue  # these resolve paths at runtime via <meta name="lx-base">
         s = open(p, encoding="utf-8").read()
         s2 = pat.sub(base + "/", s)
         s2 = root_href.sub(lambda m: f'{m.group(1)}="{base}/', s2)
