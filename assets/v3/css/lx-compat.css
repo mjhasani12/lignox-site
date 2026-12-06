@@ -1,0 +1,8 @@
+/* LignoX v3 — compat layer for legacy module pages moved onto the v3 chrome.
+   Their own inline CSS keeps the body; this aligns type and removes the old header/footer offsets. */
+html.lx-legacy body{font-family:"Vazirmatn","Inter",Tahoma,sans-serif;padding-top:0!important}
+html.lx-legacy .lx-header{position:sticky;top:0}
+html.lx-legacy main{padding-top:0}
+html.lx-legacy .site-header,html.lx-legacy .main-nav,html.lx-legacy #menuToggle{display:none!important}
+html.lx-legacy .lx-chrome .btn{all:unset}
+html.lx-legacy body>.lx-header+.lx-drawer+main>section:first-child{margin-top:0}
