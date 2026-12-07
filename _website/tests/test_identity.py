@@ -57,6 +57,39 @@ def test_accounts_and_tenant_boundaries(monkeypatch):
         assert bob.get("/api/v1/organizations").json() == []
         assert alice.get("/api/v1/admin/access").status_code == 403
 
+        with client() as guest:
+            base = "/api/v1/scan"
+            assert guest.get(base + "/intake").status_code == 200
+            started = guest.post(base, json={"intake": {
+                "industry": "furniture", "employees": "1-9",
+                "productionType": "service", "software": "excel", "role": "owner",
+            }})
+            assert started.status_code == 201, started.text
+            state = started.json()
+            path = base + "/" + state["id"]
+            assert state["guest"]
+            assert not any(q["category"] in {"production", "maintenance"}
+                           for q in state["questions"])
+            assert bob.get(path).status_code == 404
+            assert guest.post(path + "/complete", json={"revision": 0}).status_code == 422
+            while pending := next((q for q in state["questions"] if not q["answered"]), None):
+                choice = 3 if pending["answerType"] == "likert5" else 0
+                body = {"revision": state["revision"], "question": pending["id"], "value": choice}
+                saved = guest.put(path + "/answer", json=body)
+                assert saved.status_code == 200, saved.text
+                assert guest.put(path + "/answer", json=body).status_code == 409
+                state = saved.json()
+            finished = guest.post(path + "/complete", json={"revision": state["revision"]})
+            assert finished.status_code == 200
+            assert finished.json()["result"]["erp"]["code"]
+            assert "internal" not in finished.json()["result"]
+            alice.cookies.set(main.guest_cookie, guest.cookies.get(main.guest_cookie))
+            assert alice.post(path + "/claim").status_code == 200
+            assert guest.get(path).status_code == 404
+            assert alice.post(path + "/claim").status_code == 404
+            alice.cookies.delete(main.guest_cookie)
+            assert alice.get(path).json()["guest"] is False
+
         assert alice.post("/api/v1/auth/password/request",
                           json={"email": credentials["email"]}).status_code == 202
         reset_token = links[credentials["email"], "reset"]

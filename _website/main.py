@@ -8,20 +8,22 @@ import time
 from contextlib import asynccontextmanager
 from email.message import EmailMessage
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 import psycopg
 import pyotp
+from psycopg.types.json import Jsonb
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, EmailStr, StringConstraints
+from pydantic import BaseModel, EmailStr, Field, StrictInt, StringConstraints
 
 from db import connect
+from scoring import ScanUnavailable, score
 
 hasher = PasswordHasher()
 dummy_hash = hasher.hash(secrets.token_urlsafe(32))
@@ -377,3 +379,192 @@ def account_redirect():
 
 app.mount("/account", StaticFiles(directory=Path(__file__).with_name("ui"), html=True),
           name="account")
+
+guest_cookie = "__Host-lx_scan" if secure else "lx_dev_scan"
+guest_lifetime = 7 * 24 * 60 * 60
+required_fields = {"industry", "employees", "productionType", "software", "role"}
+
+
+class ScanIntake(BaseModel):
+    intake: Annotated[dict[str, str | list[str]], Field(max_length=20)]
+
+
+class ScanAnswer(BaseModel):
+    revision: int
+    question: Annotated[str, StringConstraints(max_length=30)]
+    value: StrictInt | Literal["unknown", "not_applicable"]
+
+
+class ScanRevision(BaseModel):
+    revision: int
+
+
+def evaluate(intake, answers):
+    try:
+        return score(intake, answers)
+    except ScanUnavailable:
+        raise HTTPException(503, "scoring_unavailable") from None
+
+
+def scan_owner(request):
+    try:
+        return current_account(request)["id"]
+    except HTTPException as error:
+        if error.status_code != 401:
+            raise
+        return None
+
+
+def scan_row(db, assessment_id, request, account, lock=False):
+    key = request.cookies.get(guest_cookie)
+    row = db.execute("""
+        SELECT * FROM scan_assessments WHERE id=%s AND (
+            account_id=%s OR (
+                guest_hash=%s AND created_at>now() - interval '7 days'
+            )
+        )
+    """ + (" FOR UPDATE" if lock else ""),
+    (assessment_id, account, digest(key) if key else None)).fetchone()
+    if not row:
+        raise HTTPException(404, "assessment_not_found")
+    return row
+
+
+def scan_state(row):
+    state = {"id": row["id"], "revision": row["revision"], "result": row["result"],
+             "intake": row["intake"], "answers": row["answers"],
+             "guest": row["account_id"] is None, "questions": []}
+    if row["result"] is None:
+        snapshot = evaluate(row["intake"], row["answers"])
+        if snapshot["model"] != row["fingerprint"]:
+            raise HTTPException(409, "model_version_unavailable")
+        state["questions"] = snapshot["questions"]
+    return state
+
+
+@app.get("/api/v1/scan/intake")
+def scan_fields(request: Request):
+    rate_limit(request, "scan_fields", 40)
+    return {"fields": evaluate({}, {})["fields"], "required": sorted(required_fields)}
+
+
+@app.post("/api/v1/scan", status_code=201)
+def start_scan(payload: ScanIntake, request: Request, response: Response):
+    rate_limit(request, "scan_create", 8)
+    fields = evaluate({}, {})["fields"]
+    for field, value in payload.intake.items():
+        spec = fields.get(field)
+        if not spec:
+            raise HTTPException(422, "invalid_intake")
+        allowed = {option[0] for option in spec["options"]}
+        if spec.get("multi"):
+            valid = isinstance(value, list) and len(value) <= len(allowed) and all(
+                item in allowed for item in value)
+        else:
+            valid = isinstance(value, str) and value in allowed
+        if not valid:
+            raise HTTPException(422, "invalid_intake")
+    if not required_fields.issubset(payload.intake):
+        raise HTTPException(422, "incomplete_intake")
+    owner = scan_owner(request)
+    guest = None if owner else request.cookies.get(guest_cookie) or secrets.token_urlsafe(32)
+    model = evaluate(payload.intake, {})["model"]
+    with connect() as db:
+        row = db.execute("""
+            INSERT INTO scan_assessments (account_id, guest_hash, intake, fingerprint)
+            VALUES (%s,%s,%s,%s) RETURNING *
+        """, (owner, digest(guest) if guest else None, Jsonb(payload.intake), model)).fetchone()
+        result = scan_state(row)
+    if guest:
+        response.set_cookie(guest_cookie, guest, max_age=guest_lifetime, secure=secure,
+                            httponly=True, samesite="lax", path="/")
+    return result
+
+
+@app.get("/api/v1/scan")
+def list_scans(request: Request):
+    owner = scan_owner(request)
+    key = request.cookies.get(guest_cookie)
+    with connect() as db:
+        return db.execute("""
+            SELECT id, created_at, completed_at FROM scan_assessments
+            WHERE account_id=%s OR (guest_hash=%s AND created_at>now() - interval '7 days')
+            ORDER BY created_at DESC LIMIT 50
+        """, (owner, digest(key) if key else None)).fetchall()
+
+
+@app.get("/api/v1/scan/{assessment_id}")
+def get_scan(assessment_id: UUID, request: Request):
+    rate_limit(request, "scan_read", 100)
+    owner = scan_owner(request)
+    with connect() as db:
+        return scan_state(scan_row(db, assessment_id, request, owner))
+
+
+@app.put("/api/v1/scan/{assessment_id}/answer")
+def answer_scan(assessment_id: UUID, payload: ScanAnswer, request: Request):
+    rate_limit(request, "scan_answer", 240)
+    owner = scan_owner(request)
+    with connect() as db:
+        row = scan_row(db, assessment_id, request, owner, lock=True)
+        if row["revision"] != payload.revision or row["result"] is not None:
+            raise HTTPException(409, "assessment_changed")
+        state = scan_state(row)
+        question = next((q for q in state["questions"] if q["id"] == payload.question), None)
+        if not question:
+            raise HTTPException(422, "question_not_applicable")
+        value = payload.value
+        if isinstance(value, int):
+            valid = (1 <= value <= 5 if question["answerType"] == "likert5"
+                     else 0 <= value < len(question["scale"]["options"]))
+            if not valid:
+                raise HTTPException(422, "invalid_answer")
+            answer = {"v": value}
+        else:
+            answer = {"dk": True} if value == "unknown" else {"na": True}
+        row["answers"][payload.question] = answer
+        result = evaluate(row["intake"], row["answers"])
+        active = {q["id"] for q in result["questions"]}
+        answers = {k: v for k, v in row["answers"].items() if k in active}
+        updated = db.execute("""
+            UPDATE scan_assessments SET answers=%s, revision=revision+1 WHERE id=%s RETURNING *
+        """, (Jsonb(answers), assessment_id)).fetchone()
+        return scan_state(updated)
+
+
+@app.post("/api/v1/scan/{assessment_id}/complete")
+def complete_scan(assessment_id: UUID, payload: ScanRevision, request: Request):
+    rate_limit(request, "scan_complete", 20)
+    owner = scan_owner(request)
+    with connect() as db:
+        row = scan_row(db, assessment_id, request, owner, lock=True)
+        if row["result"] is not None:
+            return scan_state(row)
+        if row["revision"] != payload.revision:
+            raise HTTPException(409, "assessment_changed")
+        state = scan_state(row)
+        if not state["questions"] or any(not q["answered"] for q in state["questions"]):
+            raise HTTPException(422, "assessment_incomplete")
+        snapshot = evaluate(row["intake"], row["answers"])
+        updated = db.execute("""
+            UPDATE scan_assessments SET completed_at=now(), result=%s, revision=revision+1
+            WHERE id=%s RETURNING *
+        """, (Jsonb(snapshot["result"]), assessment_id)).fetchone()
+        return scan_state(updated)
+
+
+@app.post("/api/v1/scan/{assessment_id}/claim")
+def claim_scan(assessment_id: UUID, request: Request, account: Account):
+    key = request.cookies.get(guest_cookie)
+    if not key:
+        raise HTTPException(404, "assessment_not_found")
+    with connect() as db:
+        row = db.execute("""
+            UPDATE scan_assessments SET account_id=%s, guest_hash=NULL
+            WHERE id=%s AND guest_hash=%s AND created_at>now() - interval '7 days'
+            RETURNING id
+        """, (account["id"], assessment_id, digest(key))).fetchone()
+        if not row:
+            raise HTTPException(404, "assessment_not_found")
+        audit(db, "scan_claimed", account["id"])
+    return {"claimed": True}

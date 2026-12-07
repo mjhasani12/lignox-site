@@ -1,3 +1,5 @@
 # Website database
 
 See _website/migrations/001_identity.sql. website_migrations records immutable SQL filenames. accounts stores unique normalized email, Argon2id hash and admin MFA state. sessions and identity_tokens store token digests and expiry. organizations and memberships use UUIDs and FK constraints. audit_events records event type and actor only. request_limits provides atomic per-peer/account counters. All child lookups must apply membership or explicit site-admin authorization.
+
+scan_assessments stores guest digest or account FK, intake and answer JSON, monotonic revision, scoring fingerprint and immutable final result. See 002_scan.sql.

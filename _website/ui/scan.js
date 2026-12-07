@@ -1,0 +1,160 @@
+const view = document.querySelector('#scan');
+const message = document.querySelector('#status');
+const historyView = document.querySelector('#history');
+let state;
+let selected;
+let signedIn;
+
+async function request(path, method = 'GET', body) {
+  const options = {method};
+  if (body !== undefined) {
+    options.headers = {'Content-Type': 'application/json'};
+    options.body = JSON.stringify(body);
+  }
+  const response = await fetch('/api/v1/' + path, options);
+  if (!response.ok) throw new Error(response.status === 409
+    ? 'ارزیابی تغییر کرده است. صفحه را تازه‌سازی کنید.'
+    : 'درخواست انجام نشد. اتصال و داده‌های ورودی را بررسی کنید.');
+  return response.json();
+}
+
+function element(parent, tag, content) {
+  const item = document.createElement(tag);
+  item.textContent = content;
+  parent.append(item);
+  return item;
+}
+
+function action(parent, label, handler) {
+  const button = element(parent, 'button', label);
+  button.type = 'button';
+  button.addEventListener('click', () => perform(button, handler));
+}
+
+async function perform(button, handler) {
+  button.disabled = true;
+  message.textContent = 'در حال پردازش…';
+  try {
+    await handler();
+    message.textContent = '';
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function showIntake() {
+  const {fields, required} = await request('scan/intake');
+  view.replaceChildren();
+  const form = element(view, 'form', '');
+  for (const [key, spec] of Object.entries(fields)) {
+    const label = element(form, 'label', spec.label + ' ');
+    const select = element(label, 'select', '');
+    select.name = key;
+    select.multiple = !!spec.multi;
+    select.required = required.includes(key);
+    if (!spec.multi) element(select, 'option', 'انتخاب کنید').value = '';
+    for (const [value, text] of spec.options) element(select, 'option', text).value = value;
+  }
+  const submit = element(form, 'button', 'شروع Scan');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    perform(submit, async () => {
+      const fields = new FormData(form);
+      const intake = {};
+      for (const [key, spec] of Object.entries(fieldsByName(form))) {
+        const value = spec.multiple ? fields.getAll(key) : fields.get(key);
+        if (value.length) intake[key] = value;
+      }
+      state = await request('scan', 'POST', {intake});
+      selected = null;
+      await refreshHistory();
+      render();
+    });
+  });
+}
+
+function fieldsByName(form) {
+  return Object.fromEntries([...form.querySelectorAll('select')].map(select => [select.name, select]));
+}
+
+function render() {
+  view.replaceChildren();
+  const path = 'scan/' + state.id;
+  if (signedIn && state.guest) {
+    action(view, 'انتقال به حساب من', async () => {
+      await request(path + '/claim', 'POST');
+      state = await request(path);
+      render();
+    });
+  }
+  if (state.result) {
+    element(view, 'h2', 'نتیجه اولیه');
+    element(view, 'p', state.result.erp?.label || state.result.erp?.title || 'نتیجه ERP ثبت شد.');
+    element(view, 'p', state.result.fit?.label || state.result.fit?.title || 'نتیجه تناسب ثبت شد.');
+    for (const [name, metric] of Object.entries(state.result.indices || {})) {
+      element(view, 'p', (metric.label || name) + ' · ' + (metric.value ?? 'داده ناکافی'));
+    }
+    const findings = element(view, 'ul', '');
+    for (const finding of state.result.findings || []) {
+      if (finding.title || finding.text) element(findings, 'li', finding.title || finding.text);
+    }
+    action(view, 'چاپ یا ذخیره PDF از مرورگر', async () => window.print());
+    return;
+  }
+  const questions = state.questions;
+  const answered = questions.filter(q => q.answered).length;
+  element(view, 'p', answered + ' پاسخ از ' + questions.length);
+  const position = questions.findIndex(q => q.id === selected);
+  const question = questions[position] || questions.find(q => !q.answered);
+  if (question) {
+    element(view, 'h2', question.question);
+    if (question.help) element(view, 'p', question.help);
+    const likert = question.answerType === 'likert5';
+    const labels = likert ? question.scale.labels : question.scale.options.map(o => o.label);
+    const values = labels.map((label, index) => [label, index + (likert ? 1 : 0)]);
+    values.push(['نمی‌دانم', 'unknown'], ['نامرتبط', 'not_applicable']);
+    for (const [label, value] of values) {
+      action(view, label, async () => {
+        state = await request(path + '/answer', 'PUT', {
+          revision: state.revision, question: question.id, value
+        });
+        selected = null;
+        render();
+      });
+    }
+  }
+  const review = element(view, 'details', '');
+  element(review, 'summary', 'بازبینی پاسخ‌ها');
+  for (const q of questions.filter(q => q.answered)) {
+    action(review, q.question, async () => { selected = q.id; render(); });
+  }
+  if (answered === questions.length) {
+    action(view, 'مشاهده نتیجه رایگان', async () => {
+      state = await request(path + '/complete', 'POST', {revision: state.revision});
+      await refreshHistory();
+      render();
+    });
+  }
+}
+
+async function refreshHistory() {
+  const assessments = await request('scan');
+  historyView.replaceChildren();
+  action(historyView, 'Scan جدید', showIntake);
+  for (const item of assessments) {
+    const date = new Date(item.created_at).toLocaleString('fa-IR');
+    action(historyView, (item.completed_at ? 'نتیجه · ' : 'ادامه · ') + date, async () => {
+      state = await request('scan/' + item.id);
+      selected = null;
+      render();
+    });
+  }
+}
+
+(async () => {
+  signedIn = (await fetch('/api/v1/auth/me')).ok;
+  await refreshHistory();
+  await showIntake();
+})().catch(error => { message.textContent = error.message; });

@@ -4,3 +4,8 @@ form { border-block-start: 1px solid #ccc; padding-block: 0.75rem; }
 label { display: block; margin-block: 0.5rem; }
 input, button { font: inherit; max-width: 100%; }
 button { padding: .3rem .6rem; }
+
+@media print {
+  body { margin: 0; color: #000; background: #fff; }
+  nav, a, button, #status { display: none; }
+}

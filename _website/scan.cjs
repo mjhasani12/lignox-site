@@ -28,6 +28,7 @@ function evaluate({ intake, answers }) {
     delete result.internal;
     return {
         model,
+        fields: bank.intake,
         questions: questions.map(q => ({
             id: q.id,
             category: q.category,
@@ -35,6 +36,7 @@ function evaluate({ intake, answers }) {
             help: q.help,
             answerType: q.answerType,
             scale: bank.scales[q.scale],
+            allowNA: q.allowNA,
             answered: Object.hasOwn(applicable, q.id)
         })),
         result

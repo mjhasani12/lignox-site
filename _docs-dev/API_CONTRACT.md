@@ -9,3 +9,6 @@ The service publishes its schema at /openapi.json. Writes require the configured
 - GET and POST /api/v1/organizations list and create. GET /organizations/{id} requires membership. List pagination accepts limit and offset.
 - GET /api/v1/admin/access requires verified admin login with TOTP.
 - Error bodies use detail codes. Typical statuses are 400 for invalid/expired tokens, 401 for denied identity, 403 for wrong Origin or role, 404 for inaccessible organizations, 422 for invalid input, 429 for throttling and 503 when mail or DB configuration is unavailable.
+
+## Scan
+GET /api/v1/scan/intake supplies the versioned intake options. POST /api/v1/scan accepts {intake} and returns an assessment with id, questions, answers and revision. GET /api/v1/scan lists recent accessible assessments. GET /api/v1/scan/{id} loads one. PUT /{id}/answer accepts {revision,question,value} where value is a scale-specific integer, unknown or not_applicable. POST /{id}/complete requires the current revision and all applicable answers. Retry returns the stored result. POST /{id}/claim requires both the original guest cookie (valid for seven days) and an authenticated account. A revision conflict returns 409. An inaccessible record returns 404.

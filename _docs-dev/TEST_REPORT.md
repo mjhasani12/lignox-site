@@ -39,3 +39,5 @@ Real Safari iOS, Firefox, Edge and physical Android devices (only Chromium emula
 - Git recovery: restored mirror refs match the baseline clone and full fsck succeeded.
 
 P1 Scan adapter: 8/8 existing assessment fixtures return the same customer-facing scoring output through the server-side Node entry point. The adapter returns a SHA-256 fingerprint of the engine and source data.
+
+The real PostgreSQL integration test now also walks a complete service-organization guest Scan. It exercises early completion denial, revision conflicts, inaccessible guest data, server scoring, one-time claim and owner retrieval.

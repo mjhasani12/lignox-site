@@ -1,0 +1,11 @@
+**
+!_website/
+!_website/**
+!assets/
+!assets/v2/
+!assets/v2/360/
+!assets/v2/360/engine.js
+!assets/v2/360/data/
+!assets/v2/360/data/**
+**/__pycache__/
+**/.pytest_cache/
