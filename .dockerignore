@@ -9,3 +9,5 @@
 !assets/v2/360/data/**
 **/__pycache__/
 **/.pytest_cache/
+!assets/fonts/
+!assets/fonts/Vazirmatn-Variable.woff2

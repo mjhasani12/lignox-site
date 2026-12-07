@@ -7,6 +7,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY _website /service/website
 COPY assets/v2/360/engine.js /service/assets/v2/360/engine.js
 COPY assets/v2/360/data /service/assets/v2/360/data
+COPY assets/fonts/Vazirmatn-Variable.woff2 /service/assets/fonts/Vazirmatn-Variable.woff2
 RUN useradd --system --uid 10001 website
 USER website
 WORKDIR /service/website

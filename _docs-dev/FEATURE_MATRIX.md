@@ -5,3 +5,5 @@ Public pages and original browser Scan preserved. Website identity API and accou
 Scan server computation exists as a tested adapter. Browser Scan remains the only complete questionnaire interaction.
 
 Local server Scan flow now connects at /account/scan.html. Guest intake, adaptive answers, autosave, review, completion and account claim are wired. Server PDF and external Staging remain pending.
+
+The Scan PDF is now generated server-side from the immutable result. Deep PDF is pending.

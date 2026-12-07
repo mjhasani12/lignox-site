@@ -45,3 +45,5 @@ The real PostgreSQL integration test now also walks a complete service-organizat
 Docker Compose built the Python/Node image, ran database migrations, served the Scan page (HTTP 200) and reached ready health on port 18160. A synthetic guest assessment was completed over HTTP.
 
 Development PostgreSQL pg_dump and pg_restore smoke passed against an isolated restore database.
+
+PostgreSQL integration test verifies a real PDF response, 409 before completion, 404 across identities and after guest claim, and no-store headers. A synthetic Persian report rendered as one A4 page and was inspected with Poppler.

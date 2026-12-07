@@ -100,7 +100,7 @@ function render() {
     for (const finding of state.result.findings || []) {
       if (finding.title || finding.text) element(findings, 'li', finding.title || finding.text);
     }
-    action(view, 'چاپ یا ذخیره PDF از مرورگر', async () => window.print());
+    element(view, 'a', 'دانلود گزارش PDF').href = '/api/v1/' + path + '/report.pdf';
     return;
   }
   const questions = state.questions;

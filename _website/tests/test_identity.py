@@ -71,6 +71,8 @@ def test_accounts_and_tenant_boundaries(monkeypatch):
             assert not any(q["category"] in {"production", "maintenance"}
                            for q in state["questions"])
             assert bob.get(path).status_code == 404
+            assert bob.get(path + "/report.pdf").status_code == 404
+            assert guest.get(path + "/report.pdf").status_code == 409
             assert guest.post(path + "/complete", json={"revision": 0}).status_code == 422
             while pending := next((q for q in state["questions"] if not q["answered"]), None):
                 choice = 3 if pending["answerType"] == "likert5" else 0
@@ -83,9 +85,14 @@ def test_accounts_and_tenant_boundaries(monkeypatch):
             assert finished.status_code == 200
             assert finished.json()["result"]["erp"]["code"]
             assert "internal" not in finished.json()["result"]
+            report = guest.get(path + "/report.pdf")
+            assert report.headers["content-type"] == "application/pdf"
+            assert report.headers["cache-control"] == "no-store"
+            assert report.content.startswith(b"%PDF-")
             alice.cookies.set(main.guest_cookie, guest.cookies.get(main.guest_cookie))
             assert alice.post(path + "/claim").status_code == 200
             assert guest.get(path).status_code == 404
+            assert guest.get(path + "/report.pdf").status_code == 404
             assert alice.post(path + "/claim").status_code == 404
             alice.cookies.delete(main.guest_cookie)
             assert alice.get(path).json()["guest"] is False

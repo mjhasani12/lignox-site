@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field, StrictInt, StringConstraints
 
 from db import connect
+from reports import scan_report
 from scoring import ScanUnavailable, score
 
 hasher = PasswordHasher()
@@ -568,3 +569,18 @@ def claim_scan(assessment_id: UUID, request: Request, account: Account):
             raise HTTPException(404, "assessment_not_found")
         audit(db, "scan_claimed", account["id"])
     return {"claimed": True}
+
+
+@app.get("/api/v1/scan/{assessment_id}/report.pdf")
+def download_scan_report(assessment_id: UUID, request: Request):
+    rate_limit(request, "scan_report", 12)
+    owner = scan_owner(request)
+    with connect() as db:
+        row = scan_row(db, assessment_id, request, owner)
+    if row["result"] is None:
+        raise HTTPException(409, "assessment_incomplete")
+    return Response(
+        scan_report(row),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="lignox-scan-{assessment_id}.pdf"'},
+    )

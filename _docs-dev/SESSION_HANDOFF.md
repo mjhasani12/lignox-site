@@ -7,3 +7,5 @@ The server scoring entry point is _website/scan.cjs; run node --test _website/te
 Continue with report/consent and email delivery. The core Scan can be exercised at /account/scan.html. Add expired guest record cleanup, retained scoring artifacts for drafts, and confirm the public cutover only after regression testing with Hark.
 
 The local Compose project is lignox-website-dev. The ignored .env selects port 18160 because 8000 was occupied.
+
+The private Scan report renderer lives in _website/reports.py. Next implement a persistent email outbox, consumption retries and consent-bound actions.

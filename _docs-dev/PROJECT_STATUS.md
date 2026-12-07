@@ -7,3 +7,5 @@ P1 scoring adapter is implemented and parity-tested. Scan API persistence, claim
 The P1 core guest Scan UI/API now persists and completes against PostgreSQL. Remaining P1 work includes durable mail/consent, authenticated PDF generation and broader portal/admin functions. P2–P6 are open.
 
 The local Compose preview is running on localhost:18160. This address is specific to the development host.
+
+P1 Scan PDF download is implemented and verified locally. Transactional mail, consent, and remaining portal functions are in progress.

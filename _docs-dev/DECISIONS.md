@@ -8,3 +8,5 @@
 Use the existing JS engine and shared JSON without copying scoring rules. The server adapter excludes internal lead classification from its public result-shaped output.
 
 Serve the API-connected starter Scan alongside the existing public Scan. Store finalized results transactionally and reject draft recalculation against a changed scoring fingerprint.
+
+Use ReportLab and the existing Vazirmatn font for A4 Scan reports. The renderer consumes a stored result and performs no scoring or network IO.
