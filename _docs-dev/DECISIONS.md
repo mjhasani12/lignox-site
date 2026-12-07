@@ -24,3 +24,5 @@ A consultation request is the initial tracked opportunity. Withdrawal atomically
 Render operator-managed CMS text literally to avoid HTML injection. Stale writes return 409. Operational counts do not disclose individual assessment details.
 
 Email-bound invites are manually shared, have a seven-day expiry, and are one-use. No personal report is shared. Suppress the whole closed round following revocation to avoid before/after differences.
+
+A market release deduplicates by account, industry and fingerprint, uses a five-account threshold, and cannot be reissued after withdrawal. Activation counts additionally require both outcome groups to meet the threshold.

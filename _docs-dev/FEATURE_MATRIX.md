@@ -21,3 +21,5 @@ My LignoX now captures consulting requests and shows status. Control Center has 
 Control Center lists account and organization data, revokes suspended customer sessions, shows operational counts and edits simple text content. The new CMS does not replace existing public marketing pages.
 
 Organization membership and opt-in aggregate multi-respondent Scan now have working UI/API. Enterprise interviews and document evidence workflows are still pending.
+
+Employer-linked personal history and minimum-cohort consent-based market reporting are available. Model variants and small cells are suppressed. Advanced benchmarking and quantified operational impact remain pending.

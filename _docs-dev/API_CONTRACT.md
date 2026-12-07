@@ -26,3 +26,5 @@ Consulting request routes require an authenticated customer and explicit request
 Control routes include /admin/overview, /admin/accounts with paginated listing, /admin/accounts/{id}/state, and /admin/organizations. Manual CMS under /admin/content supports draft/published state with optimistic revision; /content and /content/{slug} expose published entries only.
 
 Organization owners may issue email-bound single-use invitation codes and remove members. Organization rounds accept a member's completed post-start Scan only with explicit sharing permission. Aggregate output is withheld until close and uses cohorts with at least three comparable responses. Revocation after closure withholds the affected round.
+
+Owners may link a Scan to their own organization history, which compares only same-fingerprint/activity cohorts with at least two records. Per-Scan market opt-in is separate from consulting. Admin market-release API creates one consent-filtered snapshot for a completed Gregorian quarter in Tehran time.

@@ -117,6 +117,19 @@ async function showOrg(org, scans) {
     });
     control(create, 'عنوان دور', 'title', 'text').maxLength = 140;
   }
+  button(root, 'نمایش روند ارزیابی‌های خودم', async () => {
+    const history = await api(base + '/scan-history');
+    const historyView = element(root, 'section', 'روند ارزیابی‌های قابل مقایسه');
+    if (!history.series.length) element(historyView, 'p', 'حداقل دو ارزیابی هم‌سنج ثبت نشده است.');
+    for (const series of history.series) {
+      const line = element(historyView, 'ul');
+      for (const point of series.points) {
+        const name = new Date(point.completedAt).toLocaleDateString('fa-IR');
+        element(line, 'li', [name, 'سلامت ' + (point.values.OHI ?? 'نامشخص'),
+          'بلوغ ' + (point.values.OMI ?? 'نامشخص')].join(' · '));
+      }
+    }
+  });
   for (const round of await api(base + '/rounds')) {
     const card = element(root, 'section');
     element(card, 'h3', round.title);

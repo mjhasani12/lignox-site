@@ -61,3 +61,5 @@ PostgreSQL consulting integration test passed for consent, unauthorized denial, 
 Two targeted PostgreSQL tests passed for consulting plus CMS draft isolation, publication, optimistic revision, admin privilege and session revocation.
 
 Targeted PostgreSQL team test passed for outsider denial, email binding, invite replay, eligible contributions, cohort results and after-close revocation.
+
+Targeted PostgreSQL test passed for consent, cohort min-size, admin-only release, quarter lock, revocation and compatible personal history.

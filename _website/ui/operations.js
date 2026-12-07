@@ -8,9 +8,9 @@ const measures = {
   mail_failures: 'ایمیل‌های ناموفق'
 };
 
-async function api(path, body) {
+async function api(path, body, method = 'PUT') {
   const options = body === undefined ? {} : {
-    method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+    method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
   };
   const response = await fetch('/api/v1/' + path, options);
   if (!response.ok) throw new Error({
@@ -82,9 +82,9 @@ function editContent(item = {}) {
 
 let accountOffset = 0;
 async function loadAdmin() {
-  const [overview, accounts, organizations, content] = await Promise.all([
+  const [overview, accounts, organizations, content, market] = await Promise.all([
     api('admin/overview'), api('admin/accounts?offset=' + accountOffset),
-    api('admin/organizations'), api('admin/content')
+    api('admin/organizations'), api('admin/content'), api('admin/market-releases')
   ]);
   const cards = element(workspace, 'div');
   cards.className = 'metric-grid';
@@ -112,6 +112,26 @@ async function loadAdmin() {
   const orgs = element(workspace, 'ul');
   element(workspace, 'h2', 'محتوا');
   for (const org of organizations) element(orgs, 'li', [org.name, org.industry].filter(Boolean).join(' · '));
+  element(workspace, 'h2', 'آمار گروهی رضایت‌محور');
+  for (const release of market) {
+    element(workspace, 'h3', release.quarter);
+    const list = element(workspace, 'ul');
+    for (const group of release.groups) {
+      element(list, 'li', [group.industry, 'نمونه ' + group.respondents,
+        'میانه ضرورت ' + (group.medianNecessity ?? 'نامشخص'),
+        'میانه آمادگی ' + (group.medianReadiness ?? 'نامشخص')].join(' · '));
+    }
+  }
+  const publish = element(workspace, 'form');
+  const label = element(publish, 'label', 'روز آغاز سه‌ماههٔ میلادی پایان‌یافته');
+  const quarter = element(label, 'input');
+  quarter.type = 'date';
+  quarter.required = true;
+  const releaseButton = element(publish, 'button', 'ثبت انتشار آماری داخلی');
+  publish.addEventListener('submit', event => {
+    event.preventDefault();
+    change(releaseButton, () => api('admin/market-releases', {quarter: quarter.value}, 'POST'));
+  });
   editContent();
   for (const item of content) editContent(item);
 }

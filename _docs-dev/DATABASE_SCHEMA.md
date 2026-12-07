@@ -15,3 +15,5 @@ scan_assessments stores guest digest or account FK, intake and answer JSON, mono
 008_admin_content.sql adds account suspension and version-checked plain-text CMS records.
 
 009_team_assessment.sql stores invitation digests, organization rounds and response links. A membership removal deletes that member's contribution links and freezes previously released aggregates.
+
+010_analytics.sql adds organization history links, explicit market consent/withdrawal and frozen quarter releases.

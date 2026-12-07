@@ -26,6 +26,7 @@ from db import connect
 from deep import build_router as build_deep_router
 import mail
 from diagnostics import build_scan_readout
+from insights import build_router as build_insights_router
 from reports import scan_report
 from scoring import ScanUnavailable, score
 from teams import build_router as build_team_router
@@ -608,3 +609,4 @@ app.include_router(build_deep_router(current_account, audit, rate_limit))
 app.include_router(build_consulting_router(current_account, audit, rate_limit))
 app.include_router(build_control_router(current_account, audit))
 app.include_router(build_team_router(current_account, audit, digest, rate_limit))
+app.include_router(build_insights_router(current_account, audit, rate_limit))

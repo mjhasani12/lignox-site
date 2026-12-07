@@ -141,6 +141,38 @@ function render() {
     }).catch(error => { message.textContent = error.message; });
     element(view, 'a', 'دانلود گزارش PDF').href = '/api/v1/' + path + '/report.pdf';
     if (signedIn && !state.guest) {
+      const ownedPath = path;
+      const controls = element(view, 'section', '');
+      element(controls, 'h3', 'تنظیمات این ارزیابی');
+      request('organizations').then(items => {
+        if (!items.length || !controls.isConnected) return;
+        const select = element(controls, 'select', '');
+        select.setAttribute('aria-label', 'سازمان مرتبط');
+        for (const org of items) element(select, 'option', org.name).value = org.id;
+        action(controls, 'اتصال به سابقه سازمانی خودم', async () => {
+          await request(ownedPath + '/organization', 'PUT', {organization_id: select.value});
+          return 'اتصال ثبت شد. گزارش فردی برای اعضای دیگر نمایش داده نمی‌شود.';
+        });
+      }).catch(() => { message.textContent = 'دریافت سازمان‌ها ممکن نشد.'; });
+      request(ownedPath + '/market-consent').then(consent => {
+        if (!controls.isConnected) return;
+        const wrapper = element(controls, 'label', 'اجازه استفاده از این ارزیابی در آمار گروهی بازار');
+        const toggle = element(wrapper, 'input', '');
+        toggle.type = 'checkbox';
+        toggle.checked = consent.allowed;
+        toggle.addEventListener('change', async () => {
+          toggle.disabled = true;
+          try {
+            await request(ownedPath + '/market-consent', 'PUT', {allow: toggle.checked});
+            message.textContent = 'ترجیح آماری ثبت شد.';
+          } catch (error) {
+            toggle.checked = !toggle.checked;
+            message.textContent = error.message;
+          } finally {
+            toggle.disabled = false;
+          }
+        });
+      }).catch(() => { message.textContent = 'دریافت وضعیت رضایت آماری ممکن نشد.'; });
       action(view, 'ارسال گزارش به ایمیل حساب', async () => {
         await request(path + '/report/email', 'POST');
         return 'درخواست ارسال گزارش ثبت شد.';

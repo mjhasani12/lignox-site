@@ -23,3 +23,5 @@ Consulting active consent is request-scoped. Do not infer analytics or marketing
 Control Center tools live in control.py and ui/operations.js. Next expand membership and collaboration; keep sales and marketing consent separate from service requests.
 
 Team round aggregation lives in teams.py. Members retain their own individual reports. Only closed cohorts with compatible fingerprint/activity and sufficient count contribute numerical results.
+
+Market data is not inferred from service consent and cannot be released twice for a quarter. Revocation withholds affected snapshots. Keep the scope of any future customer-facing benchmark separate.
