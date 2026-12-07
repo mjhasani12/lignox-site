@@ -5,3 +5,5 @@ See _website/migrations/001_identity.sql. website_migrations records immutable S
 scan_assessments stores guest digest or account FK, intake and answer JSON, monotonic revision, scoring fingerprint and immutable final result. See 002_scan.sql.
 
 003_mail.sql adds a PostgreSQL outbox. Identity payloads are encrypted with an external key and cleared after terminal status. Report messages reference an immutable assessment.
+
+005_commerce.sql adds a configurable Deep tariff and one order per owned completed Scan. Orders snapshot the amount and instructions, store normalized private receipts, and record review and activation transitions. Only the activation digest is persisted.

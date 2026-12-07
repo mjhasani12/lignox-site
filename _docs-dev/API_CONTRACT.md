@@ -16,3 +16,5 @@ GET /api/v1/scan/intake supplies the versioned intake options. POST /api/v1/scan
 GET /api/v1/scan/{id}/report.pdf returns a private, no-store PDF attachment for a completed assessment. Authorization is identical to GET /scan/{id}. An unfinished assessment returns 409 and inaccessible assessments return 404.
 
 POST /api/v1/scan/{id}/report/email queues the PDF for the verified owner after an explicit request. GET /api/v1/auth/mail lists that account's recent jobs with queued/sending/sent/failed/expired states.
+
+Deep commerce includes /deep/tariff, /deep/orders, /deep/orders/{id}/receipt (raw PNG/JPEG), and /deep/orders/{id}/activate. MFA admin routes under /admin/deep manage tariff, review queue, receipt download, approve/reject and activation-code issuance. Codes are 32 URL-safe characters and returned once per issuance. Reissuing rotates the prior code. Only an activated order can qualify for Deep.

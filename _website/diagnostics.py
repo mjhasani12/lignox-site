@@ -9,6 +9,9 @@ INTAKE_LABELS = {
     for key, field in json.loads(BANK.read_text(encoding="utf-8-sig"))["intake"].items()
 }
 
+MODEL = json.loads(BANK.with_name("model-config.v1.json").read_text(encoding="utf-8-sig"))
+WINDOWS = {0: (0, 7), 1: (0, 30), 2: (30, 90)}
+
 ERP_REVIEW = {"MODULAR", "INTEGRATED", "ERP_BI", "AGENTIC"}
 
 INDEX_DEFINITIONS = {
@@ -59,7 +62,21 @@ def build_scan_readout(row):
     findings = sorted(result["findings"], key=lambda item: (
         not item["critical"], -item["severity"], item["id"]
     ))
-    road = [item for item in result["roadmap"] if item["horizonIndex"] in (0, 1, 2)]
+    road = []
+    for item in result["roadmap"]:
+        window = WINDOWS.get(item["horizonIndex"])
+        if window:
+            road.append({
+                **item, "id": f"A{len(road) + 1:02d}", "window": list(window),
+                "successCriterion": "خط مبنا و هدف KPI با مسئول ثبت و نتیجه در پایان بازه با هدف مصوب مقایسه شود."
+                if item.get("kpi") else "خروجی اقدام با مسئول بازبینی و تأیید شود.",
+            })
+    target = result["target"]
+    maturity = result["maturity"]["value"]
+    gap = None
+    if row["intake"].get("targetLevel") and target["source"] == "user" and maturity is not None:
+        gap = {"metric": "OMI", "actual": maturity, "target": target["score"],
+               "remaining": max(0, target["score"] - maturity), "source": "declared_target"}
     fit = result["fit"]
     recommendation = decision(result)
     qualified = recommendation["code"] == "compare_options" and fit["code"] in {"REVIEW", "PHASED", "LIMITED"}
@@ -77,6 +94,9 @@ def build_scan_readout(row):
         "indices": indices,
         "domainScores": domains,
         "strengths": result["strengths"],
+        "weaknesses": [item for item in domains if item["score"] is not None
+                       and item["exact"] < MODEL["problemThreshold"]],
+        "gapAnalysis": gap,
         "priorityFindings": findings,
         "criticalEvidence": result["criticalIssues"],
         "rootCauseHypotheses": [
@@ -101,6 +121,11 @@ def build_scan_readout(row):
                               "status": item["status"]} for item in domains],
             "erpMatrix": {"necessity": result["erp"]["necessity"],
                           "readiness": result["erp"]["readiness"]},
+            "erpThresholds": {"necessity": [MODEL["erp"]["necessityLow"], MODEL["erp"]["necessityHigh"]],
+                              "readiness": [MODEL["erp"]["readinessLow"], MODEL["erp"]["readinessGood"]]},
+            "timeline": [{"id": item["id"], "name": item["title"], "window": item["window"]}
+                         for item in road],
+            "gap": gap,
         },
         "limitations": [
             "مدل قاعده‌محور پیشنهادی است و اعتبار علمی آن در میدان مستقل تأیید نشده است.",

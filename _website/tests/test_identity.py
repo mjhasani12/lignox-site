@@ -1,4 +1,6 @@
 import os
+from io import BytesIO
+from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
 
 import pyotp
@@ -154,6 +156,48 @@ def test_accounts_and_tenant_boundaries(monkeypatch):
         credentials["otp"] = pyotp.TOTP(secret).now()
         assert admin.post("/api/v1/auth/login", json=credentials).status_code == 200
         assert admin.get("/api/v1/admin/access").status_code == 200
+
+        with client() as buyer, client() as other:
+            assert buyer.post("/api/v1/auth/login", json={
+                "email": "alice@example.com", "password": PASSWORD + "-new",
+            }).status_code == 200
+            assert other.post("/api/v1/auth/login", json={
+                "email": "bob@example.com", "password": PASSWORD,
+            }).status_code == 200
+            tariff = {"rial": 1000000, "instructions": "Synthetic payment reference"}
+            assert buyer.put("/api/v1/admin/deep/tariff", json=tariff).status_code == 403
+            assert admin.put("/api/v1/admin/deep/tariff", json=tariff).status_code == 200
+            collection = "/api/v1/deep/orders"
+            order_request = {"scan_id": state["id"], "rial": tariff["rial"]}
+            assert other.post(collection, json=order_request).status_code == 404
+            stale = dict(order_request, rial=1)
+            assert buyer.post(collection, json=stale).status_code == 409
+            ordered = buyer.post(collection, json=order_request)
+            assert ordered.status_code == 201, ordered.text
+            order = ordered.json()
+            assert buyer.post(collection, json=order_request).json()["id"] == order["id"]
+            receipt = collection + "/" + order["id"] + "/receipt"
+            management = "/api/v1/admin/deep/orders/" + order["id"]
+            png = BytesIO()
+            Image.new("RGB", (18, 12)).save(png, format="PNG")
+            content = {"content": png.getvalue(), "headers": {"Content-Type": "image/png"}}
+            assert other.put(receipt, **content).status_code == 404
+            assert buyer.put(receipt, content=b"bogus",
+                             headers={"Content-Type": "image/png"}).status_code == 422
+            assert buyer.put(receipt, **content).status_code == 200
+            assert other.get(management + "/receipt").status_code == 403
+            assert admin.get(management + "/receipt").headers["content-type"] == "image/jpeg"
+            assert admin.post(management + "/review", json={"decision":"reject"}).status_code == 200
+            assert buyer.put(receipt, **content).status_code == 200
+            assert admin.post(management + "/review", json={"decision":"approve"}).status_code == 200
+            assert admin.post(management + "/review", json={"decision":"approve"}).status_code == 409
+            first = admin.post(management + "/activation").json()["code"]
+            code = admin.post(management + "/activation").json()["code"]
+            activate = collection + "/" + order["id"] + "/activate"
+            assert buyer.post(activate, json={"code": first}).status_code == 409
+            assert other.post(activate, json={"code": code}).status_code == 409
+            assert buyer.post(activate, json={"code": code}).status_code == 200
+            assert buyer.post(activate, json={"code": code}).status_code == 409
         assert admin.post("/api/v1/auth/login", json=credentials).status_code == 401
         assert admin.post("/api/v1/auth/logout?all_devices=true").status_code == 204
         assert admin.get("/api/v1/auth/me").status_code == 401

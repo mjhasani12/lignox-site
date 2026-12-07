@@ -5,3 +5,5 @@ GET /api/v1/scan/{id}/management-report returns scan-management-1 for an authori
 Sections: metadata (assessmentId, completedAt, modelVersion, fingerprint), organizationProfile (intake codes), profileLabels, executiveSummary (health, maturity, decision), evidenceCoverage (valid/dk/na/missing), indices, domainScores, strengths, priorityFindings, criticalEvidence, rootCauseHypotheses, erpAssessment, lignoxCompatibility, alternativeSolutions, roadmap, consultingOpportunities, charts and limitations. The legacy fit code and title describe model output only. Consumers display displayTitle in combination with the management decision and qualifiedInstallationReview.
 
 The report PDF uses a DB-assigned display sequence plus Tehran Jalali date. The UUID remains the authorization and address key. The Deep schema and comparability metadata are pending.
+
+The additive fields weaknesses, gapAnalysis and charts.timeline support Hark's renderers. gapAnalysis requires a recorded target and a valid OMI. Roadmap rows include stable per-report action ids, windows and a measurable review criterion. Owners must establish KPI baselines and targets before tracking.

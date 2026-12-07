@@ -13,3 +13,5 @@ The private Scan report renderer lives in _website/reports.py. Next implement a 
 The worker is python mail.py. Configure WEBSITE_MAIL_KEYS and SMTP together. Next implement catalog, order/receipt review and entitlement transitions.
 
 Read DIAGNOSTIC_RULES.md, REPORT_DATA_CONTRACT.md, CHART_DATA_CONTRACT.md and REPORT_VALIDATION.md. Resume with Deep/order entitlement and named outstanding chart/scenario work. Existing one-page Scan sample is superseded.
+
+Continue Deep after order activation. The admin receives the code on generation and currently uses an approved secure customer channel for delivery. Charts live in _website/ui/report-charts.js and must stay separate from scoring.

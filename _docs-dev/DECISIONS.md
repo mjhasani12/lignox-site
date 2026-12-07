@@ -14,3 +14,5 @@ Use ReportLab and the existing Vazirmatn font for A4 Scan reports. The renderer 
 Use a leased PostgreSQL outbox with bounded retry and a stable Message-ID. SMTP is at-least-once if a worker fails between sending and marking the job; duplicates remain possible.
 
 Maintain backward-compatible stored scoring. Add a versioned semantic decision projection shared by the PDF and online UI. Independent path gating avoids interpreting product coverage as ERP necessity.
+
+Use order state as initial entitlement with one activation per owned completed Scan. Record rial price and payment instructions at checkout. Keep receipt bytes in private DB storage with size/type bounds.

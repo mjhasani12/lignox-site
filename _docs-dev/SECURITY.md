@@ -1,3 +1,5 @@
 # Security
 
 Argon2id, generic credential failure, hashed session and recovery tokens, per-origin write policy, private UI noindex/CSP and atomic login limits. Organization queries require membership. Password reset revokes sessions. TOTP is enrolled in a private CLI terminal and accepted once per time step. Keep TOTP field and database backups private. Encrypt production storage and backups, implement secret rotation and DB runtime/migration privilege separation, and configure trusted proxy/IP handling before exposure. No industrial DB configuration is used.
+
+Receipt bodies are streamed with a 5 MiB cap. PNG/JPEG are decoded with a pixel cap, normalized to static JPEG and served as private no-store attachments to MFA-authenticated admins. Activation codes are scoped to owner and order with hashed storage and expiry.

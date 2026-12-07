@@ -4,6 +4,7 @@ const historyView = document.querySelector('#history');
 let state;
 let selected;
 let signedIn;
+let disposeCharts;
 
 async function request(path, method = 'GET', body) {
   const options = {method};
@@ -80,6 +81,7 @@ function fieldsByName(form) {
 }
 
 function render() {
+  disposeCharts?.();
   view.replaceChildren();
   const path = 'scan/' + state.id;
   if (signedIn && state.guest) {
@@ -100,9 +102,13 @@ function render() {
       element(resultView, 'h3', 'تناسب عملکردی');
       element(resultView, 'p', report.lignoxCompatibility.displayTitle);
       element(resultView, 'p', report.lignoxCompatibility.interpretation);
-      const scores = element(resultView, 'ul', '');
+      const scores = element(resultView, 'div', '');
+      scores.className = 'metric-grid';
       for (const metric of report.indices) {
-        element(scores, 'li', metric.name + ' · ' + (metric.value ?? 'داده ناکافی'));
+        const card = element(scores, 'article', '');
+        element(card, 'h4', metric.name);
+        element(card, 'strong', metric.value ?? 'داده ناکافی');
+        if (metric.definition) element(card, 'p', metric.definition);
       }
       element(resultView, 'h3', 'یافته‌های اولویت‌دار');
       for (const finding of report.priorityFindings.slice(0, 5)) {
@@ -110,10 +116,27 @@ function render() {
         element(resultView, 'p', finding.description);
         element(resultView, 'p', finding.hypothesisNote);
       }
+      const evidence = report.evidenceCoverage;
+      element(resultView, 'p', 'پوشش پاسخ‌های معتبر: ' + evidence.completeness + '٪');
+      for (const limit of report.limitations) element(resultView, 'p', limit);
+      const chartContainer = element(resultView, 'section', '');
+      if (chartContainer.isConnected && window.echarts) {
+        disposeCharts = window.renderReportCharts(chartContainer, report.charts);
+      }
       element(resultView, 'h3', 'نقشه راه اولیه');
-      const road = element(resultView, 'ul', '');
+      const road = element(resultView, 'table', '');
+      const header = element(element(road, 'thead', ''), 'tr', '');
+      for (const label of ['اقدام', 'اولویت', 'مسئول', 'KPI و معیار موفقیت']) {
+        const cell = element(header, 'th', label);
+        cell.scope = 'col';
+      }
+      const body = element(road, 'tbody', '');
       for (const item of report.roadmap.slice(0, 7)) {
-        element(road, 'li', item.horizon + ' · ' + item.title + ' · ' + item.owner);
+        const row = element(body, 'tr', '');
+        element(row, 'td', item.id + ' · ' + item.title);
+        element(row, 'td', item.priority);
+        element(row, 'td', item.owner);
+        element(row, 'td', (item.kpi || '') + ' · ' + item.successCriterion);
       }
     }).catch(error => { message.textContent = error.message; });
     element(view, 'a', 'دانلود گزارش PDF').href = '/api/v1/' + path + '/report.pdf';

@@ -11,3 +11,5 @@ The Scan PDF is now generated server-side from the immutable result. Deep PDF is
 Identity and Scan PDF email are queued and retryable. Local integration passed with controlled transport. External SMTP is pending configuration.
 
 Scan management report now provides an online contract and multi-section Persian PDF. Advanced charts, field calibration and Deep report are pending.
+
+Manual Deep purchase workflow is wired to local UI and backend once an admin sets the tariff. Activation entitlement exists; the Deep assessment/report follows. Online Scan charts are contract-driven.

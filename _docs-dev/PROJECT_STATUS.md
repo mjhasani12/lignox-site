@@ -13,3 +13,5 @@ P1 Scan PDF download is implemented and verified locally. Transactional mail, co
 P1 mail outbox and authenticated Scan PDF send are implemented and tested locally. Continue with consent-bound business features and P2 payment.
 
 Management Scan report milestone: score audit, semantic decision gating, shared contract, online readout, five-section A4 PDF, and synthetic checks complete. Continue advanced analytics/Deep, payment and remaining Master Prompt areas.
+
+Scan online chart adapter and Deep commercial checkout progress: contract-driven charts, manual receipts, protected review, tariff and single-use activation are tested locally. Deep assessment, secure automated code delivery, and broader control center remain pending.

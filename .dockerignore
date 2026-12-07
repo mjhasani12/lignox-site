@@ -13,3 +13,6 @@
 !assets/fonts/Vazirmatn-Variable.woff2
 !assets/img/
 !assets/img/logo-mark.png
+!assets/vendor/
+!assets/vendor/echarts/
+!assets/vendor/echarts/**

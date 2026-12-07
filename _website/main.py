@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field, StrictInt, StringConstraints
 
+from commerce import build_router as build_commerce_router
 from db import connect
 import mail
 from diagnostics import build_scan_readout
@@ -353,6 +354,8 @@ def account_redirect():
     return RedirectResponse("/account/")
 
 
+app.mount("/report-charts/vendor", StaticFiles(directory=Path(__file__).resolve().parents[1]
+          / "assets/vendor/echarts"), name="report-charts-vendor")
 app.mount("/account", StaticFiles(directory=Path(__file__).with_name("ui"), html=True),
           name="account")
 
@@ -463,7 +466,7 @@ def list_scans(request: Request):
     key = request.cookies.get(guest_cookie)
     with connect() as db:
         return db.execute("""
-            SELECT id, created_at, completed_at FROM scan_assessments
+            SELECT id, created_at, completed_at, account_id IS NULL AS guest FROM scan_assessments
             WHERE account_id=%s OR (guest_hash=%s AND created_at>now() - interval '7 days')
             ORDER BY created_at DESC LIMIT 50
         """, (owner, digest(key) if key else None)).fetchall()
@@ -594,3 +597,6 @@ def management_report(assessment_id: UUID, request: Request):
     if row["result"] is None:
         raise HTTPException(409, "assessment_incomplete")
     return build_scan_readout(row)
+
+
+app.include_router(build_commerce_router(current_account, audit, digest, rate_limit))

@@ -43,6 +43,7 @@ async function refresh() {
   customer.hidden = !response.ok || !finish.hidden;
   guest.hidden = !customer.hidden || !finish.hidden;
   if (customer.hidden) return;
+  document.querySelector('#admin-link').hidden = (await response.json()).role !== 'super_admin';
   const organizations = await api('organizations');
   list.replaceChildren(...organizations.map(org => {
     const item = document.createElement('li');

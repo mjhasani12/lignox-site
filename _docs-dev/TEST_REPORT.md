@@ -51,3 +51,5 @@ PostgreSQL integration test verifies a real PDF response, 409 before completion,
 Outbox integration exercises encrypted identity messages, duplicate active report requests, controlled SMTP failure, retry, PDF attachment and isolation for job/report access.
 
 12 PostgreSQL/decision tests and all 26 JavaScript regression/parity tests passed. A five-page synthetic report was rendered with Poppler and inspected. Each page had extractable text.
+
+Report chart adapter tests verify real binding and absence of insufficient-data charts. PostgreSQL integration exercises cross-account order/receipt denial, upload rejection, receipt normalization, review/rejection/reupload, activation rotation and single use.
