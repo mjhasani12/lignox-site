@@ -37,3 +37,5 @@ Real Safari iOS, Firefox, Edge and physical Android devices (only Chromium emula
 - Link check: 37 pages and 3283 references, zero broken.
 - Real disposable PostgreSQL 16 plus FastAPI TestClient: migration replay, unverified login rejection, secure cookie flags, origin policy, password-reset concurrency, session revocation, cross-tenant access denial, admin MFA replay rejection and throttling. SMTP delivery was replaced with a controlled test boundary.
 - Git recovery: restored mirror refs match the baseline clone and full fsck succeeded.
+
+P1 Scan adapter: 8/8 existing assessment fixtures return the same customer-facing scoring output through the server-side Node entry point. The adapter returns a SHA-256 fingerprint of the engine and source data.

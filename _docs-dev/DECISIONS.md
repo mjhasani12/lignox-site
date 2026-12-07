@@ -4,3 +4,5 @@
 - FastAPI plus psycopg and numbered transaction-wrapped SQL. One schema is small enough to maintain without introducing a second ORM representation.
 - Signup verification sets the password at token redemption. Sessions and identity tokens are random and stored as hashes. Admin uses CLI-enrolled TOTP with replay prevention.
 - Compose uses an independent PostgreSQL service, a one-shot migration and a loopback API port. Source under _website stays outside the existing Jekyll site.
+
+Use the existing JS engine and shared JSON without copying scoring rules. The server adapter excludes internal lead classification from its public result-shaped output.

@@ -1,0 +1,49 @@
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+
+const source = path.join(__dirname, "..", "assets", "v2", "360");
+const enginePath = path.join(source, "engine.js");
+const engine = require(enginePath);
+const files = [
+    "question-bank.v1.json",
+    "capability-registry.v1.json",
+    "model-config.v1.json"
+].map(name => fs.readFileSync(path.join(source, "data", name)));
+const [bank, registry, config] = files.map(file => JSON.parse(file));
+const snapshot = crypto.createHash("sha256");
+for (const file of [fs.readFileSync(enginePath), ...files]) {
+    snapshot.update(String(file.length) + ":").update(file);
+}
+const model = snapshot.digest("hex");
+
+function evaluate({ intake, answers }) {
+    const questions = engine.scanQuestions(bank, intake, answers);
+    const applicable = Object.fromEntries(questions
+        .filter(question => Object.hasOwn(answers, question.id))
+        .map(question => [question.id, answers[question.id]]));
+    const result = engine.computeAll(bank, registry, config, intake, applicable);
+    delete result.internal;
+    return {
+        model,
+        questions: questions.map(q => ({
+            id: q.id,
+            category: q.category,
+            question: q.question || q.text,
+            help: q.help,
+            answerType: q.answerType,
+            scale: bank.scales[q.scale],
+            answered: Object.hasOwn(applicable, q.id)
+        })),
+        result
+    };
+}
+
+if (require.main === module) {
+    const body = fs.readFileSync(0, "utf8");
+    process.stdout.write(JSON.stringify(evaluate(JSON.parse(body))));
+}
+
+module.exports = { evaluate };
