@@ -1,6 +1,42 @@
 <!doctype html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>پیگیری مشاوره</title><link rel="stylesheet" href="/account/style.css">
-<script src="/account/consulting.js" defer></script></head>
-<body><main><h1>پیگیری درخواست‌های مشاوره</h1><p><a href="/account/control.html">مرکز کنترل</a></p>
-<p id="status" role="status"></p><section id="workspace" data-admin></section></main></body></html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>پیگیری مشاوره · مرکز کنترل LignoX</title>
+<link rel="stylesheet" href="/account/style.css"><link rel="stylesheet" href="/account/admin.css">
+<script src="/account/admin-shell.js" defer></script>
+<script src="/account/consulting-control.js" defer></script></head>
+<body class="adm" data-screen="consulting">
+<a class="adm-skip" href="#main">پرش به محتوا</a>
+<div class="adm-progress" aria-hidden="true"></div>
+<div class="adm-shell">
+<header class="adm-rail">
+<div class="adm-brand"><a href="/account/control.html" aria-label="مرکز کنترل LignoX"><img src="/assets/img/logo-mark.png" alt="" width="28" height="28"><span><b>LignoX</b><small>مرکز کنترل</small></span></a>
+<button id="adm-menu" class="adm-menu" type="button" aria-expanded="false" aria-controls="adm-nav"><span class="adm-sr">منوی مرکز کنترل</span><i aria-hidden="true"></i></button></div>
+<nav id="adm-nav" class="adm-nav" aria-label="بخش‌های مرکز کنترل">
+<p class="adm-nav-group">مدیریت</p>
+<ul>
+<li><a href="/account/operations.html"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 13h4v7H4zM10 4h4v16h-4zM16 9h4v11h-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>نمای عملیات</span></a></li>
+<li><a href="/account/control.html"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 7h18v11H3zM3 11h18M7 15h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>پرداخت و فعال‌سازی</span></a></li>
+<li><a href="/account/consulting-control.html" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 5h16v10H9l-5 4zM8 9h8M8 12h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>پیگیری مشاوره</span><i class="adm-nav-ind"></i></a></li>
+<li><a href="/account/bank.html"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6M9 18h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>بانک پرسش Deep</span></a></li>
+<li><a href="/account/erasure-control.html"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>درخواست‌های حذف</span></a></li>
+</ul>
+<p class="adm-nav-group">پیوندها</p>
+<ul class="adm-nav-sub">
+<li><a href="/account/content.html"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>محتوای منتشرشده</span></a></li>
+<li><a href="/account/"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>My LignoX و ورود مدیر</span></a></li>
+</ul>
+</nav>
+<div class="adm-rail-foot"><div id="adm-who" class="adm-who"></div><button id="adm-logout" class="adm-btn adm-btn--rail" type="button">خروج</button></div>
+</header>
+<main id="main" class="adm-main" tabindex="-1">
+<div class="adm-head">
+<div><p class="adm-eyebrow">مرکز کنترل · پیگیری مشاوره</p><h1>پیگیری درخواست‌های مشاوره</h1><p class="adm-lede">فقط درخواست‌هایی که اجازهٔ تماس دارند و پس گرفته نشده‌اند در این صف دیده می‌شوند.</p></div>
+<div class="adm-head-actions"><span id="adm-stamp" class="adm-stamp"></span><button id="adm-refresh" class="adm-btn adm-btn--ghost adm-btn--sm" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>بارگذاری دوباره</span></button></div>
+</div>
+<p id="status" class="adm-status" role="status" aria-live="polite"></p>
+<div id="adm-gate" hidden></div>
+<section id="workspace" data-admin aria-busy="true" aria-label="پیگیری درخواست‌های مشاوره"></section>
+</main>
+</div>
+</body></html>
