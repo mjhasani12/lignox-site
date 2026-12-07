@@ -41,3 +41,5 @@ Real Safari iOS, Firefox, Edge and physical Android devices (only Chromium emula
 P1 Scan adapter: 8/8 existing assessment fixtures return the same customer-facing scoring output through the server-side Node entry point. The adapter returns a SHA-256 fingerprint of the engine and source data.
 
 The real PostgreSQL integration test now also walks a complete service-organization guest Scan. It exercises early completion denial, revision conflicts, inaccessible guest data, server scoring, one-time claim and owner retrieval.
+
+Docker Compose built the Python/Node image, ran database migrations, served the Scan page (HTTP 200) and reached ready health on port 18160. A synthetic guest assessment was completed over HTTP.

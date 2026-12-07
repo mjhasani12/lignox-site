@@ -5,3 +5,5 @@ The engineering branch is feature/lignox-website-engineering-v3 based on 6ccad44
 The server scoring entry point is _website/scan.cjs; run node --test _website/tests/scan.test.cjs. Reuse its fingerprint and existing assets for server assessment persistence. The adapter presently runs as a standalone Node process.
 
 Continue with report/consent and email delivery. The core Scan can be exercised at /account/scan.html. Add expired guest record cleanup, retained scoring artifacts for drafts, and confirm the public cutover only after regression testing with Hark.
+
+The local Compose project is lignox-website-dev. The ignored .env selects port 18160 because 8000 was occupied.
