@@ -17,3 +17,5 @@ Read DIAGNOSTIC_RULES.md, REPORT_DATA_CONTRACT.md, CHART_DATA_CONTRACT.md and RE
 Continue Deep after order activation. The admin receives the code on generation and currently uses an approved secure customer channel for delivery. Charts live in _website/ui/report-charts.js and must stay separate from scoring.
 
 Deep now uses _website/deep.cjs and deep.py. Treat already scored results as frozen. Continue consent-bound consultation workflows, then organization invitations and remaining Admin services.
+
+Consulting active consent is request-scoped. Do not infer analytics or marketing consent from consulting requests. Next implement accessible Admin content and organization invitations.

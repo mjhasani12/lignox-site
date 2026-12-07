@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>درخواست مشاوره</title><link rel="stylesheet" href="/account/style.css">
+<script src="/account/consulting.js" defer></script></head>
+<body><main><h1>درخواست مشاوره LignoX</h1><p><a href="/account/">حساب My LignoX</a></p>
+<p id="status" role="status"></p><form id="request" hidden>
+<label>موضوع <select name="topic" required><option value="process">بهبود فرایند</option>
+<option value="digital">تحول دیجیتال</option><option value="erp">بررسی ERP</option>
+<option value="organization">ساختار سازمان</option><option value="other">موضوع دیگر</option></select></label>
+<label>ارزیابی مرتبط <select name="scan_id"><option value="">بدون اتصال ارزیابی</option></select></label>
+<label>شرح درخواست <textarea name="note" minlength="10" maxlength="1500" required></textarea></label>
+<label><input name="allow_contact" type="checkbox" required>
+اجازه می‌دهم تیم لیگنوکس فقط برای پیگیری همین درخواست به ایمیل حساب من پیام بدهد.</label>
+<button>ثبت درخواست</button></form><section id="workspace"></section></main></body></html>

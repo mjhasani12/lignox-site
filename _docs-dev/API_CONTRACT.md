@@ -20,3 +20,5 @@ POST /api/v1/scan/{id}/report/email queues the PDF for the verified owner after 
 Deep commerce includes /deep/tariff, /deep/orders, /deep/orders/{id}/receipt (raw PNG/JPEG), and /deep/orders/{id}/activate. MFA admin routes under /admin/deep manage tariff, review queue, receipt download, approve/reject and activation-code issuance. Codes are 32 URL-safe characters and returned once per issuance. Reissuing rotates the prior code. Only an activated order can qualify for Deep.
 
 Deep assessment is available under /api/v1/deep/orders/{orderId}/assessment (POST start, GET resume). PUT /answer saves a revision-bound 1–5, unknown or not_applicable response. POST /complete finalizes once. GET /report.pdf returns a private attachment. Only the owner of the activated order can access the routes.
+
+Consulting request routes require an authenticated customer and explicit request-scoped contact consent. Customer can list and withdraw. Admin queue lists only active consenting requests and supports contacted, scheduled and closed transitions.

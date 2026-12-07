@@ -18,3 +18,5 @@ Maintain backward-compatible stored scoring. Add a versioned semantic decision p
 Use order state as initial entitlement with one activation per owned completed Scan. Record rial price and payment instructions at checkout. Keep receipt bytes in private DB storage with size/type bounds.
 
 Reuse the 60 Deep starter questions and valid Scan evidence. Keep specialized score and reference Scan ERP/fit answers separate until a combined Deep model is calibrated.
+
+A consultation request is the initial tracked opportunity. Withdrawal atomically disables further contact and removes it from the admin follow-up queue.

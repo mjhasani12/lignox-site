@@ -55,3 +55,5 @@ Outbox integration exercises encrypted identity messages, duplicate active repor
 Report chart adapter tests verify real binding and absence of insufficient-data charts. PostgreSQL integration exercises cross-account order/receipt denial, upload rejection, receipt normalization, review/rejection/reupload, activation rotation and single use.
 
 Disposable PostgreSQL integration completed a real Deep run after manual order activation and verified owner-only report access. 12 Python tests passed, including this scenario, plus 10 Node parity/chart tests. The 18-page synthetic Deep PDF was rendered and reviewed.
+
+PostgreSQL consulting integration test passed for consent, unauthorized denial, eligible admin queue, state transitions, scheduling and withdrawal.

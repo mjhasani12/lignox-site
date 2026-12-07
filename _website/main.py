@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field, StrictInt, StringConstraints
 
 from commerce import build_router as build_commerce_router
+from consulting import build_router as build_consulting_router
 from db import connect
 from deep import build_router as build_deep_router
 import mail
@@ -602,3 +603,4 @@ def management_report(assessment_id: UUID, request: Request):
 
 app.include_router(build_commerce_router(current_account, audit, digest, rate_limit))
 app.include_router(build_deep_router(current_account, audit, rate_limit))
+app.include_router(build_consulting_router(current_account, audit, rate_limit))
