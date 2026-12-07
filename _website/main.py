@@ -21,6 +21,7 @@ from pydantic import BaseModel, EmailStr, Field, StrictInt, StringConstraints
 
 from commerce import build_router as build_commerce_router
 from consulting import build_router as build_consulting_router
+from control import build_router as build_control_router
 from db import connect
 from deep import build_router as build_deep_router
 import mail
@@ -114,7 +115,7 @@ def current_account(request: Request):
             row = db.execute("""
                 SELECT a.id, a.email, a.role FROM sessions AS s JOIN accounts AS a
                     ON a.id=s.account_id
-                WHERE s.token_hash=%s AND s.expires_at>now() AND a.verified_at IS NOT NULL
+                WHERE s.token_hash=%s AND s.expires_at>now() AND a.verified_at IS NOT NULL AND a.suspended_at IS NULL
             """, (digest(token),)).fetchone()
             if row:
                 return row
@@ -179,7 +180,7 @@ def request_identity_link(email, purpose):
     verified = purpose == "reset"
     with connect() as db:
         account = db.execute("""
-            SELECT id FROM accounts WHERE email=%s AND (verified_at IS NOT NULL)=%s
+            SELECT id FROM accounts WHERE email=%s AND (verified_at IS NOT NULL)=%s AND suspended_at IS NULL
         """, (email, verified)).fetchone()
         if account:
             token = issue(db, account["id"], purpose)
@@ -198,7 +199,7 @@ def resend(payload: Address, request: Request):
 def consume_identity_token(db, token, purpose):
     token_hash = digest(token)
     row = db.execute("""
-        SELECT a.id FROM accounts a JOIN identity_tokens t ON t.account_id=a.id
+        SELECT a.id FROM accounts a JOIN identity_tokens t ON t.account_id=a.id AND a.suspended_at IS NULL
         WHERE t.token_hash=%s AND t.purpose=%s AND t.expires_at>now()
         FOR UPDATE OF a
     """, (token_hash, purpose)).fetchone()
@@ -264,7 +265,7 @@ def login(payload: Login, request: Request, response: Response):
                              (email,)).fetchone()
         try:
             hasher.verify(account["password_hash"] if account else dummy_hash, payload.password)
-            valid = account is not None and account["verified_at"] is not None
+            valid = account is not None and account["verified_at"] is not None and account["suspended_at"] is None
         except VerifyMismatchError:
             valid = False
         if valid and account["role"] == "super_admin":
@@ -604,3 +605,4 @@ def management_report(assessment_id: UUID, request: Request):
 app.include_router(build_commerce_router(current_account, audit, digest, rate_limit))
 app.include_router(build_deep_router(current_account, audit, rate_limit))
 app.include_router(build_consulting_router(current_account, audit, rate_limit))
+app.include_router(build_control_router(current_account, audit))

@@ -11,3 +11,5 @@ scan_assessments stores guest digest or account FK, intake and answer JSON, mono
 006_deep_assessments.sql creates a one-to-one assessment for an activated order, with model fingerprint, answer state, revision, completion time and immutable result.
 
 007_consulting.sql persists requests, versioned permission, withdrawal marker, scheduling and status events.
+
+008_admin_content.sql adds account suspension and version-checked plain-text CMS records.

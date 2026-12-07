@@ -66,7 +66,7 @@ def claim_job():
 def build_message(job):
     kind = job["kind"]
     with connect() as db:
-        account = db.execute("SELECT email FROM accounts WHERE id=%s", (job["account_id"],)).fetchone()
+        account = db.execute("SELECT email FROM accounts WHERE id=%s AND suspended_at IS NULL", (job["account_id"],)).fetchone()
         if not account:
             return None
         if kind == "scan_report":

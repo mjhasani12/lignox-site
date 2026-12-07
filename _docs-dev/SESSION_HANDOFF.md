@@ -19,3 +19,5 @@ Continue Deep after order activation. The admin receives the code on generation 
 Deep now uses _website/deep.cjs and deep.py. Treat already scored results as frozen. Continue consent-bound consultation workflows, then organization invitations and remaining Admin services.
 
 Consulting active consent is request-scoped. Do not infer analytics or marketing consent from consulting requests. Next implement accessible Admin content and organization invitations.
+
+Control Center tools live in control.py and ui/operations.js. Next expand membership and collaboration; keep sales and marketing consent separate from service requests.

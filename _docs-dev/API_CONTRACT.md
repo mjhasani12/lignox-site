@@ -22,3 +22,5 @@ Deep commerce includes /deep/tariff, /deep/orders, /deep/orders/{id}/receipt (ra
 Deep assessment is available under /api/v1/deep/orders/{orderId}/assessment (POST start, GET resume). PUT /answer saves a revision-bound 1–5, unknown or not_applicable response. POST /complete finalizes once. GET /report.pdf returns a private attachment. Only the owner of the activated order can access the routes.
 
 Consulting request routes require an authenticated customer and explicit request-scoped contact consent. Customer can list and withdraw. Admin queue lists only active consenting requests and supports contacted, scheduled and closed transitions.
+
+Control routes include /admin/overview, /admin/accounts with paginated listing, /admin/accounts/{id}/state, and /admin/organizations. Manual CMS under /admin/content supports draft/published state with optimistic revision; /content and /content/{slug} expose published entries only.

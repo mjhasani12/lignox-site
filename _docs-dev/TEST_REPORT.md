@@ -57,3 +57,5 @@ Report chart adapter tests verify real binding and absence of insufficient-data 
 Disposable PostgreSQL integration completed a real Deep run after manual order activation and verified owner-only report access. 12 Python tests passed, including this scenario, plus 10 Node parity/chart tests. The 18-page synthetic Deep PDF was rendered and reviewed.
 
 PostgreSQL consulting integration test passed for consent, unauthorized denial, eligible admin queue, state transitions, scheduling and withdrawal.
+
+Two targeted PostgreSQL tests passed for consulting plus CMS draft isolation, publication, optimistic revision, admin privilege and session revocation.

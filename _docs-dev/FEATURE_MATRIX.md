@@ -17,3 +17,5 @@ Manual Deep purchase workflow is wired to local UI and backend once an admin set
 Activated Deep now supports a versioned specialized questionnaire, retained Scan baseline evidence, independent domain scoring, hypotheses, phased actions and private PDF. The existing bank has 60 starter Deep questions. Additional specialized routes, bank editing, multi-response and field validation are pending.
 
 My LignoX now captures consulting requests and shows status. Control Center has an opt-in follow-up queue and records meetings. Automated notifications and a general-purpose CRM remain pending.
+
+Control Center lists account and organization data, revokes suspended customer sessions, shows operational counts and edits simple text content. The new CMS does not replace existing public marketing pages.
