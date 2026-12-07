@@ -3,11 +3,23 @@
    Import this file alone when a page needs only the variables (e.g. account/control screens):
      <link rel="stylesheet" href="/assets/v3/tokens.css">
    lx3.css imports it into @layer tokens, so pages that link lx3.css get it automatically.
-   Fonts: "IRANSans" (licensed; activate with assets/v3/iransans.css once the IRANSansX woff2
-   files are in /assets/fonts/) → "Vazirmatn" (bundled, OFL) → system-ui.
+   Fonts: ONE token switches the whole site. Today --f-fa = "Vazirmatn" (bundled, OFL).
+   IRANSans switch: put licensed IRANSansX-*.woff2 in /assets/fonts/, then set
+     --f-fa:"IRANSans","Vazirmatn",system-ui,Tahoma,sans-serif;
+   The IRANSans @font-face rules below are already declared; they download nothing until --f-fa names them.
    Persian text never gets negative letter-spacing.
    ===================================================================== */
 @font-face{font-family:"Vazirmatn";src:url("../fonts/Vazirmatn-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+/* IRANSans (licensed, inactive until --f-fa names it) */
+@font-face{font-family:"IRANSans";src:local("IRANSansX Thin"),local("IRANSansX-Thin"),url("../fonts/IRANSansX-Thin.woff2") format("woff2");font-weight:100;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX UltraLight"),local("IRANSansX-UltraLight"),url("../fonts/IRANSansX-UltraLight.woff2") format("woff2");font-weight:200;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX Light"),local("IRANSansX-Light"),url("../fonts/IRANSansX-Light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX Regular"),local("IRANSansX-Regular"),url("../fonts/IRANSansX-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX Medium"),local("IRANSansX-Medium"),url("../fonts/IRANSansX-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX DemiBold"),local("IRANSansX-DemiBold"),url("../fonts/IRANSansX-DemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX Bold"),local("IRANSansX-Bold"),url("../fonts/IRANSansX-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX ExtraBold"),local("IRANSansX-ExtraBold"),url("../fonts/IRANSansX-ExtraBold.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX Black"),local("IRANSansX-Black"),url("../fonts/IRANSansX-Black.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap}
 @font-face{font-family:"Plex Mono";src:url("../fonts/IBMPlexMono-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
 :root{
   --gold:#BD9055;--gold-600:#A37A43;--gold-700:#86622F;--gold-300:#D9B98A;--gold-100:#F1E6D3;--gold-50:#F8F2E8;
@@ -23,7 +35,7 @@
   --shadow-2:0 1px 2px rgba(13,19,22,.04),0 8px 24px -8px rgba(13,19,22,.12);
   --shadow-3:0 2px 4px rgba(13,19,22,.04),0 24px 60px -18px rgba(13,19,22,.28);
   /* type */
-  --f-fa:"IRANSans","Vazirmatn",system-ui,Tahoma,sans-serif;--f-en:"Inter","IRANSans","Vazirmatn",system-ui,sans-serif;--f-mono:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --f-fa:"Vazirmatn",system-ui,Tahoma,sans-serif;--f-en:var(--f-fa);--f-mono:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --fs-display:clamp(2.4rem,1.5rem + 3.8vw,4.75rem);--fs-h1:clamp(2rem,1.35rem + 2.6vw,3.4rem);--fs-h2:clamp(1.6rem,1.2rem + 1.6vw,2.5rem);
   --fs-h3:clamp(1.2rem,1.06rem + .5vw,1.45rem);--fs-lead:clamp(1.06rem,.98rem + .35vw,1.25rem);--fs-body:1.0625rem;--fs-sm:.9375rem;--fs-xs:.8125rem;
   /* space + shape */

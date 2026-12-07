@@ -8,8 +8,7 @@
 @layer tokens, base, layout, components, chrome, motion, utilities;
 
 @import url("tokens.css") layer(tokens);
-/* IRANSans activation: uncomment the next line once assets/fonts/IRANSansX-*.woff2 exist (see iransans.css) */
-/* @import url("iransans.css") layer(tokens); */
+/* Font: one token, --f-fa in tokens.css, switches the whole site (Vazirmatn now → IRANSans later). */
 
 @view-transition{navigation:auto}
 

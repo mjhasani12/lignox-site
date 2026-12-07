@@ -6,13 +6,12 @@ Owner: D1. Other areas **use** these files; changes go through D1 (append a requ
 |---|---|
 | `tokens.css` | Design tokens only (colours, type, space, radius, motion, chart palette, status colours). Standalone-importable. |
 | `lx3.css` | Full foundation: imports `tokens.css` into `@layer tokens`, then base → layout → components → chrome → motion → utilities. |
-| `iransans.css` | Ready `@font-face` for licensed IRANSans (`/assets/fonts/IRANSansX-{Thin…Black}.woff2`). **Inactive** until the files exist — then uncomment the `@import url("iransans.css")` line at the top of `lx3.css`. Never download IRANSans from unofficial sources. |
 | `motion.js` | `window.LX` motion helpers (GSAP 3 + ScrollTrigger + Flip + Lenis vendored in `assets/v3/vendor/`, Three.js + ECharts in `assets/vendor/`, all lazy). |
 | `chrome.js` | Floating glass header, animated mega menu (live previews), mobile/tablet sheet, footer. Real routes only. |
 | `home.css`, `home.js`, `order-sim.js` | Homepage only (D1). |
 | `platform.css/js`, `ecosystem.css/js`, `pages.css` | D1 pages (platform, ecosystem, features, ai, aeis). |
 
-Font stack: `var(--f-fa)` = `"IRANSans","Vazirmatn",system-ui`. Latin: `var(--f-en)`. Mono: `var(--f-mono)`. Persian text never gets negative `letter-spacing`.
+**Font = one token.** Always write `font-family:var(--f-fa)` (never a literal family name; in SVG use `font-family="inherit"`). Today `--f-fa` = `"Vazirmatn",system-ui` (bundled). To switch the whole site to IRANSans later: add licensed `/assets/fonts/IRANSansX-{Thin,UltraLight,Light,Regular,Medium,DemiBold,Bold,ExtraBold,Black}.woff2` and change only `--f-fa` in `tokens.css` to `"IRANSans","Vazirmatn",system-ui,Tahoma,sans-serif` — the IRANSans `@font-face` rules are already declared there and download nothing until then. `--f-en` = `var(--f-fa)`; mono = `var(--f-mono)`. Never download IRANSans from unofficial sources. Persian text never gets negative `letter-spacing`.
 
 ## Page template (public static page, any depth)
 Use **root-absolute** paths — they work at any folder depth on lignox.ir and Staging.
@@ -36,7 +35,7 @@ Use **root-absolute** paths — they work at any folder depth on lignox.ir and S
 - Logo: original LignoX logo, unchanged — `/assets/p7/logo-white.webp` on dark, `/assets/img/logo.jpg` on light.
 
 ## Menu (single source: `MENUS` in chrome.js)
-Platform (how it works → `/platform/`, ecosystem map → `/ecosystem/`, FLOW/PLAN/VISION/AI module pages, design engine, AEIS) · Modules (14 real module pages; `/features/` overview) · Agents (`/agents/` + `#sales #production #warehouse #procurement` — D2 keep these ids) · LignoX 360 (`/360/`, `/resources/organizational-diagnosis/`, `/account/scan.html`) · Consulting (`/consulting/`, `/account/consulting.html`, `/contact/`) · Resources · About. Actions: **My LignoX** → `/account/`, **درخواست دمو** → `/contact/`. Every menu route is checked by `_tools/linkcheck.py`.
+Platform (how it works → `/platform/`, ecosystem map → `/ecosystem/`, FLOW/PLAN/VISION/AI module pages, design engine, AEIS) · Modules (14 real module pages; `/features/` overview) · Agents (`/agents/` + `#sales #production #warehouse #procurement` — D2 keep these ids) · LignoX 360 (`/360/`, `/resources/organizational-diagnosis/`, `/account/scan.html`) · Consulting (`/consulting/`, `/account/consulting.html`, `/contact/`) · Resources · About. Actions: **My LignoX** → `/account/`, **درخواست دمو** → `/contact/`.
 
 ## Classes
 Sections `.sec` `.sec.tight` `.s-dark` `.s-tint` `.s-paper`, containers `.wrap` `.wrap-wide` `.wrap-narrow`, grids `.grid.g-2/.g-3/.g-4` `.split`.
