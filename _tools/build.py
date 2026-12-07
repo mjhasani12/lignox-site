@@ -3,6 +3,8 @@
 
 Usage:  python3 _tools/build.py            # build all pages from _src/pages + patch legacy pages
         python3 _tools/build.py --pages    # only build _src pages
+        python3 _tools/build.py --pages consulting resources/do-i-need-erp   # only the named routes
+META "v3": true → LignoX 3.0 template (assets/v3/lx3.css + motion.js + chrome.js; "page", "hero", "js", "css").
 Folders starting with "_" are ignored by GitHub Pages/Jekyll, so _src/_tools/_docs-dev/_tests are not published.
 
 * _src/pages/<route>.html : first line is  <!--META {json} -->  then the inner HTML of <main>.
@@ -141,7 +143,27 @@ def head(meta, route):
 {extra_css}</head>'''
 
 
-def build_pages():
+V3_SCRIPTS = '<script src="/assets/v3/motion.js" defer></script>\n<script src="/assets/v3/chrome.js" defer></script>\n'
+
+
+def v3_page(meta, route, body):
+    """LignoX 3.0 template (META "v3": true): v3 design system + shared chrome.js (header/footer are
+    injected by /assets/v3/chrome.js). Same SEO head as v2; no inline handlers in the body."""
+    h = head(meta, route)
+    h = h.replace('<link rel="stylesheet" href="/assets/v2/v2.css?v=1" />\n<link rel="stylesheet" href="/assets/v2/nav.css?v=1" />\n',
+                  '<link rel="stylesheet" href="/assets/v3/lx3.css" />\n')
+    h = h.replace('<meta name="theme-color" content="#070b14" />', '<meta name="theme-color" content="#0D1316" />')
+    attrs = f' data-page="{meta.get("page", "")}"'
+    if meta.get("hero"):
+        attrs += f' data-hero="{meta["hero"]}"'
+    if meta.get("body_class"):
+        attrs += f' class="{meta["body_class"]}"'
+    scripts = "".join(f'<script src="{s}" defer></script>\n' for s in meta.get("js", []))
+    return (h + "\n<body" + attrs + ">\n<!--v3-generated-->\n" + '<main id="main" tabindex="-1">\n' + body.strip()
+            + "\n</main>\n" + V3_SCRIPTS + scripts + "</body>\n</html>\n")
+
+
+def build_pages(only=None):
     src = os.path.join(ROOT, "_src", "pages")
     built = []
     for dirpath, _, files in os.walk(src):
@@ -156,6 +178,14 @@ def build_pages():
             m = re.match(r"<!--META (.*?) -->\n", raw, re.S)
             meta = json.loads(m.group(1))
             body = raw[m.end():]
+            if only and (route or "/") not in only:
+                continue
+            if meta.get("v3"):
+                out = os.path.join(ROOT, route, "index.html") if route else os.path.join(ROOT, "index.html")
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                open(out, "w", encoding="utf-8").write(v3_page(meta, route, body))
+                built.append(route or "/")
+                continue
             scripts = "".join(f'<script src="{s}"></script>\n' for s in meta.get("js", []))
             page = (head(meta, route) + '\n<body' + (f' class="{meta["body_class"]}"' if meta.get("body_class") else '') + '>\n<a class="skip-link" href="#main">رفتن به محتوای اصلی</a>\n'
                     + ("" if meta.get("no_chrome") else HEADER + "\n") + '<main id="main" tabindex="-1">\n' + body.strip() + '\n</main>\n'
@@ -186,7 +216,7 @@ def patch_legacy():
             s = open(p, encoding="utf-8").read()
             if 'class="main-nav"' not in s and "v2nav" not in s:
                 continue  # not a legacy chrome page (redirect stub etc.)
-            if "<!--v2-generated-->" in s:
+            if "<!--v2-generated-->" in s or "<!--v3-generated-->" in s:
                 continue
             s2 = re.sub(r'<header class="site-header">.*?</header>', HEADER, s, count=1, flags=re.S)
             s2 = re.sub(r'<nav class="foot-caps" aria-label="صفحه‌ها">.*?</nav>(<nav class="foot-legal".*?</nav>)?', FOOT_PAGES, s2, count=1, flags=re.S)
@@ -201,7 +231,8 @@ def patch_legacy():
 
 
 if __name__ == "__main__":
-    b = build_pages()
+    only = [a.strip("/") or "/" for a in sys.argv[1:] if not a.startswith("--")]
+    b = build_pages(set(only) if only else None)
     print("built:", ", ".join(b))
     if "--pages" not in sys.argv:
         print("patched legacy:", ", ".join(sorted(patch_legacy())))

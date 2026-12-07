@@ -1,0 +1,122 @@
+/* =====================================================================
+   LignoX 3.0 — editorial / public-page layer (D7: consulting, resources, about,
+   contact, privacy, security, 404). Sits on top of /assets/v3/lx3.css and only adds
+   page-family components + the generic public state patterns (error / empty / success /
+   loading). Docs: _docs-dev/design/d7.md
+   ===================================================================== */
+.ed .h2,.h2{font-size:var(--fs-h2);font-weight:750;line-height:1.35}
+.h3{font-size:var(--fs-h3);font-weight:700;line-height:1.5}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn-row{display:flex;flex-wrap:wrap;gap:12px}
+.fine{font-size:var(--fs-sm);margin-top:24px;max-width:80ch}
+main [hidden]{display:none!important}
+main#main{overflow-x:clip}
+.s-dark .muted{color:var(--d-muted,#98A4AA)}
+.s-dark .h2,.s-dark .h3{color:#fff}
+
+/* breadcrumbs */
+.ed-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:var(--fs-xs);color:var(--muted);margin-bottom:18px}
+.ed-crumbs a{color:inherit;text-decoration:none;border-bottom:1px solid transparent;transition:border-color var(--m-fast,160ms)}
+.ed-crumbs a:hover{border-color:currentColor}
+.ed-crumbs [aria-current]{color:var(--text-2)}
+.s-dark .ed-crumbs{color:var(--d-muted,#98A4AA)}
+.s-dark .ed-crumbs [aria-current]{color:var(--d-text,#EEF0F0)}
+
+/* selectable chips (toggle buttons) */
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-size:var(--fs-sm);font-weight:600;cursor:pointer;transition:background var(--m-fast,160ms),border-color var(--m-fast,160ms),transform var(--m-fast,160ms),color var(--m-fast,160ms);line-height:1.6;text-align:start;color:var(--text)}
+.chip:hover{border-color:var(--gold)}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"],.chip[aria-selected="true"],.chip[aria-checked="true"]{background:var(--night);border-color:var(--night);color:#fff}
+.s-dark .chip{background:rgba(255,255,255,.03);border-color:var(--d-line-2,rgba(255,255,255,.15));color:var(--d-text,#EEF0F0)}
+.s-dark .chip[aria-pressed="true"],.s-dark .chip[aria-checked="true"]{background:var(--gold);border-color:var(--gold);color:var(--night)}
+.chip .n{font-size:var(--fs-xs);opacity:.75;font-variant-numeric:tabular-nums}
+.linkbtn{background:none;border:0;padding:6px 2px;color:var(--gold-700);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px;min-height:36px;font:inherit;font-weight:700}
+.s-dark .linkbtn{color:var(--gold-300)}
+
+/* secondary reveal used only alongside purposeful motion (never alone) */
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .5s var(--e-standard,ease),transform .5s var(--e-standard,ease)}
+.js .rv.in{opacity:1;transform:none}
+
+/* ---------- reading progress + sticky TOC (articles, privacy, security) ---------- */
+.ed-progress{position:fixed;inset-inline:0;top:0;height:3px;z-index:90;pointer-events:none}
+.ed-progress i{display:block;height:100%;background:linear-gradient(270deg,var(--gold-300),var(--gold));transform-origin:right;transform:scaleX(var(--p,0))}
+.ed-doc{display:grid;gap:clamp(28px,5vw,64px);grid-template-columns:1fr}
+@media (min-width:1000px){.ed-doc{grid-template-columns:240px minmax(0,1fr)}}
+.ed-toc{position:relative}
+@media (min-width:1000px){.ed-toc>div{position:sticky;top:110px}}
+.ed-toc p{font-size:var(--fs-xs);font-weight:700;color:var(--muted);margin:0 0 10px}
+.ed-toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px;position:relative}
+.ed-toc ol::before{content:"";position:absolute;inset-inline-start:0;top:4px;bottom:4px;width:2px;background:var(--line-2);border-radius:2px}
+.ed-toc a{display:block;padding:6px 14px;font-size:var(--fs-sm);color:var(--muted);text-decoration:none;border-radius:8px;position:relative;transition:color var(--m-fast,160ms),background var(--m-fast,160ms)}
+.ed-toc a:hover{color:var(--text);background:var(--surface-2)}
+.ed-toc a[aria-current="true"]{color:var(--text);font-weight:700}
+.ed-toc .ind{position:absolute;inset-inline-start:0;width:2px;background:var(--gold);border-radius:2px;top:0;height:0;transition:transform .45s var(--e-emphasis,ease),height .45s var(--e-emphasis,ease)}
+@media (max-width:999px){.ed-toc>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3,14px);padding:14px 16px}}
+
+/* long-form prose */
+.ed-prose{font-size:1.0625rem;line-height:2.05;color:var(--text-2);max-width:72ch}
+.ed-prose h2{font-size:clamp(1.3rem,1.1rem + .8vw,1.7rem);font-weight:750;color:var(--text);margin:2.2em 0 .6em;line-height:1.5;scroll-margin-top:110px}
+.ed-prose h2:first-child{margin-top:0}
+.ed-prose p{margin:0 0 1.1em}
+.ed-prose ul,.ed-prose ol{margin:0 0 1.2em;padding-inline-start:1.4em;display:grid;gap:.45em}
+.ed-prose li::marker{color:var(--gold-700);font-weight:700}
+.ed-prose b,.ed-prose strong{color:var(--text)}
+.ed-prose a{color:var(--gold-700);text-underline-offset:4px}
+.ed-prose .callout{margin:1.6em 0;padding:18px 22px;border-radius:var(--r3,14px);background:var(--gold-50);border-inline-start:4px solid var(--gold);color:var(--text)}
+.ed-prose .tbl{overflow-x:auto;margin:1.4em 0;border:1px solid var(--line);border-radius:var(--r3,14px);background:var(--surface)}
+.ed-prose table{border-collapse:collapse;width:100%;min-width:560px;font-size:var(--fs-sm);line-height:1.8}
+.ed-prose th,.ed-prose td{padding:12px 14px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+.ed-prose th{background:var(--surface-2);font-weight:700;color:var(--text)}
+.ed-prose tr:last-child td{border-bottom:0}
+.ed-prose td:first-child{font-weight:700;color:var(--text);direction:ltr;text-align:right}
+
+/* ======================= generic public state patterns =======================
+   <section class="lx-state is-empty|is-error|is-success|is-loading" role="status|alert">
+     <div class="lx-state-ic" aria-hidden="true"><svg>…</svg></div>
+     <h2>…</h2><p>…</p><div class="btn-row">…</div>
+   </section>
+   Icons animate on entry (draw / pulse / sweep); static under reduced motion. */
+.lx-state{display:grid;justify-items:center;text-align:center;gap:12px;padding:clamp(28px,5vw,56px) clamp(18px,4vw,40px);border-radius:var(--r4,20px);border:1px solid var(--line);background:var(--surface);max-width:640px;margin-inline:auto}
+.s-dark .lx-state{background:rgba(255,255,255,.03);border-color:var(--d-line-2,rgba(255,255,255,.15))}
+.lx-state h2,.lx-state h3{font-size:var(--fs-h3);font-weight:750;line-height:1.5}
+.lx-state p{color:var(--muted);max-width:48ch;margin:0}
+.s-dark .lx-state p{color:var(--d-muted,#98A4AA)}
+.lx-state .btn-row{justify-content:center;margin-top:8px}
+.lx-state-ic{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;position:relative;background:var(--surface-2);border:1px solid var(--line)}
+.lx-state-ic svg{width:44px;height:44px;overflow:visible}
+.lx-state-ic svg *{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lx-state-ic::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid currentColor;opacity:0}
+.lx-state .tag{font-size:var(--fs-xs);font-weight:700;letter-spacing:0;padding:2px 10px;border-radius:999px;border:1px solid currentColor}
+.lx-state.is-empty .lx-state-ic,.lx-state.is-empty .tag{color:var(--info-text,#2F5C74)}
+.lx-state.is-error .lx-state-ic,.lx-state.is-error .tag{color:var(--risk-text,#8A3B22)}
+.lx-state.is-success .lx-state-ic,.lx-state.is-success .tag{color:var(--ok-text,#1F7A55)}
+.lx-state.is-loading .lx-state-ic{color:var(--gold-700)}
+.s-dark .lx-state.is-empty .lx-state-ic{color:#9FC3D5}.s-dark .lx-state.is-error .lx-state-ic{color:#F0A08C}.s-dark .lx-state.is-success .lx-state-ic{color:#7ED3A8}
+.lx-state .draw{stroke-dasharray:var(--len,120);stroke-dashoffset:var(--len,120);animation:lxs-draw .9s var(--e-emphasis,ease) .15s forwards}
+.lx-state.is-error .lx-state-ic{animation:lxs-shake .5s var(--e-standard,ease) .6s 1}
+.lx-state.is-success .lx-state-ic::after{animation:lxs-ring 1.2s ease-out .7s 1}
+.lx-state.is-empty .sweep{transform-origin:22px 22px;animation:lxs-sweep 3.2s ease-in-out infinite}
+.lx-state.is-loading .lx-state-ic svg{animation:lxs-spin 1.1s linear infinite}
+.lx-state .sk{display:grid;gap:8px;width:min(100%,320px)}
+.lx-state .sk i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--line),var(--line-2),var(--line));background-size:200% 100%;animation:lxs-shimmer 1.4s linear infinite}
+.lx-state .sk i:nth-child(2){width:80%}.lx-state .sk i:nth-child(3){width:60%}
+@keyframes lxs-draw{to{stroke-dashoffset:0}}
+@keyframes lxs-shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes lxs-ring{0%{opacity:.6;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes lxs-sweep{0%,100%{transform:rotate(-14deg) translateX(-3px)}50%{transform:rotate(14deg) translateX(3px)}}
+@keyframes lxs-spin{to{transform:rotate(360deg)}}
+@keyframes lxs-shimmer{to{background-position:-200% 0}}
+/* inline status line (form / filter results) */
+.lx-inline{display:flex;align-items:center;gap:10px;font-size:var(--fs-sm);padding:10px 14px;border-radius:var(--r2,10px);border:1px solid var(--line);background:var(--surface-2)}
+.lx-inline.is-error{border-color:rgba(180,68,46,.35);color:var(--risk-text,#8A3B22);background:#FBF1EE}
+.lx-inline.is-success{border-color:rgba(46,139,98,.35);color:var(--ok-text,#1F7A55);background:#EEF7F2}
+
+@media (prefers-reduced-motion:reduce){
+  .js .rv{opacity:1;transform:none}
+  .lx-state .draw{stroke-dashoffset:0;animation:none}
+  .lx-state *,.lx-state-ic,.lx-state-ic::after{animation:none!important}
+}
+html.lx-reduce .js .rv,html.lx-reduce .rv{opacity:1;transform:none}
+html.lx-reduce .lx-state .draw{stroke-dashoffset:0;animation:none}
+html.lx-reduce .lx-state *,html.lx-reduce .lx-state-ic,html.lx-reduce .lx-state-ic::after{animation:none!important}
+html.lx-reduce .ed-toc .ind{transition:none}
