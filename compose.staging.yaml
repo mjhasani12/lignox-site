@@ -10,6 +10,7 @@ services:
       - "127.0.0.1:${WEBSITE_STAGING_PORT:-18443}:443"
     volumes:
       - ./_website/staging.Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${WEBSITE_STAGING_STATIC_DIR:-./.staging-public}:/srv/site:ro
       - website_staging_tls:/data
     restart: unless-stopped
 volumes:

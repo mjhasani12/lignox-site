@@ -32,3 +32,5 @@ Admin bank releases edit bounded fields only and cannot mutate existing drafts o
 Encrypt queued activation codes and expire unsent rotated codes. Narrative response is review-only and can reference existing findings; it is never a scoring input.
 
 Vector chart renderers are presentation-only. Use authenticated encrypted database backups with a separate key; restore only to a newly created website_restore_ database.
+
+Staging public content is rendered from a closed Git export whitelist. Operators should provision independent MFA encryption keys and keep the resolved application dependencies within verified versions.

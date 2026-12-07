@@ -4,3 +4,4 @@ __pycache__/
 .pytest_cache/
 *.pyc
 .staging.env
+.staging-public/

@@ -31,3 +31,5 @@ Staging uses localhost:18443 with Caddy internal CA, separate environment and se
 Briefings never change stored results. An external provider receives limited coded signals only after opt-in. The SMTP worker can now deliver current activation codes. Configure neither integration with real customer data in local environments.
 
 The latest synthetic Scan PDF rendered as five pages. Backup check restored eleven pre-activation-mail Staging migrations. Refresh Staging after every subsequent migration.
+
+Run python _website/run_tests.py for all regressions against disposable PostgreSQL. Rebuild local Staging from the latest commit after configuration changes. External preflight still requires hosting/SMTP and industrial validation evidence.

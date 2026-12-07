@@ -32,3 +32,5 @@ Owners may link a Scan to their own organization history, which compares only sa
 /admin/deep-bank exposes the current Deep catalog. /admin/deep-bank/revisions publishes validated Deep question text, help and bounded weights using expected_revision. In-progress assessments pin their published revision.
 
 Deep activation issuance now returns emailQueued when SMTP is configured. POST /scan/{id}/briefing produces a rule-based preparation brief and optionally requests separately consented suggestions using only bounded, coded evidence.
+
+Organization profile is member-readable, owner-editable with optimistic revision. POST /auth/password/change requires the current password and revokes sessions and outstanding reset tokens.

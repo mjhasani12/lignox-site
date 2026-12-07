@@ -69,3 +69,5 @@ Full integration run through market: 16 Python tests passed. An additional bank 
 Targeted activation outbox and narrative provider-boundary tests passed. SMTP/provider transport was controlled for test.
 
 Full Python run: 20 passed including authenticated backup round-trip/tamper detection. A real AES-GCM Staging dump restored eleven migrations into a separate temporary database. The revised five-page synthetic Scan PDF with radar, decision matrix and timeline was rendered and reviewed.
+
+Upgraded dependency resolution yielded no known vulnerabilities in pip-audit. The refreshed suite passed 21 Python tests plus 28 JavaScript tests and the link check. HTTPS Staging served the public home and 360 alongside the API; .env and Python source paths returned 404. Migration count was thirteen.

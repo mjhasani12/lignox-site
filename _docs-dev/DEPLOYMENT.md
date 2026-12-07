@@ -27,3 +27,5 @@ Create a private .staging.env using .staging.env.example and credentials unique 
     docker compose --env-file .staging.env -p lignox-website-staging -f compose.yaml -f compose.staging.yaml up -d --build --wait
 Staging HTTPS is bound to localhost:18443. Copy the local root certificate from
 lignox-website-staging-ingress-1:/data/caddy/pki/authorities/local/root.crt and use a dedicated development browser or explicit CA verification. Windows curl Schannel may require --ssl-no-revoke for this private CA with no published revocation endpoint. Never copy the CA private key. Use separate credentials/volumes for any approved external environment.
+
+Before Staging startup, run python _website/staging_public.py .staging-public from a clean checkout, or choose a fresh destination and point WEBSITE_STAGING_STATIC_DIR to it. Only tracked, allowlisted public routes and assets are mirrored. The API, account and chart routes proxy to the separate app.

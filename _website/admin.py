@@ -5,6 +5,7 @@ from pydantic import EmailStr, TypeAdapter
 
 from db import connect
 from main import audit, hasher
+import mfa
 
 
 def create_admin():
@@ -13,6 +14,7 @@ def create_admin():
     if not 16 <= len(password) <= 128 or password != getpass("Repeat password: "):
         raise SystemExit("Passwords must match and contain 16–128 characters.")
     secret = pyotp.random_base32()
+    encrypted = mfa.store(secret)
     generator = pyotp.TOTP(secret)
     print("Enter this key in your authenticator app from a private terminal:", secret)
     if not generator.verify(getpass("Confirm current authenticator code: ")):
@@ -21,7 +23,7 @@ def create_admin():
         account = db.execute("""
             INSERT INTO accounts (email,password_hash,verified_at,role,mfa_secret)
             VALUES (%s,%s,now(),'super_admin',%s) RETURNING id
-        """, (email, hasher.hash(password), secret)).fetchone()
+        """, (email, hasher.hash(password), encrypted)).fetchone()
         audit(db, "admin_created", account["id"])
 
 

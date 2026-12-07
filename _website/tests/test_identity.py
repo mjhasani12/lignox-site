@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 import main
 import mail
+import mfa
 from db import connect, migrate
 
 ORIGIN = main.origin
@@ -145,11 +146,14 @@ def test_accounts_and_tenant_boundaries(monkeypatch):
         assert alice.post("/api/v1/auth/login", json=credentials).status_code == 401
 
     secret = pyotp.random_base32()
+    monkeypatch.setenv("WEBSITE_MFA_KEYS", Fernet.generate_key().decode())
+    stored = mfa.store(secret)
+    assert secret not in stored
     with connect() as db:
         db.execute("""
             INSERT INTO accounts (email,password_hash,verified_at,role,mfa_secret)
             VALUES (%s,%s,now(),'super_admin',%s)
-        """, ("admin@example.com", main.hasher.hash(PASSWORD), secret))
+        """, ("admin@example.com", main.hasher.hash(PASSWORD), stored))
     with client() as admin:
         credentials = {"email": "admin@example.com", "password": PASSWORD}
         assert admin.post("/api/v1/auth/login", json=credentials).status_code == 401

@@ -29,3 +29,5 @@ Deep question wording, help and weights are manageable in the control center. Cr
 Activation delivery uses the mail outbox when configured. Rule-based interview briefing works offline; an optional HTTPS narrative adapter can be configured without changing scoring. External delivery and provider activation remain pending.
 
 Scan PDF now contains vector radar, ERP matrix, heatmap and 30/90-day windows. Encrypted PostgreSQL dump and isolated restore are reproducible locally.
+
+My LignoX supports organization profile edits and password change with revocation. Local Staging serves the preserved public site and separate application, with encrypted admin MFA for staging enrollment.

@@ -11,6 +11,7 @@ if (location.hash) history.replaceState(null, '', location.pathname);
 const actions = {
   register: ['auth/register', 'اگر درخواست پذیرفته شود، لینک به ایمیل می‌رسد.'],
   login: ['auth/login', 'وارد شدید.'],
+  passwordChange: ['auth/password/change', 'رمز تغییر کرد. دوباره وارد شوید.'],
   logout: ['auth/logout', 'خارج شدید.'],
   logoutAll: ['auth/logout?all_devices=true', 'همه نشست‌ها بسته شدند.'],
   resetRequest: ['auth/password/request', 'در صورت وجود حساب، لینک به ایمیل می‌رسد.'],
@@ -47,7 +48,10 @@ async function refresh() {
   const organizations = await api('organizations');
   list.replaceChildren(...organizations.map(org => {
     const item = document.createElement('li');
-    item.textContent = org.industry ? org.name + ' · ' + org.industry : org.name;
+    const link = document.createElement('a');
+    link.textContent = org.industry ? org.name + ' · ' + org.industry : org.name;
+    link.href = '/account/organization.html?id=' + org.id;
+    item.append(link);
     return item;
   }));
   if (!organizations.length) {
