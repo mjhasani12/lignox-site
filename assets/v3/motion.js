@@ -1,8 +1,8 @@
-/* LignoX 3.0 — shared motion system (preview)
+/* LignoX 3.0 — shared motion system. Lives at /assets/v3/motion.js
    Exposes window.LX. Auto-inits [data-reveal], [data-count], [data-progress], .sd-* fallbacks.
    Rules: content is always in the DOM; motion only explains relations; one shared rAF loop;
    everything pauses off-screen and when the tab is hidden; reduced-motion = final states.
-   Public API (stable — other preview pages use it):
+   Public API (stable — every area uses it):
      LX.reduced()                     -> boolean (system setting or footer toggle)
      LX.setReduced(bool)              -> persist toggle (localStorage "lx-reduce")
      LX.fa(n, digits)                 -> Persian digits
@@ -13,7 +13,7 @@
      LX.progress(el, cb)              -> cb(p 0..1) as el scrolls through viewport (shared rAF)
      LX.loop(fn)                      -> add per-frame fn(t); returns remove()
      LX.tabs(tablistEl, onChange)     -> accessible tabs with sliding indicator
-   ---- v2 (motion mandate): GSAP + ScrollTrigger + Lenis, vendored in preview/assets/vendor/ ----
+   ---- v2 (motion mandate): GSAP + ScrollTrigger + Lenis, vendored in /assets/v3/vendor/ (Three.js + ECharts in /assets/vendor/) ----
      LX.ready                         -> Promise<{gsap, ScrollTrigger, Flip, lenis, reduced}> (libs load lazily;
                                          under reduced motion gsap is still provided but helpers go static)
      LX.motion(fn)                    -> fn(gsap, ScrollTrigger) runs ONLY when motion allowed (else page stays static/final)
@@ -26,6 +26,13 @@
      LX.shared(el, name)              -> view-transition-name for shared-element page transitions (auto on [data-vt])
      LX.lenis                         -> Lenis instance (desktop fine-pointer only; null on touch / reduced)
      LX.three()                       -> Promise<THREE> lazy import of /assets/vendor/three/three.module.min.js
+     LX.echarts()                     -> Promise<echarts> lazy load of /assets/vendor/echarts/echarts.min.js
+   ---- page transitions / View Transitions ----
+     LX.vt(update, {name})            -> same-document view transition around update() (falls back to plain update;
+                                         skipped under reduced motion). Returns Promise.
+     LX.go(url)                       -> navigate; cross-document transitions come from @view-transition in lx3.css
+     LX.morph(fromEl, toEl, name)     -> give two elements the same view-transition-name across an update
+     LX.canvas(el, draw, {dpr})       -> DPR-capped (1.5) canvas sizing helper; pauses draw off-screen
 */
 (function () {
   "use strict";
@@ -192,7 +199,7 @@
   /* =================== v2: GSAP / ScrollTrigger / Lenis layer =================== */
   var ME = doc.currentScript || doc.querySelector('script[src*="motion.js"]');
   var VEND = new URL("vendor/", ME.src).href;
-  var ROOTV = new URL("../../assets/vendor/", ME.src).href;
+  var ROOTV = new URL("../vendor/", ME.src).href;   /* /assets/vendor/ (three, echarts) */
   function load(src) { return new Promise(function (res, rej) { var s = doc.createElement("script"); s.src = src; s.async = false; s.onload = res; s.onerror = rej; doc.head.appendChild(s); }); }
   var fine = window.matchMedia && matchMedia("(pointer:fine)").matches;
   LX.lenis = null;
@@ -341,6 +348,36 @@
   addEventListener("pageshow", function () { doc.querySelectorAll("a[data-vt]").forEach(function (a) { a.style.viewTransitionName = ""; }); });
 
   LX.three = function () { return import(ROOTV + "three/three.module.min.js"); };
+  var ech = null;
+  LX.echarts = function () { return ech || (ech = window.echarts ? Promise.resolve(window.echarts) : load(ROOTV + "echarts/echarts.min.js").then(function () { return window.echarts; })); };
+
+  /* ---------- View Transitions helpers ---------- */
+  LX.vt = function (update, o) {
+    o = o || {};
+    if (!doc.startViewTransition || LX.reduced()) { update(); return Promise.resolve(); }
+    if (o.name) root.setAttribute("data-vt", o.name);
+    var t = doc.startViewTransition(function () { update(); });
+    return t.finished.then(function () { root.removeAttribute("data-vt"); }, function () { root.removeAttribute("data-vt"); });
+  };
+  LX.morph = function (a, b, name, update) {
+    if (a) a.style.viewTransitionName = name;
+    return LX.vt(function () { if (a) a.style.viewTransitionName = ""; if (b) b.style.viewTransitionName = name; if (update) update(); })
+      .then(function () { if (b) b.style.viewTransitionName = ""; });
+  };
+  LX.go = function (url) { location.href = url; };
+  /* mark navigation direction for cross-document transitions (back = reverse slide) */
+  addEventListener("pagereveal", function (e) {
+    try { if (e.viewTransition && navigation && navigation.activation) { var t = navigation.activation.navigationType; root.setAttribute("data-nav", t === "traverse" ? "back" : "push"); e.viewTransition.finished.then(function () { root.removeAttribute("data-nav"); }); }
+      if (e.viewTransition && LX.reduced()) e.viewTransition.skipTransition(); } catch (er) {}
+  });
+  LX.canvas = function (el, draw, o) {
+    o = o || {}; var cap = o.dpr || 1.5, ctx = el.getContext("2d"), vis = false, stop = null;
+    function size() { var r = el.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, cap); el.width = Math.round(r.width * d); el.height = Math.round(r.height * d); ctx.setTransform(d, 0, 0, d, 0, 0); return r; }
+    var r = size(); addEventListener("resize", function () { r = size(); }, { passive: true });
+    LX.onVisible(el, function (v) { vis = v; if (v && !stop && !LX.reduced()) stop = LX.loop(function (t) { draw(ctx, r.width, r.height, t); }); if (!v && stop) { stop(); stop = null; } });
+    if (LX.reduced()) draw(ctx, r.width, r.height, 0);
+    return { resize: size };
+  };
 
   function initV2(scope) {
     (scope || doc).querySelectorAll("[data-magnetic]").forEach(function (el) { LX.magnetic(el, parseFloat(el.getAttribute("data-magnetic")) || .28); });

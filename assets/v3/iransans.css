@@ -1,0 +1,16 @@
+/* IRANSans (licensed) — READY, NOT ACTIVE.
+   The licensed IRANSansX files are not in the repo yet. Do NOT download IRANSans from unofficial sources.
+   To activate: copy the licensed files to /assets/fonts/ with these exact names, then uncomment the
+   `@import url("iransans.css")` line at the top of assets/v3/lx3.css (or link this file directly).
+   The token stack var(--f-fa) = "IRANSans","Vazirmatn",system-ui already prefers it; until then
+   Vazirmatn (bundled) renders. Persian-digit variants (IRANSansXFaNum-*) may be swapped in the same way.
+   Files expected: IRANSansX-Thin.woff2, IRANSansX-UltraLight.woff2, IRANSansX-Light.woff2, IRANSansX-Regular.woff2, IRANSansX-Medium.woff2, IRANSansX-DemiBold.woff2, IRANSansX-Bold.woff2, IRANSansX-ExtraBold.woff2, IRANSansX-Black.woff2 */
+@font-face{font-family:"IRANSans";src:local("IRANSansX Thin"),local("IRANSansX-Thin"),url("../fonts/IRANSansX-Thin.woff2") format("woff2");font-weight:100;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX UltraLight"),local("IRANSansX-UltraLight"),url("../fonts/IRANSansX-UltraLight.woff2") format("woff2");font-weight:200;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX Light"),local("IRANSansX-Light"),url("../fonts/IRANSansX-Light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX Regular"),local("IRANSansX-Regular"),url("../fonts/IRANSansX-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX Medium"),local("IRANSansX-Medium"),url("../fonts/IRANSansX-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX DemiBold"),local("IRANSansX-DemiBold"),url("../fonts/IRANSansX-DemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX Bold"),local("IRANSansX-Bold"),url("../fonts/IRANSansX-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX ExtraBold"),local("IRANSansX-ExtraBold"),url("../fonts/IRANSansX-ExtraBold.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"IRANSans";src:local("IRANSansX Black"),local("IRANSansX-Black"),url("../fonts/IRANSansX-Black.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap}

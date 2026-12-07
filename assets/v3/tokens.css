@@ -1,0 +1,57 @@
+/* =====================================================================
+   LignoX 3.0 — design tokens (single source of truth)
+   Import this file alone when a page needs only the variables (e.g. account/control screens):
+     <link rel="stylesheet" href="/assets/v3/tokens.css">
+   lx3.css imports it into @layer tokens, so pages that link lx3.css get it automatically.
+   Fonts: "IRANSans" (licensed; activate with assets/v3/iransans.css once the IRANSansX woff2
+   files are in /assets/fonts/) → "Vazirmatn" (bundled, OFL) → system-ui.
+   Persian text never gets negative letter-spacing.
+   ===================================================================== */
+@font-face{font-family:"Vazirmatn";src:url("../fonts/Vazirmatn-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url("../fonts/IBMPlexMono-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+:root{
+  --gold:#BD9055;--gold-600:#A37A43;--gold-700:#86622F;--gold-300:#D9B98A;--gold-100:#F1E6D3;--gold-50:#F8F2E8;
+  --night:#0D1316;--night-2:#121A1E;--night-3:#18232A;--night-4:#203039;--ink-0:#0A0F12;--white:#FFFFFF;
+  --d1:#BD9055;--d2:#4F7385;--d3:#8FA9B5;--d4:#7A8F6A;--d5:#C9B28A;--d6:#3A4A54;
+  --ok:#2E8B62;--warn:#C68A1E;--risk:#B4442E;--info:#3F6E86;
+  /* light (readable) surfaces */
+  --bg:#F6F5F1;--bg-2:#EFEDE7;--surface:#FFFFFF;--surface-2:#FAF9F6;
+  --text:#0D1316;--text-2:#2C363C;--muted:#5D6870;--faint:#8A949A;--faint-text:#636D73;
+  --line:rgba(13,19,22,.09);--line-2:rgba(13,19,22,.16);--accent:var(--gold-700);--accent-bg:var(--gold-50);
+  --ok-text:#1F7A55;--warn-text:#7A5414;--info-text:#2F5C74;--risk-text:#8A3B22;
+  --shadow-1:0 1px 2px rgba(13,19,22,.05),0 1px 1px rgba(13,19,22,.03);
+  --shadow-2:0 1px 2px rgba(13,19,22,.04),0 8px 24px -8px rgba(13,19,22,.12);
+  --shadow-3:0 2px 4px rgba(13,19,22,.04),0 24px 60px -18px rgba(13,19,22,.28);
+  /* type */
+  --f-fa:"IRANSans","Vazirmatn",system-ui,Tahoma,sans-serif;--f-en:"Inter","IRANSans","Vazirmatn",system-ui,sans-serif;--f-mono:"Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --fs-display:clamp(2.4rem,1.5rem + 3.8vw,4.75rem);--fs-h1:clamp(2rem,1.35rem + 2.6vw,3.4rem);--fs-h2:clamp(1.6rem,1.2rem + 1.6vw,2.5rem);
+  --fs-h3:clamp(1.2rem,1.06rem + .5vw,1.45rem);--fs-lead:clamp(1.06rem,.98rem + .35vw,1.25rem);--fs-body:1.0625rem;--fs-sm:.9375rem;--fs-xs:.8125rem;
+  /* space + shape */
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:64px;--s-9:96px;--s-10:128px;
+  --r-xs:6px;--r-sm:10px;--r-md:14px;--r-lg:20px;--r-xl:28px;--r-pill:999px;
+  --wrap:1240px;--wrap-wide:1400px;--wrap-narrow:760px;--gutter:clamp(20px,4vw,40px);--sec:clamp(72px,9vw,136px);--header-h:68px;
+  /* motion */
+  --m-instant:80ms;--m-fast:160ms;--m-base:240ms;--m-slow:420ms;--m-story:700ms;--m-flow:2400ms;
+  --e-standard:cubic-bezier(.2,.7,.15,1);--e-emphasis:cubic-bezier(.3,0,0,1);--e-exit:cubic-bezier(.4,0,1,1);
+  --m-d1:8px;--m-d2:16px;--m-d3:24px;--m-parallax:24px;--m-stagger:50ms;
+  color-scheme:light;
+}
+.s-dark,[data-theme="dark"]{
+  --bg:#0D1316;--bg-2:#10181C;--surface:#141D22;--surface-2:#18232A;
+  --text:#EEF0F0;--text-2:#C9D0D3;--muted:#98A4AA;--faint:#6E7B82;--faint-text:#7F8B91;
+  --line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.15);--accent:var(--gold-300);--accent-bg:rgba(189,144,85,.12);
+  --ok-text:#6FCFA2;--warn-text:#E8BE6E;--info-text:#8FC0D6;--risk-text:#F0A08A;
+  --shadow-1:0 1px 0 rgba(255,255,255,.03) inset;--shadow-2:0 1px 0 rgba(255,255,255,.04) inset,0 12px 32px -12px rgba(0,0,0,.6);
+  --shadow-3:0 1px 0 rgba(255,255,255,.05) inset,0 30px 80px -20px rgba(0,0,0,.75);
+  color-scheme:dark;
+}
+:root{
+  /* aliases other areas may rely on (stable names) */
+  --lx-gold:var(--gold);--lx-night:var(--night);--lx-bg:var(--bg);--lx-surface:var(--surface);--lx-text:var(--text);--lx-muted:var(--muted);--lx-line:var(--line);
+  --lx-font:var(--f-fa);--lx-radius:var(--r-lg);--lx-focus:0 0 0 2px var(--bg),0 0 0 4px var(--gold);
+  --z-header:100;--z-sheet:200;--z-toast:300;
+  /* status colours (chips) */
+  --st-live:var(--ok);--st-beta:var(--warn);--st-dev:var(--info);--st-vision:var(--gold);--st-demo:var(--risk);
+  /* chart palette (ECharts / SVG); first = primary series */
+  --chart-1:#BD9055;--chart-2:#4F7385;--chart-3:#8FA9B5;--chart-4:#7A8F6A;--chart-5:#C9B28A;--chart-6:#3A4A54;
+}
