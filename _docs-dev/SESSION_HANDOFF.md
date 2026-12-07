@@ -29,3 +29,5 @@ Market data is not inferred from service consent and cannot be released twice fo
 Staging uses localhost:18443 with Caddy internal CA, separate environment and separate PostgreSQL. Retain prior scoring runtimes when deploying a new algorithm to an environment with live drafts. The bank publication itself preserves drafts created on the same runtime.
 
 Briefings never change stored results. An external provider receives limited coded signals only after opt-in. The SMTP worker can now deliver current activation codes. Configure neither integration with real customer data in local environments.
+
+The latest synthetic Scan PDF rendered as five pages. Backup check restored eleven pre-activation-mail Staging migrations. Refresh Staging after every subsequent migration.

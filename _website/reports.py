@@ -48,6 +48,7 @@ def wrapped(text, size, width):
 
 
 from diagnostics import build_scan_readout
+from report_graphics import INK, GOLD, BORDER, PALE, decision_matrix, mini_radar, roadmap_windows
 
 
 def scan_report(row, *, sample=False):
@@ -72,20 +73,20 @@ def scan_report(row, *, sample=False):
         if page:
             pdf.showPage()
         page += 1
-        pdf.setFillColor(colors.HexColor("#14392f"))
+        pdf.setFillColor(INK)
         pdf.drawImage(str(FONT_PATH.parents[1] / "img/logo-mark.png"), margin, height-57,
                       width=24, height=24, preserveAspectRatio=True, mask="auto")
         pdf.setFont(FONT, 10)
         pdf.drawRightString(width-margin, height-48,
                             visual("LignoX 360 Scan | نمونه با داده مصنوعی") if sample else "LignoX 360 Scan")
-        pdf.setStrokeColor(colors.HexColor("#b7c9c3"))
+        pdf.setStrokeColor(BORDER)
         pdf.line(margin, height-64, width-margin, height-64)
         pdf.line(margin, 50, width-margin, 50)
         pdf.drawString(margin, 34, str(page))
         pdf.drawRightString(width-margin, 34, report_id)
         y = height - 90
 
-    def text(value, size=10, color=colors.black):
+    def text(value, size=11, color=colors.black):
         nonlocal y
         for line in wrapped(value, size, width - 2*margin):
             if y < 72:
@@ -99,7 +100,7 @@ def scan_report(row, *, sample=False):
         nonlocal heading, y
         heading = title
         page_header()
-        text(heading, 20, colors.HexColor("#14392f"))
+        text(heading, 20, INK)
         y -= 12
 
     def bar(label, value):
@@ -108,10 +109,10 @@ def scan_report(row, *, sample=False):
         if value is not None:
             span = 180
             left = width - margin - span
-            pdf.setFillColor(colors.HexColor("#eaf1ee"))
+            pdf.setFillColor(PALE)
             pdf.rect(left, y, span, 5, fill=1, stroke=0)
             amount = span * value / 100
-            pdf.setFillColor(colors.HexColor("#347965"))
+            pdf.setFillColor(GOLD)
             pdf.rect(left + span - amount, y, amount, 5, fill=1, stroke=0)
             y -= 11
 
@@ -151,7 +152,9 @@ def scan_report(row, *, sample=False):
     text(f"کفایت شواهد: {evidence['value']} از ۱۰۰ | پوشش پاسخ معتبر: {evidence['completeness']}٪")
     text("امتیاز حوزه‌ها", 13)
     measured = [domain for domain in report["domainScores"] if domain["status"] == "ok"]
-    for domain in measured:
+    measured_chart = [item for item in report["charts"]["domainScores"] if item["value"] is not None]
+    mini_radar(pdf, measured_chart, margin + 112, y - 100, 84, FONT)
+    for index, domain in enumerate(measured, 1):
         value = domain["score"]
         shade = "#ffe5d9" if value < 40 else "#fff3cc" if value < 60 else "#e2f0e9"
         pdf.setFillColor(colors.HexColor(shade))
@@ -159,28 +162,37 @@ def scan_report(row, *, sample=False):
         pdf.setFillColor(colors.black)
         pdf.setFont(FONT, 9)
         pdf.drawCentredString(width-margin-24, y, str(value))
-        pdf.drawRightString(width-margin-58, y, visual(domain["name"]))
+        pdf.drawRightString(width-margin-58, y, visual(f"{index}. {domain['name']}"))
         y -= 14
 
     section("۳. یافته‌های اولویت‌دار")
     if len(findings) < 5:
         text(f"{len(findings)} یافته دارای شواهد قابل ارائه است.")
     for finding in findings:
-        text(finding["title"], 13, colors.HexColor("#14392f"))
-        text(finding["description"])
-        text(f"شدت: {finding['severity']} | پیامد احتمالی: {finding['impact']}")
-        for item in finding["evidence"][:2]:
+        text(finding["title"], 13, INK)
+        text(finding["description"], 10)
+        text(f"شدت: {finding['severity']} | پیامد احتمالی: {finding['impact']}", 10)
+        for item in finding["evidence"][:1]:
             text(f"شاهد {item['q']}: {item['text']} | پاسخ: {item['answer']}", 9)
         if finding["hypotheses"]:
-            text(f"فرضیه نیازمند بررسی: {finding['hypotheses'][0]}")
+            text(f"فرضیه نیازمند بررسی: {finding['hypotheses'][0]}", 10)
         action = next((item for item in report["roadmap"] if item["finding"] == finding["id"]), None)
         if action:
-            text(f"اقدام پیشنهادی: {action['title']}")
-        y -= 6
+            text(f"اقدام پیشنهادی: {action['title']}", 10)
+        pdf.setStrokeColor(BORDER)
+        pdf.line(margin, y + 3, width - margin, y + 3)
+        y -= 10
 
     section("۴. ERP، تناسب محصول و تحول دیجیتال")
     bar("ضرورت ERP", erp["necessity"])
     bar("آمادگی ERP", erp["readiness"])
+    if decision_matrix(pdf, report["charts"]["erpMatrix"], report["charts"]["erpThresholds"],
+                       margin + 22, y - 100, 155, 94, FONT):
+        y -= 119
+        text("محور افقی: ضرورت | محور عمودی: آمادگی", 10)
+    if report["gapAnalysis"]:
+        gap = report["gapAnalysis"]
+        text(f"شکاف بلوغ نسبت به هدف اعلام‌شده: فعلی {gap['actual']}، هدف {gap['target']}، فاصله {gap['remaining']}.")
     text(erp["title"], 13)
     for explanation in erp["why"][:4]:
         text(explanation)
@@ -197,8 +209,15 @@ def scan_report(row, *, sample=False):
 
     section("۵. نقشه راه اولیه و محدودیت‌ها")
     road = report["roadmap"]
+    later = [item for item in road if item["window"][1] == 90][:2]
+    road = [item for item in road if item["window"][1] < 90][:7-len(later)] + later
+    if road:
+        text("بازه‌های پیشنهادی اجرای اقدام | روز از شروع برنامه", 11)
+        y -= 6
+        roadmap_windows(pdf, road[:7], margin + 34, y, 250, FONT)
+        y -= len(road[:7])*14 + 14
     for action in road[:7]:
-        text(f"{action['horizon']} | {action['priority']} | {action['title']}", 12)
+        text(f"{action['id']} | {action['horizon']} | {action['priority']} | {action['title']}", 12)
         text(f"{action['desc']} | مسئول پیشنهادی: {action['owner']}")
         if action.get("kpi"):
             text(f"شاخص پیگیری: {action['kpi']} | هدف پس از ثبت خط مبنا تعیین شود.")

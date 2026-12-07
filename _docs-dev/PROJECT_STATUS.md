@@ -29,3 +29,5 @@ P3 comparable history and market snapshot tested. Continue Staging isolation and
 Bank version publication and local HTTPS Staging integration verified. Continue email delivery for activation and remaining polish/validation after the 17 Python test cases.
 
 Code-delivery outbox and optional consented narrative interface tested. Proceed to integration and backup/restore hardening.
+
+Integrated Scan report charts and authenticated encrypted restore tooling. Run latest Staging smoke, review dependency findings, and continue remaining requirement validation.

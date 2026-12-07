@@ -67,3 +67,5 @@ Targeted PostgreSQL test passed for consent, cohort min-size, admin-only release
 Full integration run through market: 16 Python tests passed. An additional bank draft-pinning integration test passed. HTTPS Staging smoke checked CA-validated health, scan UI, chart assets, OpenAPI, Deep UI and Admin UI. Staging and Development counts confirmed distinct databases.
 
 Targeted activation outbox and narrative provider-boundary tests passed. SMTP/provider transport was controlled for test.
+
+Full Python run: 20 passed including authenticated backup round-trip/tamper detection. A real AES-GCM Staging dump restored eleven migrations into a separate temporary database. The revised five-page synthetic Scan PDF with radar, decision matrix and timeline was rendered and reviewed.
