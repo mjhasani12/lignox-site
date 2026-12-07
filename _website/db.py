@@ -4,6 +4,8 @@ from pathlib import Path
 import psycopg
 from psycopg.rows import dict_row
 
+from runtime_roles import configure
+
 
 def connect():
     return psycopg.connect(os.environ["WEBSITE_DATABASE_URL"], row_factory=dict_row,
@@ -25,6 +27,8 @@ def migrate():
                 continue
             db.execute(path.read_text(encoding="utf-8-sig"))
             db.execute("INSERT INTO website_migrations (version) VALUES (%s)", (path.name,))
+        if password := os.getenv("WEBSITE_RUNTIME_PASSWORD"):
+            configure(db, password)
 
 
 if __name__ == "__main__":

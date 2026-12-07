@@ -7,3 +7,7 @@ Receipt bodies are streamed with a 5 MiB cap. PNG/JPEG are decoded with a pixel 
 Configure WEBSITE_MFA_KEYS (independent Fernet key list) in Staging and Production before administrator enrollment. Production-like environments reject unencrypted MFA secrets. The refreshed pip-audit had no known Python dependency vulnerabilities at test time.
 
 Erase approved customer accounts only after applicable financial retention review. The API blocks verified/active or in-review payments and shared organizations pending transfer. Delete eligible customer data and withhold affected group releases transactionally. CLI retention.py defaults to dry run and targets only expired sessions, links, counters and guest records.
+
+## Hark Staging checks
+
+HTTPS uses a local CA. The isolated API runs as website_runtime, with no CREATE on public and no write access to website_migrations. Migration and runtime credentials are injected only into the respective services. MFA enrollment is encrypted with a separate key. Unauthenticated receipt access was denied during the end-to-end payment test. Production hosting hardening and independent penetration testing remain outside this design handoff.

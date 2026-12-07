@@ -35,3 +35,5 @@ The latest synthetic Scan PDF rendered as five pages. Backup check restored elev
 Run python _website/run_tests.py for all regressions against disposable PostgreSQL. Rebuild local Staging from the latest commit after configuration changes. External preflight still requires hosting/SMTP and industrial validation evidence.
 
 Do not treat synthetic routing success as field validation. Missing evidence and new activity types do not qualify for installation recommendation. Finish the HARK_HANDOFF.md package only after the remaining acceptance checks.
+
+Freeze delivered. Do not start additional scope automatically. Use HARK_HANDOFF.md and BACKLOG.md after the next explicit instruction.

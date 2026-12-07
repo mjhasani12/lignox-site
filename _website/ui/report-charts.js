@@ -9,7 +9,8 @@ window.renderReportCharts = function renderReportCharts(root, data) {
     figure.append(label, plot);
     root.append(figure);
     const instance = echarts.init(plot);
-    instance.setOption({animation: false, aria: {enabled: true}, ...option});
+    instance.setOption({animation: false, aria: {enabled: true}, ...option,
+      tooltip: {...option.tooltip, renderMode: "richText"}});
     return instance;
   }
 

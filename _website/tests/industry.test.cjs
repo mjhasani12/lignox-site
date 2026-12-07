@@ -39,3 +39,13 @@ for (const [label, profile, focus, deepFocus, excludesMachinery] of [
             item.value === null || (item.value >= 0 && item.value <= 100)));
     });
 }
+
+
+test("intake advertises added routing profiles and separates their model identifiers", () => {
+    const original = evaluate({intake: base, answers: {}});
+    for (const profile of ["mixed", "outsourced", "distribution"]) {
+        assert.ok(original.fields.productionType.options.some(([id]) => id === profile));
+        const other = evaluate({intake: {...base, productionType: profile}, answers: {}});
+        assert.notEqual(other.model, original.model);
+    }
+});

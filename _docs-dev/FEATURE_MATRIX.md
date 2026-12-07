@@ -33,3 +33,5 @@ Scan PDF now contains vector radar, ERP matrix, heatmap and 30/90-day windows. E
 My LignoX supports organization profile edits and password change with revocation. Local Staging serves the preserved public site and separate application, with encrypted admin MFA for staging enrollment.
 
 Mixed-production, fully outsourced and distribution routes have dedicated questions. Customer erasure and ownership transfer are wired. Financial retention exceptions require an authorized operational policy.
+
+Local Hark Staging smoke confirms the core Scan/Deep, order, receipt, activation, account and MFA admin flows. See BACKLOG.md for remaining external and field-validation gates.

@@ -29,8 +29,8 @@ function evaluate({ intake, answers }) {
     const result = engine.computeAll(bank, registry, config, intake, applicable);
     delete result.internal;
     return {
-        model,
-        fields: bank.intake,
+        model: routing.fingerprint(model, intake.productionType),
+        fields: routing.fields(baselineBank.intake),
         questions: questions.map(q => ({
             id: q.id,
             category: q.category,

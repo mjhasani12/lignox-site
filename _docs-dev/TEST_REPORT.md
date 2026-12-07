@@ -73,3 +73,13 @@ Full Python run: 20 passed including authenticated backup round-trip/tamper dete
 Upgraded dependency resolution yielded no known vulnerabilities in pip-audit. The refreshed suite passed 21 Python tests plus 28 JavaScript tests and the link check. HTTPS Staging served the public home and 360 alongside the API; .env and Python source paths returned 404. Migration count was thirteen.
 
 Seven new synthetic industry routing scenarios and the original Scan parity checks passed. Targeted PostgreSQL test passed for erasure authorization, withdrawal, ownership transfer and permanent synthetic-account removal.
+
+## Scope-freeze acceptance
+
+- Chromium reached the new Scan as a guest, completed 43 mixed-production answers, obtained a real PDF, and rendered five charts. A 390 px viewport no longer had horizontal overflow after the layout fix.
+- HTTPS Staging purchase smoke verified customer login, encrypted admin MFA, synthetic checkout, receipt upload and privileged download, anonymous access denial, manual approval and rejection of activation reuse. The activated customer completed 61 Deep answers and downloaded a private PDF.
+- PostgreSQL encrypted Staging recovery matched the source: 14 migrations, three completed synthetic Scans, one completed synthetic Deep.
+- CA-validated smoke confirmed local TLS and distinct databases. API used website_runtime without schema CREATE or migration-table UPDATE.
+- STARTTLS transport was exercised against the loopback SMTP test mailbox. External SMTP delivery is pending.
+
+Freeze regression rerun: 36 JavaScript tests and 23 Python tests passed. Link check found zero broken references across 37 pages and 3283 references. Python dependency audit reported no known vulnerabilities after the upgrades.

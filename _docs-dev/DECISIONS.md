@@ -36,3 +36,5 @@ Vector chart renderers are presentation-only. Use authenticated encrypted databa
 Staging public content is rendered from a closed Git export whitelist. Operators should provision independent MFA encryption keys and keep the resolved application dependencies within verified versions.
 
 Add explicit mixed, outsourced and distribution routes without changing the historical Scan bank. Assign no unsupported ENI complexity value to newly routed variants. Erasure of financially sensitive records stays gated by retention review.
+
+Final freeze scope is operational Staging for design work. Preserve production and move incomplete or noncritical items into BACKLOG.md.
