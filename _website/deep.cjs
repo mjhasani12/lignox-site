@@ -17,11 +17,14 @@ const criticalMax = 25;
 const horizons = [30, 90, 180, 365];
 const titles = ["فوری تا ۳۰ روز", "تا ۹۰ روز", "تا ۱۸۰ روز", "تا ۳۶۵ روز"];
 
-function buildDeep({ intake, answers, scan }) {
+function buildDeep({ intake, answers, scan, patches = {} }) {
+    const edits = Object.entries(patches).sort(([a],[b]) => a.localeCompare(b));
+    const version = edits.length ? crypto.createHash("sha256").update(model).update(JSON.stringify(edits)).digest("hex") : model;
     const domainById = Object.fromEntries(Object.entries(bank.domains));
     const applicable = new Set(engine.scanQuestions(bank, intake, {}).map(q => q.category));
     const questions = bank.questions.filter(q => q.level === "deep" && applicable.has(q.category)
-        && engine.condOk(q.conditionalLogic, intake, answers));
+        && engine.condOk(q.conditionalLogic, intake, answers))
+        .map(q => Object.hasOwn(patches, q.id) ? {...q, ...patches[q.id]} : q);
     const evidence = questions.map(q => {
         const normalized = engine.normalize(bank, q, answers[q.id]);
         return {
@@ -88,7 +91,7 @@ function buildDeep({ intake, answers, scan }) {
         });
     }
     const result = {
-        schemaVersion: "deep-assessment-1", model, bankVersion: bank.version,
+        schemaVersion: "deep-assessment-1", model: version, bankVersion: bank.version,
         domainScores, evidence, findings, roadmap,
         scanBaseline: {
             modelVersion: scan?.modelVersion ?? null,
@@ -106,7 +109,7 @@ function buildDeep({ intake, answers, scan }) {
         ]
     };
     return {
-        model,
+        model: version,
         questions: questions.map(q => ({
             id: q.id, domain: q.category, text: q.text, help: q.help,
             labels: bank.scales[q.scale].labels, answered: Object.hasOwn(answers, q.id)

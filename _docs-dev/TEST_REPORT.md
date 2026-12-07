@@ -63,3 +63,5 @@ Two targeted PostgreSQL tests passed for consulting plus CMS draft isolation, pu
 Targeted PostgreSQL team test passed for outsider denial, email binding, invite replay, eligible contributions, cohort results and after-close revocation.
 
 Targeted PostgreSQL test passed for consent, cohort min-size, admin-only release, quarter lock, revocation and compatible personal history.
+
+Full integration run through market: 16 Python tests passed. An additional bank draft-pinning integration test passed. HTTPS Staging smoke checked CA-validated health, scan UI, chart assets, OpenAPI, Deep UI and Admin UI. Staging and Development counts confirmed distinct databases.

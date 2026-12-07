@@ -25,3 +25,5 @@ Control Center tools live in control.py and ui/operations.js. Next expand member
 Team round aggregation lives in teams.py. Members retain their own individual reports. Only closed cohorts with compatible fingerprint/activity and sufficient count contribute numerical results.
 
 Market data is not inferred from service consent and cannot be released twice for a quarter. Revocation withholds affected snapshots. Keep the scope of any future customer-facing benchmark separate.
+
+Staging uses localhost:18443 with Caddy internal CA, separate environment and separate PostgreSQL. Retain prior scoring runtimes when deploying a new algorithm to an environment with live drafts. The bank publication itself preserves drafts created on the same runtime.

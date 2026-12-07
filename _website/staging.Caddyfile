@@ -1,0 +1,16 @@
+{
+	auto_https disable_redirects
+	admin off
+}
+
+https://localhost {
+	tls internal
+	request_body {
+		max_size 6MB
+	}
+	header {
+		Strict-Transport-Security "max-age=3600"
+		X-Robots-Tag "noindex, nofollow"
+	}
+	reverse_proxy api:8000
+}

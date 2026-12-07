@@ -20,3 +20,10 @@ Only development supports HTTP. Staging and production need separate approved HT
 If port 8000 is occupied, set WEBSITE_HTTP_PORT and update WEBSITE_ORIGIN to the matching localhost URL. The local verification uses port 18160.
 
 Set WEBSITE_MAIL_KEYS to a Fernet key from a secret manager and SMTP host/from/port/login as needed. The Compose mail service consumes the outbox. During key rotation put the new key first and retain the prior key until pending identity links have expired. External SMTP acceptance remains pending.
+
+## Isolated local Staging
+
+Create a private .staging.env using .staging.env.example and credentials unique to Staging. Set WEBSITE_ENV_FILE=.staging.env in the shell. Run:
+    docker compose --env-file .staging.env -p lignox-website-staging -f compose.yaml -f compose.staging.yaml up -d --build --wait
+Staging HTTPS is bound to localhost:18443. Copy the local root certificate from
+lignox-website-staging-ingress-1:/data/caddy/pki/authorities/local/root.crt and use a dedicated development browser or explicit CA verification. Windows curl Schannel may require --ssl-no-revoke for this private CA with no published revocation endpoint. Never copy the CA private key. Use separate credentials/volumes for any approved external environment.

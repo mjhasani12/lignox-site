@@ -24,5 +24,5 @@ def score(intake, answers):
     return run_model("scan.cjs", {"intake": intake, "answers": answers})
 
 
-def score_deep(intake, answers, scan):
-    return run_model("deep.cjs", {"intake": intake, "answers": answers, "scan": scan})
+def score_deep(intake, answers, scan, patches=None):
+    return run_model("deep.cjs", {"intake": intake, "answers": answers, "scan": scan, "patches": patches or {}})

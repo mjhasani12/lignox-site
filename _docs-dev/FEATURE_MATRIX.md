@@ -23,3 +23,5 @@ Control Center lists account and organization data, revokes suspended customer s
 Organization membership and opt-in aggregate multi-respondent Scan now have working UI/API. Enterprise interviews and document evidence workflows are still pending.
 
 Employer-linked personal history and minimum-cohort consent-based market reporting are available. Model variants and small cells are suppressed. Advanced benchmarking and quantified operational impact remain pending.
+
+Deep question wording, help and weights are manageable in the control center. Creation of new rules and Scan bank editing are not exposed. Local HTTPS Staging is isolated from Development; external Staging remains unconfigured.

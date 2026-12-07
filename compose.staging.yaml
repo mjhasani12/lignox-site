@@ -1,0 +1,16 @@
+services:
+  api:
+    ports: !reset []
+  ingress:
+    image: caddy:2.10.2-alpine
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "127.0.0.1:${WEBSITE_STAGING_PORT:-18443}:443"
+    volumes:
+      - ./_website/staging.Caddyfile:/etc/caddy/Caddyfile:ro
+      - website_staging_tls:/data
+    restart: unless-stopped
+volumes:
+  website_staging_tls:

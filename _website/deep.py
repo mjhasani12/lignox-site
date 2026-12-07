@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, StrictInt, StringConstraints
 
+from bank_admin import latest_revision
 from db import connect
 from reports import deep_report
 from scoring import ScanUnavailable, score_deep
@@ -21,7 +22,7 @@ class Answer(Revision):
 
 def calculate(row):
     try:
-        snapshot = score_deep(row["intake"], row.get("answers", {}), row["baseline"])
+        snapshot = score_deep(row["intake"], row.get("answers", {}), row["baseline"], row.get("patches"))
     except ScanUnavailable:
         raise HTTPException(503, "scoring_unavailable") from None
     if row.get("question_model") and snapshot["model"] != row["question_model"]:
@@ -43,8 +44,8 @@ def owned_order(db, order_id, account):
 def get_row(db, order_id, account, lock=False):
     order = owned_order(db, order_id, account)
     row = db.execute("""
-        SELECT * FROM deep_assessments WHERE order_id=%s
-    """ + (" FOR UPDATE" if lock else ""), (order_id,)).fetchone()
+        SELECT d.*,b.patches FROM deep_assessments d LEFT JOIN deep_bank_revisions b ON d.bank_revision=b.id WHERE d.order_id=%s
+    """ + (" FOR UPDATE OF d" if lock else ""), (order_id,)).fetchone()
     if not row:
         raise HTTPException(404, "deep_assessment_not_found")
     return {**order, **row}
@@ -69,19 +70,21 @@ def build_router(current_account, audit, rate_limit):
         rate_limit(request, "deep_start", 10, account["email"])
         with connect() as db:
             order = owned_order(db, order_id, account)
-            existing = db.execute("SELECT * FROM deep_assessments WHERE order_id=%s",
+            existing = db.execute("SELECT d.*,b.patches FROM deep_assessments d LEFT JOIN deep_bank_revisions b ON d.bank_revision=b.id WHERE d.order_id=%s",
                                   (order_id,)).fetchone()
             if existing:
                 return view({**order, **existing})
-            model = calculate(order)["model"]
+            revision = latest_revision(db)
+            patches = revision["patches"] if revision else {}
+            model = calculate({**order, "patches": patches})["model"]
             created = db.execute("""
-                INSERT INTO deep_assessments (order_id,question_model) VALUES (%s,%s)
+                INSERT INTO deep_assessments (order_id,question_model,bank_revision) VALUES (%s,%s,%s)
                 ON CONFLICT DO NOTHING RETURNING *
-            """, (order_id, model)).fetchone()
+            """, (order_id, model, revision["id"] if revision else None)).fetchone()
             if not created:
                 return view(get_row(db, order_id, account))
             audit(db, "deep_started", account["id"])
-            return view({**order, **created})
+            return view({**order, **created, "patches": patches})
 
     @router.get("/{order_id}/assessment")
     def get(order_id: UUID, request: Request, account: Account):

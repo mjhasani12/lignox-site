@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field, StrictInt, StringConstraints
 
+from bank_admin import build_router as build_bank_router
 from commerce import build_router as build_commerce_router
 from consulting import build_router as build_consulting_router
 from control import build_router as build_control_router
@@ -414,12 +415,12 @@ def scan_row(db, assessment_id, request, account, lock=False):
     return row
 
 
-def scan_state(row):
+def scan_state(row, snapshot=None):
     state = {"id": row["id"], "revision": row["revision"], "result": row["result"],
              "intake": row["intake"], "answers": row["answers"],
              "guest": row["account_id"] is None, "questions": []}
     if row["result"] is None:
-        snapshot = evaluate(row["intake"], row["answers"])
+        snapshot = snapshot or evaluate(row["intake"], row["answers"])
         if snapshot["model"] != row["fingerprint"]:
             raise HTTPException(409, "model_version_unavailable")
         state["questions"] = snapshot["questions"]
@@ -452,13 +453,13 @@ def start_scan(payload: ScanIntake, request: Request, response: Response):
         raise HTTPException(422, "incomplete_intake")
     owner = scan_owner(request)
     guest = None if owner else request.cookies.get(guest_cookie) or secrets.token_urlsafe(32)
-    model = evaluate(payload.intake, {})["model"]
+    snapshot = evaluate(payload.intake, {})
     with connect() as db:
         row = db.execute("""
             INSERT INTO scan_assessments (account_id, guest_hash, intake, fingerprint)
             VALUES (%s,%s,%s,%s) RETURNING *
-        """, (owner, digest(guest) if guest else None, Jsonb(payload.intake), model)).fetchone()
-        result = scan_state(row)
+        """, (owner, digest(guest) if guest else None, Jsonb(payload.intake), snapshot["model"])).fetchone()
+        result = scan_state(row, snapshot)
     if guest:
         response.set_cookie(guest_cookie, guest, max_age=guest_lifetime, secure=secure,
                             httponly=True, samesite="lax", path="/")
@@ -513,7 +514,7 @@ def answer_scan(assessment_id: UUID, payload: ScanAnswer, request: Request):
         updated = db.execute("""
             UPDATE scan_assessments SET answers=%s, revision=revision+1 WHERE id=%s RETURNING *
         """, (Jsonb(answers), assessment_id)).fetchone()
-        return scan_state(updated)
+        return scan_state(updated, result)
 
 
 @app.post("/api/v1/scan/{assessment_id}/complete")
@@ -610,3 +611,4 @@ app.include_router(build_consulting_router(current_account, audit, rate_limit))
 app.include_router(build_control_router(current_account, audit))
 app.include_router(build_team_router(current_account, audit, digest, rate_limit))
 app.include_router(build_insights_router(current_account, audit, rate_limit))
+app.include_router(build_bank_router(current_account, audit))

@@ -26,9 +26,14 @@ services:
     build:
       context: .
       dockerfile: _website/Dockerfile
-    env_file: .env
+    env_file: ${WEBSITE_ENV_FILE:-.env}
     ports:
       - "127.0.0.1:${WEBSITE_HTTP_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -36,7 +41,7 @@ services:
     build:
       context: .
       dockerfile: _website/Dockerfile
-    env_file: .env
+    env_file: ${WEBSITE_ENV_FILE:-.env}
     command: ["python", "mail.py"]
     restart: unless-stopped
     depends_on:

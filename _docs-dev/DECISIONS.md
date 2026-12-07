@@ -26,3 +26,5 @@ Render operator-managed CMS text literally to avoid HTML injection. Stale writes
 Email-bound invites are manually shared, have a seven-day expiry, and are one-use. No personal report is shared. Suppress the whole closed round following revocation to avoid before/after differences.
 
 A market release deduplicates by account, industry and fingerprint, uses a five-account threshold, and cannot be reissued after withdrawal. Activation counts additionally require both outcome groups to meet the threshold.
+
+Admin bank releases edit bounded fields only and cannot mutate existing drafts or stored results. Local Staging uses internal TLS with the API available only through the ingress container.
