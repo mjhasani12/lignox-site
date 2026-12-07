@@ -43,3 +43,5 @@ P1 Scan adapter: 8/8 existing assessment fixtures return the same customer-facin
 The real PostgreSQL integration test now also walks a complete service-organization guest Scan. It exercises early completion denial, revision conflicts, inaccessible guest data, server scoring, one-time claim and owner retrieval.
 
 Docker Compose built the Python/Node image, ran database migrations, served the Scan page (HTTP 200) and reached ready health on port 18160. A synthetic guest assessment was completed over HTTP.
+
+Development PostgreSQL pg_dump and pg_restore smoke passed against an isolated restore database.
