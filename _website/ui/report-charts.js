@@ -1,5 +1,17 @@
 /* Visual adapters for the Scan report contract. This module does not score assessments. */
 window.renderReportCharts = function renderReportCharts(root, data) {
+  function palette() {
+    const styles = typeof getComputedStyle === 'function' ? getComputedStyle(root) : null;
+    const value = (name, fallback) => styles?.getPropertyValue(name).trim() || fallback;
+    return {
+      ink: value('--app-text', '#17120f'),
+      muted: value('--app-muted', '#4b4135'),
+      line: value('--app-line', '#c4b498'),
+      gold: value('--app-gold', '#9b6a23')
+    };
+  }
+
+  const updateTheme = [];
   function chart(title, height, option) {
     const figure = document.createElement('figure');
     const label = document.createElement('figcaption');
@@ -9,14 +21,35 @@ window.renderReportCharts = function renderReportCharts(root, data) {
     figure.append(label, plot);
     root.append(figure);
     const instance = echarts.init(plot);
-    instance.setOption({animation: false, aria: {enabled: true}, ...option,
-      tooltip: {...option.tooltip, renderMode: "richText"}});
+    const applyTheme = () => {
+      const colors = palette();
+      const axis = actual => actual && ({
+        ...actual, nameTextStyle: {color: colors.muted},
+        axisLabel: {color: colors.muted}, axisLine: {lineStyle: {color: colors.line}},
+        splitLine: {lineStyle: {color: colors.line}}
+      });
+      const radar = option.radar && ({
+        ...option.radar, axisName: {color: colors.muted},
+        axisLine: {lineStyle: {color: colors.line}},
+        splitLine: {lineStyle: {color: colors.line}},
+        splitArea: {show: false}
+      });
+      instance.setOption({
+        animation: false, aria: {enabled: true}, textStyle: {color: colors.ink}, ...option,
+        ...(option.xAxis && {xAxis: axis(option.xAxis)}),
+        ...(option.yAxis && {yAxis: axis(option.yAxis)}),
+        ...(radar && {radar}),
+        tooltip: {...option.tooltip, renderMode: "richText"}
+      });
+    };
+    applyTheme();
+    updateTheme.push(applyTheme);
     return instance;
   }
 
   const charts = [];
   const domainScores = data.domainScores.filter(domain => domain.value !== null);
-  const gold = '#9b6a23';
+  const gold = palette().gold;
   if (domainScores.length >= 3) {
     charts.push(chart('رادار حوزه‌های قابل امتیازدهی', 480, {
       radar: {radius: '56%', indicator: domainScores.map(domain => ({name: domain.name, max: 100}))},
@@ -80,16 +113,20 @@ window.renderReportCharts = function renderReportCharts(root, data) {
     notice.textContent = 'دادهٔ کافی برای ترسیم نمودار وجود ندارد.';
     root.append(notice);
   }
+  const themeChanged = () => updateTheme.forEach(update => update());
+  window.addEventListener?.('lignox:theme', themeChanged);
   const resize = new ResizeObserver(() => {
     if (!root.isConnected) {
       charts.forEach(item => item.dispose());
       resize.disconnect();
+      window.removeEventListener?.('lignox:theme', themeChanged);
     } else {
       charts.forEach(item => item.resize());
     }
   });
   resize.observe(root);
   return () => {
+    window.removeEventListener?.('lignox:theme', themeChanged);
     resize.disconnect();
     charts.forEach(item => item.dispose());
   };

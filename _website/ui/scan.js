@@ -30,6 +30,7 @@ function action(parent, label, handler) {
   const button = element(parent, 'button', label);
   button.type = 'button';
   button.addEventListener('click', () => perform(button, handler));
+  return button;
 }
 
 async function perform(button, handler) {
@@ -47,6 +48,9 @@ async function perform(button, handler) {
 
 async function showIntake() {
   const {fields, required} = await request('scan/intake');
+  disposeCharts?.();
+  disposeCharts = undefined;
+  view.classList.remove('survey-panel');
   view.replaceChildren();
   const form = element(view, 'form', '');
   for (const [key, spec] of Object.entries(fields)) {
@@ -82,6 +86,8 @@ function fieldsByName(form) {
 
 function render() {
   disposeCharts?.();
+  disposeCharts = undefined;
+  view.classList.toggle('survey-panel', !state.result);
   view.replaceChildren();
   const path = 'scan/' + state.id;
   if (signedIn && state.guest) {
@@ -94,14 +100,20 @@ function render() {
   if (state.result) {
     const resultView = element(view, 'section', '');
     element(resultView, 'h2', 'گزارش مدیریتی Scan');
+    const loading = element(resultView, 'p', 'در حال دریافت دادهٔ گزارش…');
+    loading.setAttribute('role', 'status');
     request(path + '/management-report').then(report => {
-      element(resultView, 'p', report.executiveSummary.decision.title);
-      element(resultView, 'p', report.executiveSummary.decision.next);
-      element(resultView, 'h3', 'ضرورت و آمادگی ERP');
-      element(resultView, 'p', report.erpAssessment.title);
-      element(resultView, 'h3', 'تناسب عملکردی');
-      element(resultView, 'p', report.lignoxCompatibility.displayTitle);
-      element(resultView, 'p', report.lignoxCompatibility.interpretation);
+      if (!resultView.isConnected) return;
+      loading.remove();
+      const summary = element(resultView, 'section', '');
+      summary.className = 'report-block';
+      element(summary, 'p', report.executiveSummary.decision.title);
+      element(summary, 'p', report.executiveSummary.decision.next);
+      element(summary, 'h3', 'ضرورت و آمادگی ERP');
+      element(summary, 'p', report.erpAssessment.title);
+      element(summary, 'h3', 'تناسب عملکردی');
+      element(summary, 'p', report.lignoxCompatibility.displayTitle);
+      element(summary, 'p', report.lignoxCompatibility.interpretation);
       const scores = element(resultView, 'div', '');
       scores.className = 'metric-grid';
       for (const metric of report.indices) {
@@ -111,15 +123,21 @@ function render() {
         if (metric.definition) element(card, 'p', metric.definition);
       }
       element(resultView, 'h3', 'یافته‌های اولویت‌دار');
+      const findings = element(resultView, 'div', '');
+      findings.className = 'finding-grid';
+      if (!report.priorityFindings.length) element(findings, 'p', 'یافتهٔ اولویت‌داری در گزارش ثبت نشده است.');
       for (const finding of report.priorityFindings.slice(0, 5)) {
-        element(resultView, 'h4', finding.title);
-        element(resultView, 'p', finding.description);
-        element(resultView, 'p', finding.hypothesisNote);
+        const card = element(findings, 'article', '');
+        element(card, 'h4', finding.title);
+        element(card, 'p', finding.description);
+        element(card, 'p', finding.hypothesisNote);
       }
       const evidence = report.evidenceCoverage;
       element(resultView, 'p', 'پوشش پاسخ‌های معتبر: ' + evidence.completeness + '٪');
       for (const limit of report.limitations) element(resultView, 'p', limit);
       const chartContainer = element(resultView, 'section', '');
+      chartContainer.className = 'chart-grid';
+      chartContainer.setAttribute('aria-label', 'نمودارهای ارزیابی');
       if (chartContainer.isConnected && window.echarts) {
         disposeCharts = window.renderReportCharts(chartContainer, report.charts);
       }
@@ -138,11 +156,14 @@ function render() {
         element(row, 'td', item.owner);
         element(row, 'td', (item.kpi || '') + ' · ' + item.successCriterion);
       }
-    }).catch(error => { message.textContent = error.message; });
-    element(view, 'a', 'دانلود گزارش PDF').href = '/api/v1/' + path + '/report.pdf';
+    }).catch(error => { if (loading.isConnected) loading.textContent = error.message; });
+    const pdf = element(view, 'a', 'دانلود گزارش PDF');
+    pdf.href = '/api/v1/' + path + '/report.pdf';
+    pdf.className = 'app-button';
     if (signedIn && !state.guest) {
       const ownedPath = path;
       const controls = element(view, 'section', '');
+      controls.className = 'report-block';
       element(controls, 'h3', 'تنظیمات این ارزیابی');
       const briefingBox = element(controls, 'section', '');
       async function briefing(permit) {
@@ -209,11 +230,20 @@ function render() {
   }
   const questions = state.questions;
   const answered = questions.filter(q => q.answered).length;
-  element(view, 'p', answered + ' پاسخ از ' + questions.length);
+  const progress = element(view, 'div', '');
+  progress.className = 'survey-progress';
+  element(progress, 'p', answered.toLocaleString('fa-IR') + ' پاسخ از ' + questions.length.toLocaleString('fa-IR'));
+  if (questions.length) {
+    const bar = element(progress, 'progress', '');
+    bar.max = questions.length;
+    bar.value = answered;
+    bar.setAttribute('aria-label', 'پیشرفت ارزیابی Scan');
+  }
   const position = questions.findIndex(q => q.id === selected);
   const question = questions[position] || questions.find(q => !q.answered);
   if (question) {
-    element(view, 'h2', question.question);
+    const heading = element(view, 'h2', question.question);
+    heading.tabIndex = -1;
     if (question.help) element(view, 'p', question.help);
     const likert = question.answerType === 'likert5';
     const labels = likert ? question.scale.labels : question.scale.options.map(o => o.label);
@@ -226,7 +256,8 @@ function render() {
         });
         selected = null;
         render();
-      });
+        view.querySelector('h2')?.focus();
+      }).className = 'answer-button';
     }
   }
   const review = element(view, 'details', '');
@@ -260,5 +291,15 @@ async function refreshHistory() {
 (async () => {
   signedIn = (await fetch('/api/v1/auth/me')).ok;
   await refreshHistory();
+  const assessment = new URLSearchParams(location.search).get('assessment');
+  if (assessment && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(assessment)) {
+    try {
+      state = await request('scan/' + encodeURIComponent(assessment));
+      render();
+      return;
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  }
   await showIntake();
 })().catch(error => { message.textContent = error.message; });

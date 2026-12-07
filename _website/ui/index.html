@@ -1,17 +1,35 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>حساب My LignoX</title>
-<link rel="stylesheet" href="/account/style.css"><script src="/account/account.js" defer></script></head>
-<body><main><h1>حساب My LignoX</h1><p><a href="/account/scan.html">عارضه‌یابی LignoX 360</a></p><p id="status" role="status" aria-live="polite"></p>
-<section id="guest">
-<form data-action="register"><h2>ثبت‌نام</h2><label>ایمیل <input type="email" name="email" required autocomplete="email"></label><button>درخواست لینک ثبت‌نام</button></form>
+<link rel="stylesheet" href="/assets/design-v3/tokens.css">
+<link rel="stylesheet" href="/account/style.css">
+<script src="/assets/design-v3/theme.js" defer></script><script src="/account/account.js" defer></script></head>
+<body>
+<a class="app-skip" href="#app-main">رفتن به محتوا</a>
+<header class="app-header"><div class="app-header-inner">
+<a class="app-brand" href="/" dir="ltr"><img class="app-brand-mark" src="/assets/img/logo-mark.png" width="30" height="30" alt="">LignoX</a>
+<nav class="app-navbar" aria-label="ناوبری خدمات"><a href="/account/" aria-current="page">حساب من</a><a href="/account/scan.html">ارزیابی Scan</a><a href="/account/orders.html">سفارش‌های Deep</a><a href="/account/consulting.html">مشاوره</a></nav>
+<button type="button" class="app-theme" data-lx-theme-toggle aria-label="تغییر پوسته">روشن / تیره</button>
+</div></header>
+<main id="app-main"><header class="app-hero"><span class="app-kicker" dir="ltr">MY LIGNOX</span><h1>حساب My LignoX</h1><p>ارزیابی‌ها، سازمان‌ها و سفارش‌های Deep را از حساب خود مدیریت کنید.</p></header><p class="app-links"><a href="/account/scan.html">عارضه‌یابی LignoX 360</a></p><p id="status" role="status" aria-live="polite"></p>
+<section id="guest" class="auth-layout">
+
 <form data-action="login"><h2>ورود</h2><label>ایمیل <input type="email" name="email" required autocomplete="username"></label><label>رمز <input type="password" name="password" required autocomplete="current-password"></label><label>کد دومرحله‌ای مدیر <input name="otp" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"></label><button>ورود</button></form>
-<form data-action="resetRequest"><h2>بازیابی رمز</h2><label>ایمیل <input name="email" type="email" required autocomplete="email"></label><button>درخواست لینک</button></form>
+<div class="auth-secondary"><form data-action="register"><h2>ثبت‌نام</h2><label>ایمیل <input type="email" name="email" required autocomplete="email"></label><button>درخواست لینک ثبت‌نام</button></form><form data-action="resetRequest"><h2>بازیابی رمز</h2><label>ایمیل <input name="email" type="email" required autocomplete="email"></label><button>درخواست لینک</button></form></div>
 </section>
 <form data-action="finish" id="finish" hidden><h2>تنظیم رمز حساب</h2><label>رمز جدید <input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button>ذخیره رمز</button></form>
-<section id="customer" hidden><p><a href="/account/orders.html">سفارش‌های Deep</a> · <a href="/account/consulting.html">درخواست مشاوره</a> · <a href="/account/teams.html">تیم‌های سازمانی</a> · <a href="/account/privacy-tools.html">حریم خصوصی حساب</a> · <a href="/account/control.html" id="admin-link" hidden>مرکز کنترل</a></p><h2>سازمان‌های من</h2><ul id="organizations"></ul>
+<section id="customer" hidden><section>
+<h2>خدمات حساب</h2>
+<div class="app-groups">
+<a class="app-tile" href="/account/scan.html"><strong>ارزیابی‌ها و گزارش‌ها</strong><small>شروع Scan، ادامه پاسخ‌ها و دریافت PDF</small></a>
+<a class="app-tile" href="/account/orders.html"><strong>سفارش‌های Deep</strong><small>پرداخت، ثبت رسید و فعال‌سازی</small></a>
+<a class="app-tile" href="/account/consulting.html"><strong>درخواست مشاوره</strong><small>ثبت و پیگیری درخواست</small></a>
+<a class="app-tile" href="/account/teams.html"><strong>تیم‌های سازمانی</strong><small>دعوت و مدیریت اعضا</small></a>
+<a class="app-tile" href="/account/privacy-tools.html"><strong>حریم خصوصی حساب</strong><small>درخواست‌های مرتبط با داده</small></a>
+<a class="app-tile" href="/account/control.html" id="admin-link" hidden><strong>مرکز کنترل</strong><small>ابزار مدیریت خدمات</small></a>
+</div></section><section><h2>ارزیابی‌های اخیر</h2><ul id="recent-assessments"></ul></section><section><h2>سازمان‌های من</h2><ul id="organizations"></ul>
 <form data-action="organization"><label>نام سازمان <input name="name" required maxlength="160"></label><label>صنعت <input name="industry" maxlength="120"></label><button>ثبت سازمان</button></form>
-<form data-action="passwordChange"><label>رمز فعلی <input name="current_password" type="password" minlength="12" maxlength="128" autocomplete="current-password" required></label><label>رمز جدید <input name="new_password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label><button>تغییر رمز و خروج از نشست‌ها</button></form>
+</section><section><h2>امنیت حساب</h2><form data-action="passwordChange"><label>رمز فعلی <input name="current_password" type="password" minlength="12" maxlength="128" autocomplete="current-password" required></label><label>رمز جدید <input name="new_password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label><button>تغییر رمز و خروج از نشست‌ها</button></form>
 <form data-action="logout"><button>خروج</button></form>
 <form data-action="logoutAll"><button>خروج از همه دستگاه‌ها</button></form>
-</section></main></body></html>
+</section></section></main></body></html>

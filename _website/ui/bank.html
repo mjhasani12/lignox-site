@@ -1,8 +1,17 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>بانک پرسش‌های Deep</title><link rel="stylesheet" href="/account/style.css">
+<title>بانک پرسش‌های Deep</title><link rel="stylesheet" href="/assets/design-v3/tokens.css">
+<link rel="stylesheet" href="/account/style.css">
+<script src="/assets/design-v3/theme.js" defer></script>
 <script src="/account/bank.js" defer></script></head>
-<body><main><h1>بانک پرسش‌های Deep</h1><p><a href="/account/control.html">مرکز کنترل</a></p>
+<body>
+<a class="app-skip" href="#app-main">رفتن به محتوا</a>
+<header class="app-header"><div class="app-header-inner">
+<a class="app-brand" href="/" dir="ltr"><img class="app-brand-mark" src="/assets/img/logo-mark.png" width="30" height="30" alt="">LignoX</a>
+<nav class="app-navbar" aria-label="ناوبری خدمات"><a href="/account/control.html">پرداخت و فعال‌سازی</a><a href="/account/operations.html">عملیات و محتوا</a><a href="/account/bank.html" aria-current="page">بانک Deep</a><a href="/account/consulting-control.html">مشاوره</a></nav>
+<button type="button" class="app-theme" data-lx-theme-toggle aria-label="تغییر پوسته">روشن / تیره</button>
+</div></header>
+<main id="app-main"><header class="app-hero"><span class="app-kicker" dir="ltr">CONTROL CENTER / DEEP</span><h1>بانک پرسش‌های Deep</h1><p>متن و وزن سؤالات را از نسخه‌بندی بانک مدیریت کنید.</p></header><p class="app-links"><a href="/account/control.html">مرکز کنترل</a></p>
 <p id="status" role="status"></p><form id="bank" hidden>
 <label>سؤال <select name="question"></select></label>
 <label>متن <textarea name="text" minlength="16" maxlength="500" required></textarea></label>

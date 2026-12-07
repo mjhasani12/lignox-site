@@ -3,6 +3,7 @@ const guest = document.querySelector('#guest');
 const customer = document.querySelector('#customer');
 const finish = document.querySelector('#finish');
 const list = document.querySelector('#organizations');
+const recent = document.querySelector('#recent-assessments');
 const params = new URLSearchParams(location.hash.slice(1));
 const purpose = params.has('verify') ? 'verify' : 'reset';
 const token = params.get(purpose);
@@ -38,6 +39,30 @@ async function api(path, body) {
   return response.status === 204 ? null : response.json();
 }
 
+async function showRecent() {
+  const item = document.createElement('li');
+  item.textContent = 'در حال دریافت سابقه…';
+  recent.replaceChildren(item);
+  try {
+    const assessments = (await api('scan')).filter(entry => !entry.guest).slice(0, 5);
+    if (!assessments.length) {
+      item.textContent = 'هنوز ارزیابی‌ای در حساب شما ثبت نشده است.';
+      return;
+    }
+    recent.replaceChildren(...assessments.map(entry => {
+      const row = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '/account/scan.html?assessment=' + encodeURIComponent(entry.id);
+      const date = new Date(entry.completed_at || entry.created_at).toLocaleDateString('fa-IR');
+      link.textContent = (entry.completed_at ? 'مشاهده نتیجه' : 'ادامه ارزیابی') + ' · ' + date;
+      row.append(link);
+      return row;
+    }));
+  } catch {
+    item.textContent = 'سابقهٔ ارزیابی در دسترس نیست.';
+  }
+}
+
 async function refresh() {
   const response = await fetch('/api/v1/auth/me');
   if (response.status !== 401 && !response.ok) throw new Error('وضعیت حساب در دسترس نیست.');
@@ -45,6 +70,7 @@ async function refresh() {
   guest.hidden = !customer.hidden || !finish.hidden;
   if (customer.hidden) return;
   document.querySelector('#admin-link').hidden = (await response.json()).role !== 'super_admin';
+  void showRecent();
   const organizations = await api('organizations');
   list.replaceChildren(...organizations.map(org => {
     const item = document.createElement('li');

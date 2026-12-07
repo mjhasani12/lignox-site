@@ -1,8 +1,17 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>حریم خصوصی حساب</title><link rel="stylesheet" href="/account/style.css">
+<title>حریم خصوصی حساب</title><link rel="stylesheet" href="/assets/design-v3/tokens.css">
+<link rel="stylesheet" href="/account/style.css">
+<script src="/assets/design-v3/theme.js" defer></script>
 <script src="/account/privacy-tools.js" defer></script></head>
-<body><main><h1>حریم خصوصی حساب</h1><p><a href="/account/">حساب My LignoX</a></p>
+<body>
+<a class="app-skip" href="#app-main">رفتن به محتوا</a>
+<header class="app-header"><div class="app-header-inner">
+<a class="app-brand" href="/" dir="ltr"><img class="app-brand-mark" src="/assets/img/logo-mark.png" width="30" height="30" alt="">LignoX</a>
+<nav class="app-navbar" aria-label="ناوبری خدمات"><a href="/account/">حساب من</a><a href="/account/scan.html">ارزیابی Scan</a><a href="/account/orders.html">سفارش‌های Deep</a><a href="/account/consulting.html">مشاوره</a></nav>
+<button type="button" class="app-theme" data-lx-theme-toggle aria-label="تغییر پوسته">روشن / تیره</button>
+</div></header>
+<main id="app-main"><header class="app-hero"><span class="app-kicker" dir="ltr">MY LIGNOX</span><h1>حریم خصوصی حساب</h1><p>مدیریت درخواست‌های مرتبط با داده و حریم خصوصی حساب.</p></header><p class="app-links"><a href="/account/">حساب My LignoX</a></p>
 <p id="status" role="status"></p><form id="request" hidden>
 <p>درخواست برای بررسی ارسال می‌شود. در صورت تأیید، حساب و سوابق وابسته حذف خواهند شد.</p>
 <label>رمز فعلی <input name="password" type="password" autocomplete="current-password" required></label>

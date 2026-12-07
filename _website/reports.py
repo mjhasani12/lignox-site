@@ -3,6 +3,7 @@ from io import BytesIO
 from pathlib import Path
 from threading import Lock
 from zoneinfo import ZoneInfo
+
 from jdatetime import date as solar_date
 
 import arabic_reshaper
@@ -15,40 +16,89 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
+from diagnostics import build_scan_readout
+from report_graphics import INK, GOLD, BORDER, PALE, decision_matrix, mini_radar, roadmap_windows
+
 FONT = "LignoXReport"
+FONT_BOLD = "LignoXReportBold"
 FONT_PATH = Path(__file__).resolve().parents[1] / "assets/fonts/Vazirmatn-Variable.woff2"
 FONT_LOCK = Lock()
 
 
 @lru_cache(maxsize=1)
 def register_font():
-    with SourceFont(FONT_PATH) as font:
-        if "fvar" in font:
-            instantiateVariableFont(font, {"wght": 400}, inplace=True)
-        font.flavor = None
-        data = BytesIO()
-        font.save(data)
-    data.seek(0)
-    pdfmetrics.registerFont(TTFont(FONT, data))
+    for name, weight in ((FONT, 400), (FONT_BOLD, 650)):
+        with SourceFont(FONT_PATH) as font:
+            if "fvar" in font:
+                instantiateVariableFont(font, {"wght": weight}, inplace=True)
+            font.flavor = None
+            data = BytesIO()
+            font.save(data)
+        data.seek(0)
+        pdfmetrics.registerFont(TTFont(name, data))
 
 
 def visual(text):
     return get_display(arabic_reshaper.reshape(str(text)), base_dir="R")
 
 
-def wrapped(text, size, width):
+def wrapped(text, size, width, font=FONT):
     line = []
     for word in str(text).split():
-        if line and pdfmetrics.stringWidth(visual(" ".join([*line, word])), FONT, size) > width:
-            yield visual(" ".join(line))
+        if line and pdfmetrics.stringWidth(visual(" ".join([*line, word])), font, size) > width:
+            yield " ".join(line)
             line = []
         line.append(word)
     if line:
-        yield visual(" ".join(line))
+        yield " ".join(line)
 
 
-from diagnostics import build_scan_readout
-from report_graphics import INK, GOLD, BORDER, PALE, decision_matrix, mini_radar, roadmap_windows
+def rtl(pdf, right, y, text, size, color=INK, font=FONT):
+    # Preserve the source in the PDF text layer alongside the shaped RTL glyphs.
+    actual = (b"\xFE\xFF" + str(text).encode("utf-16-be")).hex().upper()
+    pdf.setFillColor(color)
+    pdf.setFont(font, size)
+    pdf.addLiteral(f"/Span << /ActualText <{actual}> >> BDC")
+    pdf.drawRightString(right, y, visual(text))
+    pdf.addLiteral("EMC")
+
+
+def page_chrome(pdf, product, reference, page, sample):
+    width, height = A4
+    left, right = 46, width - 46
+    pdf.setFillColor(GOLD)
+    pdf.rect(right - 39, height - 23, 39, 3, fill=1, stroke=0)
+    pdf.drawImage(str(FONT_PATH.parents[1] / "img/logo-mark.png"), right - 28, height - 62,
+                  width=28, height=28, preserveAspectRatio=True, mask="auto")
+    pdf.setFillColor(INK)
+    pdf.setFont(FONT_BOLD, 12)
+    pdf.drawRightString(right - 39, height - 50, product)
+    if sample:
+        rtl(pdf, left + 110, height - 50, "نمونه با داده مصنوعی", 9, GOLD, FONT_BOLD)
+    pdf.setStrokeColor(BORDER)
+    pdf.setLineWidth(0.7)
+    pdf.line(left, height - 73, right, height - 73)
+    pdf.line(left, 48, right, 48)
+    pdf.setFillColor(INK)
+    pdf.setFont(FONT, 8)
+    pdf.drawString(left, 32, reference)
+    pdf.drawRightString(right, 32, f"{page:02}")
+
+
+def metric_cards(pdf, rows, y, margin):
+    width, _ = A4
+    gap = 9
+    span = (width - 2*margin - gap*(len(rows)-1)) / len(rows)
+    for index, (label, value) in enumerate(rows):
+        right = width - margin - index*(span + gap)
+        left = right - span
+        pdf.setFillColor(PALE)
+        pdf.roundRect(left, y-62, span, 62, 7, fill=1, stroke=0)
+        pdf.setFillColor(GOLD)
+        pdf.rect(right-27, y-9, 15, 2, fill=1, stroke=0)
+        rtl(pdf, right-12, y-25, label, 9.5)
+        rtl(pdf, right-12, y-49, "داده ناکافی" if value is None else value, 16, INK, FONT_BOLD)
+    return y - 79
 
 
 def scan_report(row, *, sample=False):
@@ -73,35 +123,28 @@ def scan_report(row, *, sample=False):
         if page:
             pdf.showPage()
         page += 1
-        pdf.setFillColor(INK)
-        pdf.drawImage(str(FONT_PATH.parents[1] / "img/logo-mark.png"), margin, height-57,
-                      width=24, height=24, preserveAspectRatio=True, mask="auto")
-        pdf.setFont(FONT, 10)
-        pdf.drawRightString(width-margin, height-48,
-                            visual("LignoX 360 Scan | نمونه با داده مصنوعی") if sample else "LignoX 360 Scan")
-        pdf.setStrokeColor(BORDER)
-        pdf.line(margin, height-64, width-margin, height-64)
-        pdf.line(margin, 50, width-margin, 50)
-        pdf.drawString(margin, 34, str(page))
-        pdf.drawRightString(width-margin, 34, report_id)
-        y = height - 90
+        page_chrome(pdf, "LignoX 360 Scan", report_id, page, sample)
+        y = height - 105
 
-    def text(value, size=11, color=colors.black):
+    def text(value, size=11, color=INK, font=FONT):
         nonlocal y
-        for line in wrapped(value, size, width - 2*margin):
-            if y < 72:
+        lines = list(wrapped(value, size, width - 2*margin, font))
+        if y - (len(lines) - 1)*(size + 5) < 70:
+            page_header()
+            rtl(pdf, width - margin, y, heading, 11, GOLD, FONT_BOLD)
+            y -= 24
+        for line in lines:
+            if y < 70:
                 page_header()
-            pdf.setFillColor(color)
-            pdf.setFont(FONT, size)
-            pdf.drawRightString(width-margin, y, line)
+            rtl(pdf, width - margin, y, line, size, color, font)
             y -= size + 5
 
     def section(title):
         nonlocal heading, y
         heading = title
         page_header()
-        text(heading, 20, INK)
-        y -= 12
+        text(heading, 21, INK, FONT_BOLD)
+        y -= 14
 
     def bar(label, value):
         nonlocal y
@@ -131,9 +174,12 @@ def scan_report(row, *, sample=False):
                        ("productionType", "نوع فعالیت"), ("software", "ابزار فعلی")):
         field = report["profileLabels"].get(key, profile.get(key, "نامشخص"))
         text(f"{label}: {field}")
-    text(f"بلوغ سازمانی: {summary['maturity']['name']}", 13)
-    bar("سلامت سازمان", summary["health"]["value"])
-    text(summary["decision"]["title"], 15)
+    y -= 9
+    y = metric_cards(pdf, [("سلامت سازمان", summary["health"]["value"]),
+                           ("کفایت شواهد", evidence["value"]),
+                           ("پوشش پاسخ معتبر", f"{evidence['completeness']}٪")], y, margin)
+    text(f"بلوغ سازمانی: {summary['maturity']['name']}", 13, INK, FONT_BOLD)
+    text(summary["decision"]["title"], 15, INK, FONT_BOLD)
     text(summary["decision"]["next"])
     text("نقاط قوت دارای شواهد", 13)
     for strength in report["strengths"][:3]:
@@ -162,7 +208,7 @@ def scan_report(row, *, sample=False):
         pdf.setFillColor(colors.black)
         pdf.setFont(FONT, 9)
         pdf.drawCentredString(width-margin-24, y, str(value))
-        pdf.drawRightString(width-margin-58, y, visual(f"{index}. {domain['name']}"))
+        rtl(pdf, width-margin-58, y, f"{index}. {domain['name']}", 9)
         y -= 14
 
     section("۳. یافته‌های اولویت‌دار")
@@ -232,7 +278,7 @@ def scan_report(row, *, sample=False):
     return data.getvalue()
 
 
-def deep_report(row):
+def deep_report(row, *, sample=False):
     with FONT_LOCK:
         register_font()
     data = BytesIO()
@@ -253,37 +299,34 @@ def deep_report(row):
         if page:
             pdf.showPage()
         page += 1
-        pdf.drawImage(str(FONT_PATH.parents[1] / "img/logo-mark.png"), margin, height-57,
-                      width=24, height=24, preserveAspectRatio=True, mask="auto")
-        pdf.setFont(FONT, 10)
-        pdf.drawRightString(width-margin, height-48, "LignoX 360 Deep")
-        pdf.setStrokeColor(colors.HexColor("#9a7939"))
-        pdf.line(margin, height-64, width-margin, height-64)
-        pdf.drawRightString(width-margin, 38, reference)
-        pdf.drawString(margin, 38, str(page))
-        y = height - 90
+        page_chrome(pdf, "LignoX 360 Deep", reference, page, sample)
+        y = height - 105
 
-    def text(content, size=11):
+    def text(content, size=11, color=INK, font=FONT):
         nonlocal y
-        for line in wrapped(content, size, width - 2*margin):
-            if y < 72:
+        lines = list(wrapped(content, size, width - 2*margin, font))
+        if y - (len(lines) - 1)*(size + 6) < 70:
+            new_page()
+            rtl(pdf, width-margin, y, section_title, 11, GOLD, FONT_BOLD)
+            y -= 25
+        for line in lines:
+            if y < 70:
                 new_page()
-                pdf.setFont(FONT, 11)
-                pdf.drawRightString(width-margin, y, visual(section_title))
-                y -= 25
-            pdf.setFont(FONT, size)
-            pdf.drawRightString(width-margin, y, line)
-            y -= size + 7
+            rtl(pdf, width-margin, y, line, size, color, font)
+            y -= size + 6
 
     def section(title, fresh=False):
         nonlocal section_title, y
         section_title = title
-        if fresh or y < 145:
+        if not page or y < (245 if fresh else 158):
             new_page()
         else:
-            y -= 12
-        text(title, 17)
-        y -= 6
+            y -= 17 if fresh else 10
+        if fresh:
+            pdf.setStrokeColor(BORDER)
+            pdf.line(margin, y + 13, width-margin, y + 13)
+        text(title, 19 if fresh else 14, INK, FONT_BOLD)
+        y -= 7 if fresh else 3
 
     indexed = {item["id"]: item for item in result["evidence"]}
     measured = [item for item in result["domainScores"] if item["status"] == "ok"]
@@ -291,9 +334,12 @@ def deep_report(row):
     section("خلاصه عارضه‌یابی تخصصی", fresh=True)
     text(f"شناسه گزارش: \u202a{reference}\u202c")
     text(f"تاریخ ارزیابی: \u202a{date:%Y/%m/%d}\u202c | \u202a{solar:%Y/%m/%d}\u202c")
-    text(f"حوزه‌های قابل امتیازدهی: {len(measured)}")
-    text(f"تعداد موارد نیازمند رسیدگی: {len(findings)} | نشانه‌های بحرانی: {sum(item['critical'] for item in findings)}")
-    text(f"شواهد معتبر بازیابی‌شده از Scan: {len(result['scanBaseline']['carriedEvidence'])}")
+    y -= 9
+    y = metric_cards(pdf, [("حوزه‌های قابل امتیازدهی", len(measured)),
+                           ("موارد نیازمند رسیدگی", len(findings)),
+                           ("شواهد معتبر از Scan", len(result["scanBaseline"]["carriedEvidence"]))],
+                     y, margin)
+    text(f"نشانه‌های بحرانی: {sum(item['critical'] for item in findings)}")
     for item in findings[:5]:
         text(f"{item['title']} | شدت مدل: {item['severity']}")
     if not findings:
@@ -363,7 +409,37 @@ def deep_report(row):
     text("«نامرتبط» از مخرج حذف می‌شود. «نمی‌دانم» پوشش را کاهش می‌دهد.")
     text(f"نسخه بانک: {result['bankVersion']}")
     text(f"اثر انگشت روش: \u202a{result['model']}\u202c", 9)
+    table_left = margin
+    table_right = width - margin
+    answer_right = table_left + 113
+    code_right = table_right - 9
+    question_right = table_right - 82
+
+    def evidence_header():
+        nonlocal y
+        pdf.setFillColor(PALE)
+        pdf.rect(table_left, y - 10, table_right - table_left, 26, fill=1, stroke=0)
+        rtl(pdf, code_right, y, "شاهد", 9, INK, FONT_BOLD)
+        rtl(pdf, question_right, y, "پرسش", 9, INK, FONT_BOLD)
+        rtl(pdf, answer_right, y, "پاسخ", 9, INK, FONT_BOLD)
+        y -= 25
+
+    evidence_header()
     for item in indexed.values():
-        text(f"{item['id']} | {item['text']} | پاسخ: {item['answer']}", 9)
+        question = list(wrapped(item["text"], 9, question_right - answer_right - 14))
+        answers = list(wrapped(item["answer"] or "—", 9, answer_right - table_left - 10))
+        row_height = max(len(question), len(answers), 1)*14 + 8
+        if y - row_height < 60:
+            new_page()
+            text(section_title, 13, INK, FONT_BOLD)
+            evidence_header()
+        pdf.setStrokeColor(BORDER)
+        pdf.line(table_left, y - row_height + 12, table_right, y - row_height + 12)
+        rtl(pdf, code_right, y, item["id"], 9, GOLD, FONT_BOLD)
+        for index, line in enumerate(question):
+            rtl(pdf, question_right, y - index*14, line, 9)
+        for index, line in enumerate(answers):
+            rtl(pdf, answer_right, y - index*14, line, 9)
+        y -= row_height
     pdf.save()
     return data.getvalue()

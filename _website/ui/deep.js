@@ -46,6 +46,7 @@ function action(parent, title, handler) {
       button.disabled = false;
     }
   });
+  return button;
 }
 
 function resultView(result) {
@@ -53,12 +54,27 @@ function resultView(result) {
   const facts = element(workspace, 'ul');
   for (const label of result.limitations) element(facts, 'li', label);
   element(workspace, 'p', 'شواهد معتبر منتقل‌شده از Scan: ' + result.scanBaseline.carriedEvidence.length);
-  const domainScores = element(workspace, 'ul');
+  element(workspace, 'h3', 'امتیاز حوزه‌ها');
+  const domainScores = element(workspace, 'div');
+  domainScores.className = 'metric-grid';
   for (const domain of result.domainScores.filter(item => item.status !== 'na')) {
-    element(domainScores, 'li', domain.name + ' · ' + (domain.value ?? 'داده ناکافی'));
+    const metric = element(domainScores, 'article');
+    element(metric, 'h4', domain.name);
+    element(metric, 'strong', domain.value ?? 'داده ناکافی');
+    if (Number.isFinite(domain.value) && domain.value >= 0 && domain.value <= 100) {
+      const meter = element(metric, 'meter');
+      meter.min = 0;
+      meter.max = 100;
+      meter.value = domain.value;
+      meter.setAttribute('aria-label', domain.name);
+    }
   }
+  element(workspace, 'h3', 'یافته‌ها');
+  const findings = element(workspace, 'div');
+  findings.className = 'finding-grid';
+  if (!result.findings.length) element(findings, 'p', 'یافته‌ای در گزارش ثبت نشده است.');
   for (const finding of result.findings.slice(0, 10)) {
-    const card = element(workspace, 'article');
+    const card = element(findings, 'article');
     element(card, 'h3', finding.title);
     element(card, 'p', finding.observed.question + ' · ' + finding.observed.response);
     element(card, 'p', 'فرضیه‌ها: ' + finding.hypotheses.join('، '));
@@ -69,21 +85,33 @@ function resultView(result) {
     element(plan, 'li', [item.horizon, item.title, item.suggestedOwner, item.kpi,
       item.successCriterion].filter(Boolean).join(' · '));
   }
-  element(workspace, 'a', 'دانلود PDF تخصصی').href = path + '/report.pdf';
+  const pdf = element(workspace, 'a', 'دانلود PDF تخصصی');
+  pdf.href = path + '/report.pdf';
+  pdf.className = 'app-button';
 }
 
 function render() {
+  workspace.classList.toggle('survey-panel', !state.result);
   workspace.replaceChildren();
   if (state.result) {
     resultView(state.result);
     return;
   }
   const answered = state.questions.filter(q => q.answered);
-  element(workspace, 'p', answered.length + ' پاسخ از ' + state.questions.length);
+  const progress = element(workspace, 'div', '');
+  progress.className = 'survey-progress';
+  element(progress, 'p', answered.length.toLocaleString('fa-IR') + ' پاسخ از ' + state.questions.length.toLocaleString('fa-IR'));
+  if (state.questions.length) {
+    const bar = element(progress, 'progress', '');
+    bar.max = state.questions.length;
+    bar.value = answered.length;
+    bar.setAttribute('aria-label', 'پیشرفت ارزیابی Deep');
+  }
   const question = state.questions.find(q => q.id === selected)
     || state.questions.find(q => !q.answered);
   if (question) {
-    element(workspace, 'h2', question.text);
+    const heading = element(workspace, 'h2', question.text);
+    heading.tabIndex = -1;
     if (question.help) element(workspace, 'p', question.help);
     const options = question.labels.map((label, index) => [label, index + 1]);
     options.push(['نمی‌دانم', 'unknown'], ['نامرتبط', 'not_applicable']);
@@ -94,7 +122,8 @@ function render() {
         });
         selected = null;
         render();
-      });
+        workspace.querySelector('h2')?.focus();
+      }).className = 'answer-button';
     }
   }
   const review = element(workspace, 'details');
