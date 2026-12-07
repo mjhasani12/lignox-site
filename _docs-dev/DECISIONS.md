@@ -1,0 +1,6 @@
+# Decisions
+
+- Preserve main public HTML and existing V3 and Hark preview. V3 contributes responsive chrome, staging base-path handling, Scan/report views and a demo Admin. Preserve as design references. Its print path is browser-side and lacks operational backend. Do not merge the V3 removal of the existing AR experience as part of engineering.
+- FastAPI plus psycopg and numbered transaction-wrapped SQL. One schema is small enough to maintain without introducing a second ORM representation.
+- Signup verification sets the password at token redemption. Sessions and identity tokens are random and stored as hashes. Admin uses CLI-enrolled TOTP with replay prevention.
+- Compose uses an independent PostgreSQL service, a one-shot migration and a loopback API port. Source under _website stays outside the existing Jekyll site.

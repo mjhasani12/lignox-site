@@ -28,3 +28,12 @@ Chart syntax error; ECharts RTL label clipping (charts now render in an LTR box)
 
 ## Not tested / limitations
 Real Safari iOS, Firefox, Edge and physical Android devices (only Chromium emulation). Email/DB/admin flows (no backend). Print output from browsers other than Chromium (Firefox ignores @page margin boxes → no running header/footer there).
+
+---
+
+# Test report
+
+- Node 24.18.0, existing baseline: 18 passed.
+- Link check: 37 pages and 3283 references, zero broken.
+- Real disposable PostgreSQL 16 plus FastAPI TestClient: migration replay, unverified login rejection, secure cookie flags, origin policy, password-reset concurrency, session revocation, cross-tenant access denial, admin MFA replay rejection and throttling. SMTP delivery was replaced with a controlled test boundary.
+- Git recovery: restored mirror refs match the baseline clone and full fsck succeeded.

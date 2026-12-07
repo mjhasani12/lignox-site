@@ -38,3 +38,7 @@ assets/v2/qr-lignox-360.svg  QR for the report
 
 ## Data flow (360)
 intake + answers → `localStorage["lx360.state.v1"]` (this device only) → `LX360.computeAll()` → dashboard + report. Nothing leaves the browser unless `LIGNOX_API_URL` is configured AND the user ticks a consent. Demo mode (`/360/?demo=1`) uses sessionStorage and is labelled «داده نمایشی».
+
+## Website 3.0 engineering branch
+
+The existing static delivery described above is preserved. The new website service lives under _website. FastAPI exposes the versioned identity and organization API, psycopg persists state in the website-only PostgreSQL database, and the same-origin account shell calls the API. Compose isolates the API and database from the industrial software. See DECISIONS.md, API_CONTRACT.md and DATABASE_SCHEMA.md.

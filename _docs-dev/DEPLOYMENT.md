@@ -8,3 +8,11 @@ GitHub Pages serves branch `main` of `mjhasani12/lignox-site` at https://lignox.
 4. Hard-refresh; CSS/JS are cache-busted by `?v=N` query strings — bump N in `_tools/build.py` and in `index.html` when changing shared CSS/JS.
 
 Enabling the backend later: deploy the API (BACKEND_PLAN.md), set `window.LIGNOX_API_URL = "https://api.lignox.ir"` in `assets/v2/config.js`, update `/privacy/` (version 1.1) to state that online sending is active, deploy.
+
+---
+
+# Deployment
+
+Use separate project names, volumes and credentials per environment. Copy .env.example to ignored .env and create a unique random DB password. WEBSITE_DATABASE_URL must point to the website container (db:5432/lignox_website), using the configured website user and encoded password. Set WEBSITE_ORIGIN to http://localhost:8000 for local use. Run docker compose -p lignox-website-dev up --build. Open /account/ and /api/v1/health on port 8000. Configure a STARTTLS SMTP service and sender to receive verification links. Provision an admin with docker compose exec api python admin.py from a trusted private terminal.
+
+Only development supports HTTP. Staging and production need separate approved HTTPS front doors, website-only storage and SMTP settings. Deploying staging requires a host with Docker and supported outbound SMTP. Evaluate Iranian reachability through an external regional test before selecting paid hosting. The existing public GitHub Pages preview remains separate.
