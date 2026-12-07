@@ -11,3 +11,5 @@
 **/.pytest_cache/
 !assets/fonts/
 !assets/fonts/Vazirmatn-Variable.woff2
+!assets/img/
+!assets/img/logo-mark.png

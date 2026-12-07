@@ -9,3 +9,5 @@ Local server Scan flow now connects at /account/scan.html. Guest intake, adaptiv
 The Scan PDF is now generated server-side from the immutable result. Deep PDF is pending.
 
 Identity and Scan PDF email are queued and retryable. Local integration passed with controlled transport. External SMTP is pending configuration.
+
+Scan management report now provides an online contract and multi-section Persian PDF. Advanced charts, field calibration and Deep report are pending.

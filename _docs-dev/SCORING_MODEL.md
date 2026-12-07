@@ -44,3 +44,5 @@ COS = 0.25·avg severity + 0.2·breadth + 0.15·maturity gap + 0.25·management 
 
 ## Known calibration needs
 All weights/thresholds are expert judgement, not statistically calibrated. Next steps: pilot with ~20–30 organisations, compare with consultant assessments, adjust thresholds, publish v0.2.
+
+The management report's evidence and procurement gates are documented in DIAGNOSTIC_RULES.md. They do not recalculate the baseline numerical model.

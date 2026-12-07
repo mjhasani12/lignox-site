@@ -49,3 +49,5 @@ Development PostgreSQL pg_dump and pg_restore smoke passed against an isolated r
 PostgreSQL integration test verifies a real PDF response, 409 before completion, 404 across identities and after guest claim, and no-store headers. A synthetic Persian report rendered as one A4 page and was inspected with Poppler.
 
 Outbox integration exercises encrypted identity messages, duplicate active report requests, controlled SMTP failure, retry, PDF attachment and isolation for job/report access.
+
+12 PostgreSQL/decision tests and all 26 JavaScript regression/parity tests passed. A five-page synthetic report was rendered with Poppler and inspected. Each page had extractable text.

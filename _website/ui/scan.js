@@ -90,16 +90,32 @@ function render() {
     });
   }
   if (state.result) {
-    element(view, 'h2', 'نتیجه اولیه');
-    element(view, 'p', state.result.erp?.label || state.result.erp?.title || 'نتیجه ERP ثبت شد.');
-    element(view, 'p', state.result.fit?.label || state.result.fit?.title || 'نتیجه تناسب ثبت شد.');
-    for (const [name, metric] of Object.entries(state.result.indices || {})) {
-      element(view, 'p', (metric.label || name) + ' · ' + (metric.value ?? 'داده ناکافی'));
-    }
-    const findings = element(view, 'ul', '');
-    for (const finding of state.result.findings || []) {
-      if (finding.title || finding.text) element(findings, 'li', finding.title || finding.text);
-    }
+    const resultView = element(view, 'section', '');
+    element(resultView, 'h2', 'گزارش مدیریتی Scan');
+    request(path + '/management-report').then(report => {
+      element(resultView, 'p', report.executiveSummary.decision.title);
+      element(resultView, 'p', report.executiveSummary.decision.next);
+      element(resultView, 'h3', 'ضرورت و آمادگی ERP');
+      element(resultView, 'p', report.erpAssessment.title);
+      element(resultView, 'h3', 'تناسب عملکردی');
+      element(resultView, 'p', report.lignoxCompatibility.displayTitle);
+      element(resultView, 'p', report.lignoxCompatibility.interpretation);
+      const scores = element(resultView, 'ul', '');
+      for (const metric of report.indices) {
+        element(scores, 'li', metric.name + ' · ' + (metric.value ?? 'داده ناکافی'));
+      }
+      element(resultView, 'h3', 'یافته‌های اولویت‌دار');
+      for (const finding of report.priorityFindings.slice(0, 5)) {
+        element(resultView, 'h4', finding.title);
+        element(resultView, 'p', finding.description);
+        element(resultView, 'p', finding.hypothesisNote);
+      }
+      element(resultView, 'h3', 'نقشه راه اولیه');
+      const road = element(resultView, 'ul', '');
+      for (const item of report.roadmap.slice(0, 7)) {
+        element(road, 'li', item.horizon + ' · ' + item.title + ' · ' + item.owner);
+      }
+    }).catch(error => { message.textContent = error.message; });
     element(view, 'a', 'دانلود گزارش PDF').href = '/api/v1/' + path + '/report.pdf';
     if (signedIn && !state.guest) {
       action(view, 'ارسال گزارش به ایمیل حساب', async () => {

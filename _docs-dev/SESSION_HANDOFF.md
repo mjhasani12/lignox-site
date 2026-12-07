@@ -11,3 +11,5 @@ The local Compose project is lignox-website-dev. The ignored .env selects port 1
 The private Scan report renderer lives in _website/reports.py. Next implement a persistent email outbox, consumption retries and consent-bound actions.
 
 The worker is python mail.py. Configure WEBSITE_MAIL_KEYS and SMTP together. Next implement catalog, order/receipt review and entitlement transitions.
+
+Read DIAGNOSTIC_RULES.md, REPORT_DATA_CONTRACT.md, CHART_DATA_CONTRACT.md and REPORT_VALIDATION.md. Resume with Deep/order entitlement and named outstanding chart/scenario work. Existing one-page Scan sample is superseded.

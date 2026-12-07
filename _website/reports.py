@@ -2,12 +2,15 @@ from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 from threading import Lock
+from zoneinfo import ZoneInfo
+from jdatetime import date as solar_date
 
 import arabic_reshaper
 from bidi.algorithm import get_display
 from fontTools.ttLib import TTFont as SourceFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
@@ -44,52 +47,167 @@ def wrapped(text, size, width):
         yield visual(" ".join(line))
 
 
-def scan_report(row):
+from diagnostics import build_scan_readout
+
+
+def scan_report(row, *, sample=False):
     with FONT_LOCK:
         register_font()
+    report = build_scan_readout(row)
     data = BytesIO()
     pdf = Canvas(data, pagesize=A4, pageCompression=1)
     pdf.setTitle("LignoX 360 Scan")
     width, height = A4
     margin = 52
-    y = height - margin
-    result = row["result"]
+    y = 0
+    page = 0
+    heading = ""
+    number = row["display_number"]
+    date = row["completed_at"].astimezone(ZoneInfo("Asia/Tehran"))
+    solar = solar_date.fromgregorian(date=date.date())
+    report_id = f"LX360-SCAN-{solar:%Y%m%d}-{number:04d}"
 
-    def paragraph(text, size=11):
+    def page_header():
+        nonlocal y, page
+        if page:
+            pdf.showPage()
+        page += 1
+        pdf.setFillColor(colors.HexColor("#14392f"))
+        pdf.drawImage(str(FONT_PATH.parents[1] / "img/logo-mark.png"), margin, height-57,
+                      width=24, height=24, preserveAspectRatio=True, mask="auto")
+        pdf.setFont(FONT, 10)
+        pdf.drawRightString(width-margin, height-48,
+                            visual("LignoX 360 Scan | نمونه با داده مصنوعی") if sample else "LignoX 360 Scan")
+        pdf.setStrokeColor(colors.HexColor("#b7c9c3"))
+        pdf.line(margin, height-64, width-margin, height-64)
+        pdf.line(margin, 50, width-margin, 50)
+        pdf.drawString(margin, 34, str(page))
+        pdf.drawRightString(width-margin, 34, report_id)
+        y = height - 90
+
+    def text(value, size=10, color=colors.black):
         nonlocal y
-        for line in wrapped(text, size, width - 2 * margin):
-            if y < margin:
-                pdf.showPage()
-                y = height - margin
+        for line in wrapped(value, size, width - 2*margin):
+            if y < 72:
+                page_header()
+            pdf.setFillColor(color)
             pdf.setFont(FONT, size)
-            pdf.drawRightString(width - margin, y, line)
-            y -= size + 8
+            pdf.drawRightString(width-margin, y, line)
+            y -= size + 5
 
-    paragraph("گزارش مدیریتی عارضه‌یابی لیگنوکس", 21)
-    paragraph("LignoX 360 Scan", 14)
-    paragraph(f"شناسه گزارش: {row['id']}")
-    paragraph(f"تاریخ ارزیابی: {row['completed_at']:%Y-%m-%d}")
-    paragraph(f"نسخه مدل: {result['modelVersion']}")
-    y -= 14
+    def section(title):
+        nonlocal heading, y
+        heading = title
+        page_header()
+        text(heading, 20, colors.HexColor("#14392f"))
+        y -= 12
 
-    paragraph("ضرورت و آمادگی ERP", 16)
-    paragraph(result["erp"]["title"])
-    for item in result["erp"].get("why", [])[:4]:
-        if isinstance(item, str):
-            paragraph(item)
-    paragraph("تناسب با لیگنوکس", 16)
-    paragraph(result["fit"]["title"])
+    def bar(label, value):
+        nonlocal y
+        text(f"{label} | {value if value is not None else 'اطلاعات ناکافی'}", 9)
+        if value is not None:
+            span = 180
+            left = width - margin - span
+            pdf.setFillColor(colors.HexColor("#eaf1ee"))
+            pdf.rect(left, y, span, 5, fill=1, stroke=0)
+            amount = span * value / 100
+            pdf.setFillColor(colors.HexColor("#347965"))
+            pdf.rect(left + span - amount, y, amount, 5, fill=1, stroke=0)
+            y -= 11
 
-    paragraph("شاخص‌های ارزیابی", 16)
-    for metric in result["indices"].values():
-        score = metric["value"] if metric["value"] is not None else "داده ناکافی"
-        paragraph(f"{metric['name']}: {score}")
+    profile = report["organizationProfile"]
+    summary = report["executiveSummary"]
+    evidence = report["evidenceCoverage"]
+    erp = report["erpAssessment"]
+    fit = report["lignoxCompatibility"]
+    findings = report["priorityFindings"][:5]
 
-    if result.get("findings"):
-        paragraph("یافته‌های اولویت‌دار", 16)
-        for finding in result["findings"][:5]:
-            paragraph(finding.get("title") or finding.get("text") or finding.get("problem") or "")
-    y -= 10
-    paragraph("این گزارش بر پاسخ‌های ثبت‌شده استوار است. موارد دارای داده ناکافی به بررسی تکمیلی نیاز دارند.")
+    section("۱. خلاصه مدیریتی")
+
+    text(f"تاریخ میلادی: \u202a{date:%Y/%m/%d}\u202c   |   تاریخ شمسی: \u202a{solar:%Y/%m/%d}\u202c")
+    text(f"نسخه مدل: {report['metadata']['modelVersion']}")
+    for key, label in (("industry", "صنعت"), ("employees", "اندازه سازمان"),
+                       ("productionType", "نوع فعالیت"), ("software", "ابزار فعلی")):
+        field = report["profileLabels"].get(key, profile.get(key, "نامشخص"))
+        text(f"{label}: {field}")
+    text(f"بلوغ سازمانی: {summary['maturity']['name']}", 13)
+    bar("سلامت سازمان", summary["health"]["value"])
+    text(summary["decision"]["title"], 15)
+    text(summary["decision"]["next"])
+    text("نقاط قوت دارای شواهد", 13)
+    for strength in report["strengths"][:3]:
+        text(f"{strength['name']}: {strength['score']}")
+    if not report["strengths"]:
+        text("نقطه قوت قابل اتکا با معیار فعلی ثبت نشده است.")
+    text("مسائل اولویت‌دار", 13)
+    for finding in findings[:3]:
+        text(finding["title"])
+    if not findings:
+        text("مسئله قابل طبقه‌بندی با شواهد کافی ثبت نشده است.")
+
+    section("۲. نمای سلامت و پوشش شواهد")
+    for metric in report["indices"]:
+        bar(metric["name"], metric["value"])
+    text(f"کفایت شواهد: {evidence['value']} از ۱۰۰ | پوشش پاسخ معتبر: {evidence['completeness']}٪")
+    text("امتیاز حوزه‌ها", 13)
+    measured = [domain for domain in report["domainScores"] if domain["status"] == "ok"]
+    for domain in measured:
+        value = domain["score"]
+        shade = "#ffe5d9" if value < 40 else "#fff3cc" if value < 60 else "#e2f0e9"
+        pdf.setFillColor(colors.HexColor(shade))
+        pdf.rect(width-margin-48, y-3, 48, 12, fill=1, stroke=0)
+        pdf.setFillColor(colors.black)
+        pdf.setFont(FONT, 9)
+        pdf.drawCentredString(width-margin-24, y, str(value))
+        pdf.drawRightString(width-margin-58, y, visual(domain["name"]))
+        y -= 14
+
+    section("۳. یافته‌های اولویت‌دار")
+    if len(findings) < 5:
+        text(f"{len(findings)} یافته دارای شواهد قابل ارائه است.")
+    for finding in findings:
+        text(finding["title"], 13, colors.HexColor("#14392f"))
+        text(finding["description"])
+        text(f"شدت: {finding['severity']} | پیامد احتمالی: {finding['impact']}")
+        for item in finding["evidence"][:2]:
+            text(f"شاهد {item['q']}: {item['text']} | پاسخ: {item['answer']}", 9)
+        if finding["hypotheses"]:
+            text(f"فرضیه نیازمند بررسی: {finding['hypotheses'][0]}")
+        action = next((item for item in report["roadmap"] if item["finding"] == finding["id"]), None)
+        if action:
+            text(f"اقدام پیشنهادی: {action['title']}")
+        y -= 6
+
+    section("۴. ERP، تناسب محصول و تحول دیجیتال")
+    bar("ضرورت ERP", erp["necessity"])
+    bar("آمادگی ERP", erp["readiness"])
+    text(erp["title"], 13)
+    for explanation in erp["why"][:4]:
+        text(explanation)
+    text("تناسب عملکردی گزارش‌شده در مدل", 13)
+    text(fit["interpretation"])
+    bar("پوشش عملکردی ثبت‌شده", fit["coverage"])
+    text(fit["displayTitle"])
+    for gap in fit.get("uncoveredCritical", [])[:5]:
+        text(f"نیاز حیاتی پوشش‌نیافته: {gap['name'] if isinstance(gap, dict) else gap}")
+    text("گزینه‌های جایگزین", 13)
+    for item in erp["alternatives"]:
+        text(item)
+    text(f"گام بعد: {summary['decision']['next']}")
+
+    section("۵. نقشه راه اولیه و محدودیت‌ها")
+    road = report["roadmap"]
+    for action in road[:7]:
+        text(f"{action['horizon']} | {action['priority']} | {action['title']}", 12)
+        text(f"{action['desc']} | مسئول پیشنهادی: {action['owner']}")
+        if action.get("kpi"):
+            text(f"شاخص پیگیری: {action['kpi']} | هدف پس از ثبت خط مبنا تعیین شود.")
+    if not road:
+        text("پیش از تعریف اقدام زمان‌بندی‌شده، شواهد تکمیل و با مسئولان بررسی شود.")
+    text("داده‌های تکمیلی و حدود تفسیر", 13)
+    for missing in erp["missing"][:3]:
+        text(missing)
+    for limit in report["limitations"][:5]:
+        text(limit)
     pdf.save()
     return data.getvalue()

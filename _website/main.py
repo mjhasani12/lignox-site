@@ -21,6 +21,7 @@ from pydantic import BaseModel, EmailStr, Field, StrictInt, StringConstraints
 
 from db import connect
 import mail
+from diagnostics import build_scan_readout
 from reports import scan_report
 from scoring import ScanUnavailable, score
 
@@ -582,3 +583,14 @@ def mail_status(account: Account):
             SELECT kind,assessment_id,state,created_at FROM mail_jobs
             WHERE account_id=%s ORDER BY created_at DESC LIMIT 25
         """, (account["id"],)).fetchall()
+
+
+@app.get("/api/v1/scan/{assessment_id}/management-report")
+def management_report(assessment_id: UUID, request: Request):
+    rate_limit(request, "scan_report_data", 30)
+    owner = scan_owner(request)
+    with connect() as db:
+        row = scan_row(db, assessment_id, request, owner)
+    if row["result"] is None:
+        raise HTTPException(409, "assessment_incomplete")
+    return build_scan_readout(row)
