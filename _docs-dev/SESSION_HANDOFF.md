@@ -21,3 +21,5 @@ Deep now uses _website/deep.cjs and deep.py. Treat already scored results as fro
 Consulting active consent is request-scoped. Do not infer analytics or marketing consent from consulting requests. Next implement accessible Admin content and organization invitations.
 
 Control Center tools live in control.py and ui/operations.js. Next expand membership and collaboration; keep sales and marketing consent separate from service requests.
+
+Team round aggregation lives in teams.py. Members retain their own individual reports. Only closed cohorts with compatible fingerprint/activity and sufficient count contribute numerical results.

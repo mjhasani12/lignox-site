@@ -24,3 +24,5 @@ Deep assessment is available under /api/v1/deep/orders/{orderId}/assessment (POS
 Consulting request routes require an authenticated customer and explicit request-scoped contact consent. Customer can list and withdraw. Admin queue lists only active consenting requests and supports contacted, scheduled and closed transitions.
 
 Control routes include /admin/overview, /admin/accounts with paginated listing, /admin/accounts/{id}/state, and /admin/organizations. Manual CMS under /admin/content supports draft/published state with optimistic revision; /content and /content/{slug} expose published entries only.
+
+Organization owners may issue email-bound single-use invitation codes and remove members. Organization rounds accept a member's completed post-start Scan only with explicit sharing permission. Aggregate output is withheld until close and uses cohorts with at least three comparable responses. Revocation after closure withholds the affected round.

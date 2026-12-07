@@ -22,3 +22,5 @@ Reuse the 60 Deep starter questions and valid Scan evidence. Keep specialized sc
 A consultation request is the initial tracked opportunity. Withdrawal atomically disables further contact and removes it from the admin follow-up queue.
 
 Render operator-managed CMS text literally to avoid HTML injection. Stale writes return 409. Operational counts do not disclose individual assessment details.
+
+Email-bound invites are manually shared, have a seven-day expiry, and are one-use. No personal report is shared. Suppress the whole closed round following revocation to avoid before/after differences.

@@ -59,3 +59,5 @@ Disposable PostgreSQL integration completed a real Deep run after manual order a
 PostgreSQL consulting integration test passed for consent, unauthorized denial, eligible admin queue, state transitions, scheduling and withdrawal.
 
 Two targeted PostgreSQL tests passed for consulting plus CMS draft isolation, publication, optimistic revision, admin privilege and session revocation.
+
+Targeted PostgreSQL team test passed for outsider denial, email binding, invite replay, eligible contributions, cohort results and after-close revocation.

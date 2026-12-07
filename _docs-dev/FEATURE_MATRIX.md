@@ -19,3 +19,5 @@ Activated Deep now supports a versioned specialized questionnaire, retained Scan
 My LignoX now captures consulting requests and shows status. Control Center has an opt-in follow-up queue and records meetings. Automated notifications and a general-purpose CRM remain pending.
 
 Control Center lists account and organization data, revokes suspended customer sessions, shows operational counts and edits simple text content. The new CMS does not replace existing public marketing pages.
+
+Organization membership and opt-in aggregate multi-respondent Scan now have working UI/API. Enterprise interviews and document evidence workflows are still pending.
