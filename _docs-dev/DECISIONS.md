@@ -16,3 +16,5 @@ Use a leased PostgreSQL outbox with bounded retry and a stable Message-ID. SMTP 
 Maintain backward-compatible stored scoring. Add a versioned semantic decision projection shared by the PDF and online UI. Independent path gating avoids interpreting product coverage as ERP necessity.
 
 Use order state as initial entitlement with one activation per owned completed Scan. Record rial price and payment instructions at checkout. Keep receipt bytes in private DB storage with size/type bounds.
+
+Reuse the 60 Deep starter questions and valid Scan evidence. Keep specialized score and reference Scan ERP/fit answers separate until a combined Deep model is calibrated.

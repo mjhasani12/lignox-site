@@ -7,14 +7,22 @@ class ScanUnavailable(Exception):
     pass
 
 
-def score(intake, answers):
-    script = Path(__file__).with_name("scan.cjs")
+def run_model(module, payload):
+    script = Path(__file__).with_name(module)
     try:
         process = subprocess.run(
             ["node", str(script)],
-            input=json.dumps({"intake": intake, "answers": answers}),
+            input=json.dumps(payload),
             capture_output=True, encoding="utf-8", timeout=5, check=True,
         )
         return json.loads(process.stdout)
     except (OSError, subprocess.SubprocessError, ValueError):
         raise ScanUnavailable from None
+
+
+def score(intake, answers):
+    return run_model("scan.cjs", {"intake": intake, "answers": answers})
+
+
+def score_deep(intake, answers, scan):
+    return run_model("deep.cjs", {"intake": intake, "answers": answers, "scan": scan})

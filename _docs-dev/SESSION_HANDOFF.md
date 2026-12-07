@@ -15,3 +15,5 @@ The worker is python mail.py. Configure WEBSITE_MAIL_KEYS and SMTP together. Nex
 Read DIAGNOSTIC_RULES.md, REPORT_DATA_CONTRACT.md, CHART_DATA_CONTRACT.md and REPORT_VALIDATION.md. Resume with Deep/order entitlement and named outstanding chart/scenario work. Existing one-page Scan sample is superseded.
 
 Continue Deep after order activation. The admin receives the code on generation and currently uses an approved secure customer channel for delivery. Charts live in _website/ui/report-charts.js and must stay separate from scoring.
+
+Deep now uses _website/deep.cjs and deep.py. Treat already scored results as frozen. Continue consent-bound consultation workflows, then organization invitations and remaining Admin services.

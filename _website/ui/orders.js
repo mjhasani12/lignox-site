@@ -112,6 +112,9 @@ async function customerPage() {
       });
       input(upload, 'receipt', 'تصویر رسید', 'file').accept = 'image/png,image/jpeg';
     }
+    if (order.status === 'activated') {
+      element(card, 'a', 'شروع یا ادامه ارزیابی Deep').href = '/account/deep.html?order=' + order.id;
+    }
     if (order.status === 'approved') {
       const activation = form(card, 'فعال‌سازی', async fields => {
         await api(path + '/activate', 'POST', {code: fields.get('code').trim()});

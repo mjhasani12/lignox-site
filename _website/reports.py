@@ -211,3 +211,140 @@ def scan_report(row, *, sample=False):
         text(limit)
     pdf.save()
     return data.getvalue()
+
+
+def deep_report(row):
+    with FONT_LOCK:
+        register_font()
+    data = BytesIO()
+    pdf = Canvas(data, pagesize=A4, pageCompression=1)
+    pdf.setTitle("LignoX 360 Deep")
+    width, height = A4
+    margin = 52
+    y = 0
+    page = 0
+    section_title = ""
+    result = row["result"]
+    date = row["completed_at"].astimezone(ZoneInfo("Asia/Tehran"))
+    solar = solar_date.fromgregorian(date=date.date())
+    reference = f"LX360-DEEP-{solar:%Y%m%d}-{str(row['order_id'])[:8]}"
+
+    def new_page():
+        nonlocal y, page
+        if page:
+            pdf.showPage()
+        page += 1
+        pdf.drawImage(str(FONT_PATH.parents[1] / "img/logo-mark.png"), margin, height-57,
+                      width=24, height=24, preserveAspectRatio=True, mask="auto")
+        pdf.setFont(FONT, 10)
+        pdf.drawRightString(width-margin, height-48, "LignoX 360 Deep")
+        pdf.setStrokeColor(colors.HexColor("#9a7939"))
+        pdf.line(margin, height-64, width-margin, height-64)
+        pdf.drawRightString(width-margin, 38, reference)
+        pdf.drawString(margin, 38, str(page))
+        y = height - 90
+
+    def text(content, size=11):
+        nonlocal y
+        for line in wrapped(content, size, width - 2*margin):
+            if y < 72:
+                new_page()
+                pdf.setFont(FONT, 11)
+                pdf.drawRightString(width-margin, y, visual(section_title))
+                y -= 25
+            pdf.setFont(FONT, size)
+            pdf.drawRightString(width-margin, y, line)
+            y -= size + 7
+
+    def section(title, fresh=False):
+        nonlocal section_title, y
+        section_title = title
+        if fresh or y < 145:
+            new_page()
+        else:
+            y -= 12
+        text(title, 17)
+        y -= 6
+
+    indexed = {item["id"]: item for item in result["evidence"]}
+    measured = [item for item in result["domainScores"] if item["status"] == "ok"]
+    findings = result["findings"]
+    section("خلاصه عارضه‌یابی تخصصی", fresh=True)
+    text(f"شناسه گزارش: \u202a{reference}\u202c")
+    text(f"تاریخ ارزیابی: \u202a{date:%Y/%m/%d}\u202c | \u202a{solar:%Y/%m/%d}\u202c")
+    text(f"حوزه‌های قابل امتیازدهی: {len(measured)}")
+    text(f"تعداد موارد نیازمند رسیدگی: {len(findings)} | نشانه‌های بحرانی: {sum(item['critical'] for item in findings)}")
+    text(f"شواهد معتبر بازیابی‌شده از Scan: {len(result['scanBaseline']['carriedEvidence'])}")
+    for item in findings[:5]:
+        text(f"{item['title']} | شدت مدل: {item['severity']}")
+    if not findings:
+        text("بر اساس پاسخ‌های موجود، یافته تخصصی قابل طبقه‌بندی ثبت نشده است.")
+    for item in result["limitations"]:
+        text(item)
+
+    section("تحلیل تفصیلی حوزه‌های سازمانی", fresh=True)
+    for domain in result["domainScores"]:
+        if domain["status"] == "na":
+            continue
+        section(domain["name"])
+        value = "داده ناکافی" if domain["value"] is None else domain["value"]
+        text(f"امتیاز تخصصی: {value} | شواهد معتبر: {domain['valid']} از {domain['applicable']}")
+        for strength in domain["strengths"]:
+            item = indexed[strength]
+            text(f"نقطه قوت: {item['subdomain']} | شاهد {strength}: {item['answer']}")
+        for weakness in domain["weaknesses"]:
+            item = indexed[weakness]
+            text(f"نقطه ضعف: {item['subdomain']} | شاهد {weakness}: {item['answer']}")
+
+    section("یافته‌ها، پیامدها و فرضیه‌های قابل آزمون", fresh=True)
+    if not findings:
+        text("یافته‌ای که از آستانه مدل عبور کند در پاسخ‌های فعلی ثبت نشده است.")
+    for item in findings:
+        section(item["title"])
+        text(f"شدت: {item['severity']} | شاهد {item['id']}: {item['observed']['question']}")
+        text(f"پاسخ: {item['observed']['response']}")
+        if item["potentialEffects"]:
+            text("پیامدهای محتمل: " + "، ".join(item["potentialEffects"]))
+        for hypothesis in item["hypotheses"]:
+            text("فرضیه: " + hypothesis)
+        for validation in item["validation"]:
+            text(validation)
+
+    section("تصمیم ERP و دامنه پوشش محصول", fresh=True)
+    baseline = result["scanBaseline"]
+    erp = baseline["erp"]
+    if erp:
+        text(erp["title"])
+        text("این تصمیم از نتیجه ثبت‌شده Scan به‌عنوان خط مبنا منتقل شده است.")
+        for reason in erp["why"]:
+            text(reason)
+        for alternative in erp["alternatives"]:
+            text("مسیر جایگزین: " + alternative)
+        fit = baseline["compatibility"]
+        text("تناسب عملکردی، ضرورت خرید و آمادگی استقرار جداگانه بررسی می‌شوند.")
+        if fit and fit["coverage"] is not None:
+            text(f"پوشش عملکردی طبق رجیستری: {fit['coverage']}")
+        for item in (fit or {}).get("uncoveredCritical", []):
+            text(f"نیاز حیاتی پوشش‌نیافته: {item}")
+
+    section("نقشه راه و پیگیری اقدام", fresh=True)
+    if not result["roadmap"]:
+        text("پیش از برنامه‌گذاری، شواهد تکمیل و با مسئولان بررسی شود.")
+    for action in result["roadmap"]:
+        section(f"{action['id']} | {action['horizon']} | {action['title']}")
+        text(f"مرتبط با یافته {action['findingId']} | مسئول پیشنهادی: {action['suggestedOwner']}")
+        if action["dependsOn"]:
+            text("پیش‌نیاز: " + action["dependsOn"])
+        if action["kpi"]:
+            text("شاخص: " + action["kpi"])
+        text(action["successCriterion"])
+
+    section("پیوست شواهد و روش امتیازدهی", fresh=True)
+    text("امتیاز حوزه از میانگین وزنی پاسخ‌های معتبر، با حداقل دو شاهد و پوشش وزنی ۵۰٪ به دست می‌آید.")
+    text("«نامرتبط» از مخرج حذف می‌شود. «نمی‌دانم» پوشش را کاهش می‌دهد.")
+    text(f"نسخه بانک: {result['bankVersion']}")
+    text(f"اثر انگشت روش: \u202a{result['model']}\u202c", 9)
+    for item in indexed.values():
+        text(f"{item['id']} | {item['text']} | پاسخ: {item['answer']}", 9)
+    pdf.save()
+    return data.getvalue()

@@ -13,3 +13,5 @@ Identity and Scan PDF email are queued and retryable. Local integration passed w
 Scan management report now provides an online contract and multi-section Persian PDF. Advanced charts, field calibration and Deep report are pending.
 
 Manual Deep purchase workflow is wired to local UI and backend once an admin sets the tariff. Activation entitlement exists; the Deep assessment/report follows. Online Scan charts are contract-driven.
+
+Activated Deep now supports a versioned specialized questionnaire, retained Scan baseline evidence, independent domain scoring, hypotheses, phased actions and private PDF. The existing bank has 60 starter Deep questions. Additional specialized routes, bank editing, multi-response and field validation are pending.

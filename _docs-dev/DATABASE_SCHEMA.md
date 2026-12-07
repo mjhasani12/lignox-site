@@ -7,3 +7,5 @@ scan_assessments stores guest digest or account FK, intake and answer JSON, mono
 003_mail.sql adds a PostgreSQL outbox. Identity payloads are encrypted with an external key and cleared after terminal status. Report messages reference an immutable assessment.
 
 005_commerce.sql adds a configurable Deep tariff and one order per owned completed Scan. Orders snapshot the amount and instructions, store normalized private receipts, and record review and activation transitions. Only the activation digest is persisted.
+
+006_deep_assessments.sql creates a one-to-one assessment for an activated order, with model fingerprint, answer state, revision, completion time and immutable result.

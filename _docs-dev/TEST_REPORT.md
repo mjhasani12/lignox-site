@@ -53,3 +53,5 @@ Outbox integration exercises encrypted identity messages, duplicate active repor
 12 PostgreSQL/decision tests and all 26 JavaScript regression/parity tests passed. A five-page synthetic report was rendered with Poppler and inspected. Each page had extractable text.
 
 Report chart adapter tests verify real binding and absence of insufficient-data charts. PostgreSQL integration exercises cross-account order/receipt denial, upload rejection, receipt normalization, review/rejection/reupload, activation rotation and single use.
+
+Disposable PostgreSQL integration completed a real Deep run after manual order activation and verified owner-only report access. 12 Python tests passed, including this scenario, plus 10 Node parity/chart tests. The 18-page synthetic Deep PDF was rendered and reviewed.

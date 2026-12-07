@@ -21,6 +21,7 @@ from pydantic import BaseModel, EmailStr, Field, StrictInt, StringConstraints
 
 from commerce import build_router as build_commerce_router
 from db import connect
+from deep import build_router as build_deep_router
 import mail
 from diagnostics import build_scan_readout
 from reports import scan_report
@@ -600,3 +601,4 @@ def management_report(assessment_id: UUID, request: Request):
 
 
 app.include_router(build_commerce_router(current_account, audit, digest, rate_limit))
+app.include_router(build_deep_router(current_account, audit, rate_limit))

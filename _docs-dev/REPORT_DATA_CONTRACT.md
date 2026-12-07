@@ -7,3 +7,5 @@ Sections: metadata (assessmentId, completedAt, modelVersion, fingerprint), organ
 The report PDF uses a DB-assigned display sequence plus Tehran Jalali date. The UUID remains the authorization and address key. The Deep schema and comparability metadata are pending.
 
 The additive fields weaknesses, gapAnalysis and charts.timeline support Hark's renderers. gapAnalysis requires a recorded target and a valid OMI. Roadmap rows include stable per-report action ids, windows and a measurable review criterion. Owners must establish KPI baselines and targets before tracking.
+
+deep-assessment-1 returns domainScores, evidence, findings, roadmap, scanBaseline and limitations. The baseline includes previously valid answers and frozen ERP/fit calculations. Deep scores and evidence remain distinct from that baseline.

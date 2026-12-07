@@ -196,7 +196,34 @@ def test_accounts_and_tenant_boundaries(monkeypatch):
             activate = collection + "/" + order["id"] + "/activate"
             assert buyer.post(activate, json={"code": first}).status_code == 409
             assert other.post(activate, json={"code": code}).status_code == 409
+            deep = collection + "/" + order["id"] + "/assessment"
+            assert buyer.post(deep).status_code == 404
             assert buyer.post(activate, json={"code": code}).status_code == 200
+            assert other.post(deep).status_code == 404
+            created_deep = buyer.post(deep)
+            assert created_deep.status_code == 201, created_deep.text
+            deep_state = created_deep.json()
+            assert len(deep_state["questions"]) >= 45
+            assert not any(q["domain"] == "production" for q in deep_state["questions"])
+            assert buyer.get(deep + "/report.pdf").status_code == 409
+            assert buyer.post(deep + "/complete", json={"revision": 0}).status_code == 422
+            for index in range(len(deep_state["questions"])):
+                match = next((q for q in deep_state["questions"] if not q["answered"]), None)
+                if not match:
+                    break
+                saved = buyer.put(deep + "/answer", json={
+                    "question": match["id"], "value": index % 5 + 1,
+                    "revision": deep_state["revision"],
+                })
+                assert saved.status_code == 200, saved.text
+                deep_state = saved.json()
+            finish_deep = buyer.post(deep + "/complete", json={"revision": deep_state["revision"]})
+            assert finish_deep.status_code == 200
+            deep_result = finish_deep.json()["result"]
+            assert deep_result["findings"]
+            assert deep_result["scanBaseline"]["carriedEvidence"]
+            assert buyer.get(deep + "/report.pdf").content.startswith(b"%PDF-")
+            assert other.get(deep + "/report.pdf").status_code == 404
             assert buyer.post(activate, json={"code": code}).status_code == 409
         assert admin.post("/api/v1/auth/login", json=credentials).status_code == 401
         assert admin.post("/api/v1/auth/logout?all_devices=true").status_code == 204
