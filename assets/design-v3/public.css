@@ -62,3 +62,9 @@ main .card:focus-within { outline: 1px solid var(--lx-gold); }
 @media (prefers-reduced-motion: reduce) {
   .site-header, .site-header *, .site-footer * { transition: none !important; }
 }
+
+.lx-assessment-options { background: var(--lx-bg); color: var(--lx-ink); }
+.lx-option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.lx-option-grid > article.card { padding: clamp(1.2rem, 3vw, 2rem); background: var(--lx-surface); border: 1px solid var(--lx-line); color: var(--lx-ink); }
+.lx-option-grid > article p { color: var(--lx-muted); }
+.lx-option-grid .btn-ghost { border-color: var(--lx-line); color: var(--lx-ink); }
