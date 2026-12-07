@@ -8,6 +8,8 @@ for dp,dn,fn in os.walk(ROOT):
         if f.endswith('.html'): files.append(os.path.join(dp,f))
 def resolve(path):
     p=urllib.parse.unquote(path.split('?')[0])
+    if p.startswith('/account/'):
+        p = '/_website/ui/' + p.removeprefix('/account/')
     fp=os.path.join(ROOT,p.lstrip('/'))
     if p.endswith('/'): fp=os.path.join(fp,'index.html')
     return fp
@@ -33,3 +35,5 @@ for f in files:
             if frag and fp.endswith('.html') and frag not in idset(fp) and frag not in ('try','results','intake'): bad.append((rel,url,'missing anchor'))
 print('pages',len(files),'refs',checked,'broken',len(bad))
 for b in bad: print(b)
+
+if bad: sys.exit(1)

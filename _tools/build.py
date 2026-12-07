@@ -87,6 +87,13 @@ FOOTER = f'''<footer class="site-footer dark">
 MENU_JS = '''<script>(()=>{"use strict";document.documentElement.classList.add("js");const nav=document.getElementById("mainNav"),t=document.getElementById("menuToggle");const set=o=>{nav.classList.toggle("is-open",o);t.setAttribute("aria-expanded",String(o));t.setAttribute("aria-label",o?"بستن منو":"باز کردن منو");document.body.classList.toggle("menu-open",o)};t.addEventListener("click",()=>set(!nav.classList.contains("is-open")));nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>set(false)));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("is-open")){set(false);t.focus()}});addEventListener("scroll",()=>document.querySelector(".site-header").classList.toggle("scrolled",scrollY>10),{passive:true});const io="IntersectionObserver"in window,rv=[...document.querySelectorAll(".reveal")];if(!io)rv.forEach(e=>e.classList.add("in"));else{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");o.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px",threshold:.04});rv.forEach(e=>o.observe(e))}})();</script>'''
 
 
+DESIGN_HEAD = """<link rel="stylesheet" href="/assets/design-v3/tokens.css">
+<link rel="stylesheet" href="/assets/design-v3/public.css">
+<script src="/assets/design-v3/theme.js"></script>
+<script src="/assets/design-v3/public.js" defer></script>
+"""
+
+
 def head(meta, route):
     url = SITE + ("/" if route == "" else f"/{route}/")
     title = meta["title"]
@@ -138,7 +145,7 @@ def head(meta, route):
 </script>
 <link rel="stylesheet" href="/assets/v2/v2.css?v=1" />
 <link rel="stylesheet" href="/assets/v2/nav.css?v=1" />
-{extra_css}</head>'''
+{extra_css}{DESIGN_HEAD}</head>'''
 
 
 def build_pages():
@@ -194,6 +201,8 @@ def patch_legacy():
                 s2 = s2.replace("</head>", '<link rel="stylesheet" href="/assets/v2/nav.css?v=1" />\n</head>', 1)
             if "/assets/v2/nav.js" not in s2:
                 s2 = s2.replace("</body>", '<script src="/assets/v2/nav.js?v=1" defer></script>\n</body>', 1)
+            if rel.replace(os.sep, "/") not in LEGACY_SKIP and "/assets/design-v3/tokens.css" not in s2:
+                s2 = s2.replace("</head>", DESIGN_HEAD + "</head>", 1)
             if s2 != s:
                 open(p, "w", encoding="utf-8").write(s2)
                 patched.append(rel)

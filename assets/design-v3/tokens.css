@@ -1,0 +1,47 @@
+@font-face {
+  font-family: Vazirmatn;
+  src: url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --lx-bg: #11100e;
+  --lx-surface: #1b1814;
+  --lx-surface-raised: #26211a;
+  --lx-ink: #faf4e9;
+  --lx-muted: #c4b8a4;
+  --lx-line: #514435;
+  --lx-gold: #e4b974;
+  --lx-on-gold: #1e160b;
+  --lx-success: #a7d6a5;
+  --lx-danger: #ffb1a6;
+  --lx-warning: #efc37d;
+  --lx-radius: 1rem;
+  --lx-font: Vazirmatn, system-ui, sans-serif;
+  --lx-shadow: 0 16px 48px #0005;
+  --lx-width: 76rem;
+}
+
+:root[data-lx-theme="light"] {
+  color-scheme: light;
+  --lx-bg: #fbf8f2;
+  --lx-surface: #fffdfa;
+  --lx-surface-raised: #f0e9dd;
+  --lx-ink: #251b11;
+  --lx-muted: #655746;
+  --lx-line: #cbbba4;
+  --lx-gold: #76501d;
+  --lx-on-gold: #fff8ec;
+  --lx-success: #236839;
+  --lx-danger: #9c2a23;
+  --lx-warning: #785011;
+  --lx-shadow: 0 16px 48px #39260d20;
+}
+
+:focus-visible { outline: 2px solid var(--lx-gold); outline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

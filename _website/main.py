@@ -369,6 +369,11 @@ def account_redirect():
 
 app.mount("/report-charts/vendor", StaticFiles(directory=Path(__file__).resolve().parents[1]
           / "assets/vendor/echarts"), name="report-charts-vendor")
+for static_name in ("design-v3", "fonts", "img", "p7"):
+    app.mount(f"/assets/{static_name}", StaticFiles(
+        directory=Path(__file__).resolve().parents[1] / "assets" / static_name
+    ), name=f"design-{static_name}")
+
 app.mount("/account", StaticFiles(directory=Path(__file__).with_name("ui"), html=True),
           name="account")
 

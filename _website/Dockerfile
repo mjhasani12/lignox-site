@@ -10,6 +10,8 @@ COPY assets/v2/360/data /service/assets/v2/360/data
 COPY assets/fonts/Vazirmatn-Variable.woff2 /service/assets/fonts/Vazirmatn-Variable.woff2
 COPY assets/img/logo-mark.png /service/assets/img/logo-mark.png
 COPY assets/vendor/echarts /service/assets/vendor/echarts
+COPY assets/design-v3 /service/assets/design-v3
+COPY assets/p7/logo-white.webp /service/assets/p7/logo-white.webp
 RUN useradd --system --uid 10001 website
 USER website
 WORKDIR /service/website

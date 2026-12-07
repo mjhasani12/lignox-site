@@ -16,3 +16,7 @@
 !assets/vendor/
 !assets/vendor/echarts/
 !assets/vendor/echarts/**
+!assets/design-v3/
+!assets/design-v3/**
+!assets/p7/
+!assets/p7/logo-white.webp
