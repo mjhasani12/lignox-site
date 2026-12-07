@@ -18,3 +18,5 @@ Use separate project names, volumes and credentials per environment. Copy .env.e
 Only development supports HTTP. Staging and production need separate approved HTTPS front doors, website-only storage and SMTP settings. Deploying staging requires a host with Docker and supported outbound SMTP. Evaluate Iranian reachability through an external regional test before selecting paid hosting. The existing public GitHub Pages preview remains separate.
 
 If port 8000 is occupied, set WEBSITE_HTTP_PORT and update WEBSITE_ORIGIN to the matching localhost URL. The local verification uses port 18160.
+
+Set WEBSITE_MAIL_KEYS to a Fernet key from a secret manager and SMTP host/from/port/login as needed. The Compose mail service consumes the outbox. During key rotation put the new key first and retain the prior key until pending identity links have expired. External SMTP acceptance remains pending.

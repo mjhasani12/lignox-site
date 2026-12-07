@@ -7,3 +7,5 @@ Scan server computation exists as a tested adapter. Browser Scan remains the onl
 Local server Scan flow now connects at /account/scan.html. Guest intake, adaptive answers, autosave, review, completion and account claim are wired. Server PDF and external Staging remain pending.
 
 The Scan PDF is now generated server-side from the immutable result. Deep PDF is pending.
+
+Identity and Scan PDF email are queued and retryable. Local integration passed with controlled transport. External SMTP is pending configuration.

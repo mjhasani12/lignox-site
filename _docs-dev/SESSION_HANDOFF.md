@@ -9,3 +9,5 @@ Continue with report/consent and email delivery. The core Scan can be exercised 
 The local Compose project is lignox-website-dev. The ignored .env selects port 18160 because 8000 was occupied.
 
 The private Scan report renderer lives in _website/reports.py. Next implement a persistent email outbox, consumption retries and consent-bound actions.
+
+The worker is python mail.py. Configure WEBSITE_MAIL_KEYS and SMTP together. Next implement catalog, order/receipt review and entitlement transitions.

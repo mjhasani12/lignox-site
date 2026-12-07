@@ -2,9 +2,12 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 
 import pyotp
+from cryptography.fernet import Fernet
+from smtplib import SMTPException
 from fastapi.testclient import TestClient
 
 import main
+import mail
 from db import connect, migrate
 
 ORIGIN = main.origin
@@ -22,13 +25,24 @@ def test_accounts_and_tenant_boundaries(monkeypatch):
     links = {}
     monkeypatch.setenv("WEBSITE_SMTP_HOST", "test.invalid")
     monkeypatch.setenv("WEBSITE_SMTP_FROM", "mailer@example.com")
-    monkeypatch.setattr(main, "send_link",
-                        lambda email, purpose, token: links.update({(email, purpose): token}))
+    key = Fernet.generate_key()
+    monkeypatch.setenv("WEBSITE_MAIL_KEYS", key.decode())
+    delivered = []
+
+    def capture(message):
+        delivered.append(message)
+        body = message.get_body(preferencelist=("plain",)).get_content().strip()
+        if "#" in body:
+            purpose, token = body.split("#", 1)[1].split("=", 1)
+            links[message["To"], purpose] = token
+
+    monkeypatch.setattr(mail, "deliver", capture)
 
     def register(user, email):
         assert user.post("/api/v1/auth/register", json={"email": email}).status_code == 202
         credentials = {"email": email, "password": PASSWORD}
         assert user.post("/api/v1/auth/login", json=credentials).status_code == 401
+        assert mail.process_one()
         token = links[email, "verify"]
         response = user.post("/api/v1/auth/verify", json={"token": token, "password": PASSWORD})
         assert response.status_code == 200
@@ -96,9 +110,26 @@ def test_accounts_and_tenant_boundaries(monkeypatch):
             assert alice.post(path + "/claim").status_code == 404
             alice.cookies.delete(main.guest_cookie)
             assert alice.get(path).json()["guest"] is False
+            assert bob.post(path + "/report/email").status_code == 404
+            assert alice.post(path + "/report/email").status_code == 202
+            assert alice.post(path + "/report/email").status_code == 202
+            with monkeypatch.context() as broken:
+                def temporary_failure(message):
+                    raise SMTPException("synthetic transport failure")
+
+                broken.setattr(mail, "deliver", temporary_failure)
+                assert mail.process_one()
+            assert alice.get(path + "/report.pdf").status_code == 200
+            with connect() as db:
+                db.execute("UPDATE mail_jobs SET next_attempt_at=now() WHERE kind='scan_report'")
+            assert mail.process_one()
+            assert not mail.process_one()
+            assert next(delivered[-1].iter_attachments()).get_payload(decode=True).startswith(b"%PDF-")
+            assert alice.get("/api/v1/auth/mail").json()[0]["state"] == "sent"
 
         assert alice.post("/api/v1/auth/password/request",
                           json={"email": credentials["email"]}).status_code == 202
+        assert mail.process_one()
         reset_token = links[credentials["email"], "reset"]
         reset_body = {"token": reset_token, "password": PASSWORD + "-new"}
 

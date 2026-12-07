@@ -2,11 +2,8 @@ import hashlib
 import hmac
 import os
 import secrets
-import smtplib
-import ssl
 import time
 from contextlib import asynccontextmanager
-from email.message import EmailMessage
 from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID
@@ -23,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field, StrictInt, StringConstraints
 
 from db import connect
+import mail
 from reports import scan_report
 from scoring import ScanUnavailable, score
 
@@ -105,26 +103,6 @@ def issue(db, account_id, purpose):
     return token
 
 
-def send_link(email, purpose, token):
-    host = os.getenv("WEBSITE_SMTP_HOST")
-    sender = os.getenv("WEBSITE_SMTP_FROM")
-    if not host or not sender:
-        raise HTTPException(503, "mail_unavailable")
-    message = EmailMessage()
-    message["From"] = sender
-    message["To"] = email
-    message["Subject"] = "LignoX account verification" if purpose == "verify" else "LignoX password reset"
-    message.set_content(f"{origin}/account/#{purpose}={token}")
-    try:
-        with smtplib.SMTP(host, int(os.getenv("WEBSITE_SMTP_PORT", "587")), timeout=8) as smtp:
-            smtp.starttls(context=ssl.create_default_context())
-            if os.getenv("WEBSITE_SMTP_USER"):
-                smtp.login(os.environ["WEBSITE_SMTP_USER"], os.environ["WEBSITE_SMTP_PASSWORD"])
-            smtp.send_message(message)
-    except (OSError, smtplib.SMTPException):
-        raise HTTPException(503, "mail_unavailable") from None
-
-
 def current_account(request: Request):
     token = request.cookies.get(cookie_name)
     if token:
@@ -192,7 +170,7 @@ def register(payload: Address, request: Request):
 
 
 def request_identity_link(email, purpose):
-    if not os.getenv("WEBSITE_SMTP_HOST") or not os.getenv("WEBSITE_SMTP_FROM"):
+    if not mail.configured():
         raise HTTPException(503, "mail_unavailable")
     verified = purpose == "reset"
     with connect() as db:
@@ -201,12 +179,8 @@ def request_identity_link(email, purpose):
         """, (email, verified)).fetchone()
         if account:
             token = issue(db, account["id"], purpose)
-    if account:
-        try:
-            send_link(email, purpose, token)
-        except HTTPException:
-            with connect() as db:
-                audit(db, "identity_mail_failed", account["id"])
+            mail.enqueue_identity(db, account["id"], purpose, token)
+
     return {"accepted": True}
 
 
@@ -584,3 +558,27 @@ def download_scan_report(assessment_id: UUID, request: Request):
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="lignox-scan-{assessment_id}.pdf"'},
     )
+
+
+@app.post("/api/v1/scan/{assessment_id}/report/email", status_code=202)
+def email_scan_report(assessment_id: UUID, request: Request, account: Account):
+    rate_limit(request, "report_email", 5, account["email"])
+    with connect() as db:
+        row = scan_row(db, assessment_id, request, account["id"])
+        if row["account_id"] != account["id"]:
+            raise HTTPException(409, "claim_required")
+        if row["result"] is None:
+            raise HTTPException(409, "assessment_incomplete")
+        if not mail.configured():
+            raise HTTPException(503, "mail_unavailable")
+        mail.enqueue_report(db, account["id"], assessment_id)
+    return {"accepted": True}
+
+
+@app.get("/api/v1/auth/mail")
+def mail_status(account: Account):
+    with connect() as db:
+        return db.execute("""
+            SELECT kind,assessment_id,state,created_at FROM mail_jobs
+            WHERE account_id=%s ORDER BY created_at DESC LIMIT 25
+        """, (account["id"],)).fetchall()

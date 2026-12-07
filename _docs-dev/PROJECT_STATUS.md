@@ -9,3 +9,5 @@ The P1 core guest Scan UI/API now persists and completes against PostgreSQL. Rem
 The local Compose preview is running on localhost:18160. This address is specific to the development host.
 
 P1 Scan PDF download is implemented and verified locally. Transactional mail, consent, and remaining portal functions are in progress.
+
+P1 mail outbox and authenticated Scan PDF send are implemented and tested locally. Continue with consent-bound business features and P2 payment.

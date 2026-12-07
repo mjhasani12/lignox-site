@@ -10,3 +10,5 @@ Use the existing JS engine and shared JSON without copying scoring rules. The se
 Serve the API-connected starter Scan alongside the existing public Scan. Store finalized results transactionally and reject draft recalculation against a changed scoring fingerprint.
 
 Use ReportLab and the existing Vazirmatn font for A4 Scan reports. The renderer consumes a stored result and performs no scoring or network IO.
+
+Use a leased PostgreSQL outbox with bounded retry and a stable Message-ID. SMTP is at-least-once if a worker fails between sending and marking the job; duplicates remain possible.

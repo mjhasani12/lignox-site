@@ -35,8 +35,8 @@ async function perform(button, handler) {
   button.disabled = true;
   message.textContent = 'در حال پردازش…';
   try {
-    await handler();
-    message.textContent = '';
+    const confirmation = await handler();
+    message.textContent = confirmation || '';
   } catch (error) {
     message.textContent = error.message;
   } finally {
@@ -101,6 +101,12 @@ function render() {
       if (finding.title || finding.text) element(findings, 'li', finding.title || finding.text);
     }
     element(view, 'a', 'دانلود گزارش PDF').href = '/api/v1/' + path + '/report.pdf';
+    if (signedIn && !state.guest) {
+      action(view, 'ارسال گزارش به ایمیل حساب', async () => {
+        await request(path + '/report/email', 'POST');
+        return 'درخواست ارسال گزارش ثبت شد.';
+      });
+    }
     return;
   }
   const questions = state.questions;

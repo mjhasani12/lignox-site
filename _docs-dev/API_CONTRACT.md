@@ -14,3 +14,5 @@ The service publishes its schema at /openapi.json. Writes require the configured
 GET /api/v1/scan/intake supplies the versioned intake options. POST /api/v1/scan accepts {intake} and returns an assessment with id, questions, answers and revision. GET /api/v1/scan lists recent accessible assessments. GET /api/v1/scan/{id} loads one. PUT /{id}/answer accepts {revision,question,value} where value is a scale-specific integer, unknown or not_applicable. POST /{id}/complete requires the current revision and all applicable answers. Retry returns the stored result. POST /{id}/claim requires both the original guest cookie (valid for seven days) and an authenticated account. A revision conflict returns 409. An inaccessible record returns 404.
 
 GET /api/v1/scan/{id}/report.pdf returns a private, no-store PDF attachment for a completed assessment. Authorization is identical to GET /scan/{id}. An unfinished assessment returns 409 and inaccessible assessments return 404.
+
+POST /api/v1/scan/{id}/report/email queues the PDF for the verified owner after an explicit request. GET /api/v1/auth/mail lists that account's recent jobs with queued/sending/sent/failed/expired states.
