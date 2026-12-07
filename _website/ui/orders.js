@@ -168,7 +168,7 @@ async function adminPage() {
       form(card, 'صدور یا چرخش کد', async () => {
         const result = await api(path + '/activation', 'POST');
         output.textContent = result.code;
-        return 'کد صادر شد. آن را از مسیر امن به خریدار تحویل دهید.';
+        return result.emailQueued ? 'ارسال ایمیل کد در صف قرار گرفت.' : 'کد صادر شد. آن را از مسیر امن به خریدار تحویل دهید.';
       });
     }
   }

@@ -27,3 +27,5 @@ Team round aggregation lives in teams.py. Members retain their own individual re
 Market data is not inferred from service consent and cannot be released twice for a quarter. Revocation withholds affected snapshots. Keep the scope of any future customer-facing benchmark separate.
 
 Staging uses localhost:18443 with Caddy internal CA, separate environment and separate PostgreSQL. Retain prior scoring runtimes when deploying a new algorithm to an environment with live drafts. The bank publication itself preserves drafts created on the same runtime.
+
+Briefings never change stored results. An external provider receives limited coded signals only after opt-in. The SMTP worker can now deliver current activation codes. Configure neither integration with real customer data in local environments.

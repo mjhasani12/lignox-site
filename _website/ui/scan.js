@@ -144,6 +144,33 @@ function render() {
       const ownedPath = path;
       const controls = element(view, 'section', '');
       element(controls, 'h3', 'تنظیمات این ارزیابی');
+      const briefingBox = element(controls, 'section', '');
+      async function briefing(permit) {
+        const brief = await request(ownedPath + '/briefing', 'POST', {permit_provider: permit});
+        briefingBox.replaceChildren();
+        element(briefingBox, 'h4', 'آمادگی برای جلسه بررسی');
+        element(briefingBox, 'p', brief.summary);
+        element(briefingBox, 'p', brief.next);
+        for (const item of brief.observations) {
+          element(briefingBox, 'p', item.title + ' · ' + item.questions_to_validate.join('، '));
+        }
+        if (permit) {
+          element(briefingBox, 'p', brief.providerStatus === 'review_required'
+            ? 'متن پیشنهادی سرویس، نیازمند بررسی کارشناس است.'
+            : 'پیشنهاد تکمیلی از سرویس دریافت نشد.');
+          for (const item of brief.providerNotes) {
+            element(briefingBox, 'p', item.title + ' · ' + item.text);
+          }
+        }
+      }
+      action(controls, 'ساخت خلاصه از شواهد', () => briefing(false));
+      const permission = element(controls, 'label', 'اجازه ارسال شناسه و شدت یافته‌ها به سرویس پیشنهادی پیکربندی‌شده');
+      const providerPermission = element(permission, 'input', '');
+      providerPermission.type = 'checkbox';
+      action(controls, 'درخواست پیشنهاد تکمیلی', async () => {
+        if (!providerPermission.checked) throw new Error('ابتدا اجازه ارسال داده را مشخص کنید.');
+        await briefing(true);
+      });
       request('organizations').then(items => {
         if (!items.length || !controls.isConnected) return;
         const select = element(controls, 'select', '');

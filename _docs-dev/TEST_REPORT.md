@@ -65,3 +65,5 @@ Targeted PostgreSQL team test passed for outsider denial, email binding, invite 
 Targeted PostgreSQL test passed for consent, cohort min-size, admin-only release, quarter lock, revocation and compatible personal history.
 
 Full integration run through market: 16 Python tests passed. An additional bank draft-pinning integration test passed. HTTPS Staging smoke checked CA-validated health, scan UI, chart assets, OpenAPI, Deep UI and Admin UI. Staging and Development counts confirmed distinct databases.
+
+Targeted activation outbox and narrative provider-boundary tests passed. SMTP/provider transport was controlled for test.

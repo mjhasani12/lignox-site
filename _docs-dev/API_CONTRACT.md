@@ -30,3 +30,5 @@ Organization owners may issue email-bound single-use invitation codes and remove
 Owners may link a Scan to their own organization history, which compares only same-fingerprint/activity cohorts with at least two records. Per-Scan market opt-in is separate from consulting. Admin market-release API creates one consent-filtered snapshot for a completed Gregorian quarter in Tehran time.
 
 /admin/deep-bank exposes the current Deep catalog. /admin/deep-bank/revisions publishes validated Deep question text, help and bounded weights using expected_revision. In-progress assessments pin their published revision.
+
+Deep activation issuance now returns emailQueued when SMTP is configured. POST /scan/{id}/briefing produces a rule-based preparation brief and optionally requests separately consented suggestions using only bounded, coded evidence.

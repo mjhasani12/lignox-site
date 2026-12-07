@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, StrictInt, StringConstraints
 from starlette.concurrency import run_in_threadpool
 
 from db import connect
+import mail
 
 MAX_UPLOAD = 5 * 1024 * 1024
 MAX_PIXELS = 12_000_000
@@ -194,12 +195,15 @@ def build_router(current_account, audit, digest, rate_limit):
         with connect() as db:
             row = db.execute("""
                 UPDATE deep_orders SET activation_hash=%s,activation_expires=now()+interval '7 days'
-                WHERE id=%s AND status='approved' RETURNING activation_expires
+                WHERE id=%s AND status='approved' RETURNING account_id,activation_expires
             """, (digest(code), order_id)).fetchone()
             if not row:
                 raise HTTPException(409, "activation_state_conflict")
+            queued = mail.configured()
+            if queued:
+                mail.enqueue_activation(db, row["account_id"], order_id, code)
             audit(db, "deep_activation_issued", account["id"])
-        return {"code": code, "expiresAt": row["activation_expires"]}
+        return {"code": code, "expiresAt": row["activation_expires"], "emailQueued": queued}
 
     @router.post("/deep/orders/{order_id}/activate")
     def redeem_activation(order_id: UUID, payload: Activation, account: Account, request: Request):

@@ -28,3 +28,5 @@ Email-bound invites are manually shared, have a seven-day expiry, and are one-us
 A market release deduplicates by account, industry and fingerprint, uses a five-account threshold, and cannot be reissued after withdrawal. Activation counts additionally require both outcome groups to meet the threshold.
 
 Admin bank releases edit bounded fields only and cannot mutate existing drafts or stored results. Local Staging uses internal TLS with the API available only through the ingress container.
+
+Encrypt queued activation codes and expire unsent rotated codes. Narrative response is review-only and can reference existing findings; it is never a scoring input.

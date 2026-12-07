@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field, StrictInt, StringConstraints
 
 from bank_admin import build_router as build_bank_router
+from briefing import build_router as build_briefing_router
 from commerce import build_router as build_commerce_router
 from consulting import build_router as build_consulting_router
 from control import build_router as build_control_router
@@ -612,3 +613,4 @@ app.include_router(build_control_router(current_account, audit))
 app.include_router(build_team_router(current_account, audit, digest, rate_limit))
 app.include_router(build_insights_router(current_account, audit, rate_limit))
 app.include_router(build_bank_router(current_account, audit))
+app.include_router(build_briefing_router(current_account, audit, rate_limit))

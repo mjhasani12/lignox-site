@@ -1,3 +1,4 @@
+import hashlib
 import os
 import smtplib
 import ssl
@@ -41,6 +42,17 @@ def enqueue_report(db, account_id, assessment_id):
     """, (account_id, assessment_id))
 
 
+def enqueue_activation(db, account_id, order_id, code):
+    db.execute("""
+        UPDATE mail_jobs SET state='expired',encrypted_body=NULL,lease=NULL
+        WHERE order_id=%s AND kind='deep_activation' AND state='queued'
+    """, (order_id,))
+    db.execute("""
+        INSERT INTO mail_jobs (kind,account_id,order_id,encrypted_body,expires_at)
+        VALUES ('deep_activation',%s,%s,%s,now()+interval '7 days')
+    """, (account_id, order_id, keys().encrypt(code.encode("ascii"))))
+
+
 def claim_job():
     lease = uuid4()
     with connect() as db:
@@ -76,6 +88,14 @@ def build_message(job):
             """, (job["assessment_id"], job["account_id"])).fetchone()
             if not assessment:
                 return None
+        if kind == "deep_activation":
+            code = keys().decrypt(job["encrypted_body"]).decode("ascii")
+            matched = db.execute("""
+                SELECT 1 FROM deep_orders WHERE id=%s AND account_id=%s AND status='approved'
+                  AND activation_hash=%s AND activation_expires>now()
+            """, (job["order_id"], job["account_id"], hashlib.sha256(code.encode()).digest())).fetchone()
+            if not matched:
+                return None
 
     sender = os.environ["WEBSITE_SMTP_FROM"]
     message = EmailMessage()
@@ -87,6 +107,10 @@ def build_message(job):
         message.set_content("نسخه PDF گزارش Scan در پیوست این پیام قرار دارد.")
         message.add_attachment(scan_report(assessment), maintype="application", subtype="pdf",
                                filename="lignox-scan.pdf")
+    elif kind == "deep_activation":
+        origin = os.environ.get("WEBSITE_ORIGIN", "http://localhost:8000").rstrip("/")
+        message["Subject"] = "کد فعال‌سازی LignoX 360 Deep"
+        message.set_content(f"کد یک‌بارمصرف: {code}\nبرای ثبت کد: {origin}/account/orders.html")
     else:
         token = keys().decrypt(job["encrypted_body"]).decode("ascii")
         origin = os.environ.get("WEBSITE_ORIGIN", "http://localhost:8000").rstrip("/")
