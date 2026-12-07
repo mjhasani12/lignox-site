@@ -31,6 +31,7 @@ import mfa
 from diagnostics import build_scan_readout
 from insights import build_router as build_insights_router
 from account_profile import build_router as build_profile_router
+from privacy import build_router as build_privacy_router
 from reports import scan_report
 from scoring import ScanUnavailable, score
 from teams import build_router as build_team_router
@@ -620,3 +621,4 @@ app.include_router(build_insights_router(current_account, audit, rate_limit))
 app.include_router(build_bank_router(current_account, audit))
 app.include_router(build_briefing_router(current_account, audit, rate_limit))
 app.include_router(build_profile_router(current_account, audit, rate_limit, hasher, cookie_name, secure))
+app.include_router(build_privacy_router(current_account, audit, rate_limit, hasher))

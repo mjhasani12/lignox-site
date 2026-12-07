@@ -12,6 +12,9 @@ INTAKE_LABELS = {
 MODEL = json.loads(BANK.with_name("model-config.v1.json").read_text(encoding="utf-8-sig"))
 WINDOWS = {0: (0, 7), 1: (0, 30), 2: (30, 90)}
 
+INDUSTRY_PROFILES = json.loads(Path(__file__).with_name("industry-profiles.json").read_text(encoding="utf-8"))
+INTAKE_LABELS["productionType"].update({key: value["label"] for key, value in INDUSTRY_PROFILES.items()})
+
 ERP_REVIEW = {"MODULAR", "INTEGRATED", "ERP_BI", "AGENTIC"}
 
 INDEX_DEFINITIONS = {
@@ -79,7 +82,15 @@ def build_scan_readout(row):
                "remaining": max(0, target["score"] - maturity), "source": "declared_target"}
     fit = result["fit"]
     recommendation = decision(result)
-    qualified = recommendation["code"] == "compare_options" and fit["code"] in {"REVIEW", "PHASED", "LIMITED"}
+    variant = row["intake"].get("productionType") in INDUSTRY_PROFILES
+    qualified = (
+        not variant and recommendation["code"] == "compare_options"
+        and fit["code"] in {"REVIEW", "PHASED", "LIMITED"}
+    )
+    limitations = ["مدل قاعده‌محور پیشنهادی است و اعتبار علمی آن در میدان مستقل تأیید نشده است.",
+                   *coverage["reasons"]]
+    if variant:
+        limitations.append("مسیر تخصصی فعالیت جدید است و سازگاری محصول باید جداگانه با شواهد عملی تأیید شود.")
     return {
         "schemaVersion": "scan-management-1",
         "metadata": {"assessmentId": str(row["id"]), "completedAt": row["completed_at"],
@@ -127,8 +138,5 @@ def build_scan_readout(row):
                          for item in road],
             "gap": gap,
         },
-        "limitations": [
-            "مدل قاعده‌محور پیشنهادی است و اعتبار علمی آن در میدان مستقل تأیید نشده است.",
-            *coverage["reasons"],
-        ],
+        "limitations": limitations,
     }

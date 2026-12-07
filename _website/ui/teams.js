@@ -105,6 +105,11 @@ async function showOrg(org, scans) {
     for (const member of members) {
       const row = element(root, 'p', member.email + ' ');
       if (member.role !== 'owner') {
+        button(row, 'انتقال مالکیت', async () => {
+          if (!window.confirm('مالکیت سازمان به این عضو منتقل شود؟')) return '';
+          await api(base + '/transfer-owner', 'POST', {member_id: member.id});
+          await load();
+        });
         button(row, 'حذف عضویت', async () => {
           await api(base + '/members/' + member.id, 'DELETE');
           await load();

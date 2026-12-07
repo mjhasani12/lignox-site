@@ -31,3 +31,5 @@ Activation delivery uses the mail outbox when configured. Rule-based interview b
 Scan PDF now contains vector radar, ERP matrix, heatmap and 30/90-day windows. Encrypted PostgreSQL dump and isolated restore are reproducible locally.
 
 My LignoX supports organization profile edits and password change with revocation. Local Staging serves the preserved public site and separate application, with encrypted admin MFA for staging enrollment.
+
+Mixed-production, fully outsourced and distribution routes have dedicated questions. Customer erasure and ownership transfer are wired. Financial retention exceptions require an authorized operational policy.

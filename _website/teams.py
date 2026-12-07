@@ -18,6 +18,10 @@ class Accept(BaseModel):
     code: Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9_-]{43}$")]
 
 
+class Transfer(BaseModel):
+    member_id: UUID
+
+
 class NewRound(BaseModel):
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=140)]
 
@@ -100,6 +104,26 @@ def build_router(current_account, audit, digest, rate_limit):
                 WHERE r.round_id=o.id AND o.organization_id=%s AND r.account_id=%s
             """, (org_id, member_id))
             audit(db, "organization_member_removed", account["id"])
+
+    @router.post("/organizations/{org_id}/transfer-owner")
+    def transfer(org_id: UUID, payload: Transfer, account: Account):
+        with connect() as db:
+            if not db.execute("SELECT id FROM organizations WHERE id=%s FOR UPDATE",
+                              (org_id,)).fetchone():
+                raise HTTPException(404, "organization_not_found")
+            membership(db, org_id, account["id"], owner=True)
+            promoted = db.execute("""
+                UPDATE memberships m SET role='owner' FROM accounts a
+                WHERE m.account_id=a.id AND m.account_id=%s AND m.organization_id=%s
+                  AND m.role='member' AND a.suspended_at IS NULL RETURNING m.account_id
+            """, (payload.member_id, org_id)).fetchone()
+            if not promoted:
+                raise HTTPException(404, "member_not_found")
+            db.execute("""
+                UPDATE memberships SET role='member' WHERE account_id=%s AND organization_id=%s
+            """, (account["id"], org_id))
+            audit(db, "organization_owner_transferred", account["id"])
+        return {"transferred": True}
 
     @router.get("/organizations/{org_id}/rounds")
     def rounds(org_id: UUID, account: Account):

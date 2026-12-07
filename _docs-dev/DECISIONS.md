@@ -34,3 +34,5 @@ Encrypt queued activation codes and expire unsent rotated codes. Narrative respo
 Vector chart renderers are presentation-only. Use authenticated encrypted database backups with a separate key; restore only to a newly created website_restore_ database.
 
 Staging public content is rendered from a closed Git export whitelist. Operators should provision independent MFA encryption keys and keep the resolved application dependencies within verified versions.
+
+Add explicit mixed, outsourced and distribution routes without changing the historical Scan bank. Assign no unsupported ENI complexity value to newly routed variants. Erasure of financially sensitive records stays gated by retention review.

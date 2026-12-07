@@ -34,3 +34,5 @@ Owners may link a Scan to their own organization history, which compares only sa
 Deep activation issuance now returns emailQueued when SMTP is configured. POST /scan/{id}/briefing produces a rule-based preparation brief and optionally requests separately consented suggestions using only bounded, coded evidence.
 
 Organization profile is member-readable, owner-editable with optimistic revision. POST /auth/password/change requires the current password and revokes sessions and outstanding reset tokens.
+
+Customer account erasure requires reauthentication and explicit confirmation. Admin approval deletes only an eligible customer record after operational and ownership checks. Shared organization ownership transfers to an existing active member.

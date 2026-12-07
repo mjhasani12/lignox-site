@@ -71,3 +71,5 @@ Targeted activation outbox and narrative provider-boundary tests passed. SMTP/pr
 Full Python run: 20 passed including authenticated backup round-trip/tamper detection. A real AES-GCM Staging dump restored eleven migrations into a separate temporary database. The revised five-page synthetic Scan PDF with radar, decision matrix and timeline was rendered and reviewed.
 
 Upgraded dependency resolution yielded no known vulnerabilities in pip-audit. The refreshed suite passed 21 Python tests plus 28 JavaScript tests and the link check. HTTPS Staging served the public home and 360 alongside the API; .env and Python source paths returned 404. Migration count was thirteen.
+
+Seven new synthetic industry routing scenarios and the original Scan parity checks passed. Targeted PostgreSQL test passed for erasure authorization, withdrawal, ownership transfer and permanent synthetic-account removal.

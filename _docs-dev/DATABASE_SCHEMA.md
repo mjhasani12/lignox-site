@@ -21,3 +21,5 @@ scan_assessments stores guest digest or account FK, intake and answer JSON, mono
 011_deep_bank_revisions.sql stores immutable operator releases and a pinned revision on each Deep draft.
 
 012_activation_mail.sql links encrypted activation outbox messages to the order. The worker rechecks order ownership, current digest and expiry.
+
+014_erasure.sql tracks reviewed or withdrawn erasure requests. The approved request retains status but no account FK.

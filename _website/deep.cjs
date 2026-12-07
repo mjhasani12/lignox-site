@@ -3,12 +3,13 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const routing = require("./industry-routing.cjs");
 const { TextDecoder } = require("node:util");
 
 const source = path.join(__dirname, "..", "assets", "v2", "360");
 const engine = require(path.join(source, "engine.js"));
 const bankFile = fs.readFileSync(path.join(source, "data", "question-bank.v1.json"));
-const bank = JSON.parse(new TextDecoder().decode(bankFile));
+const baselineBank = JSON.parse(new TextDecoder().decode(bankFile));
 const model = crypto.createHash("sha256")
     .update(fs.readFileSync(__filename)).update(bankFile)
     .update(fs.readFileSync(path.join(source, "engine.js"))).digest("hex");
@@ -18,8 +19,10 @@ const horizons = [30, 90, 180, 365];
 const titles = ["فوری تا ۳۰ روز", "تا ۹۰ روز", "تا ۱۸۰ روز", "تا ۳۶۵ روز"];
 
 function buildDeep({ intake, answers, scan, patches = {} }) {
+    const bank = routing.routedBank(baselineBank, intake.productionType);
+    const baseVersion = routing.fingerprint(model, intake.productionType);
     const edits = Object.entries(patches).sort(([a],[b]) => a.localeCompare(b));
-    const version = edits.length ? crypto.createHash("sha256").update(model).update(JSON.stringify(edits)).digest("hex") : model;
+    const version = edits.length ? crypto.createHash("sha256").update(baseVersion).update(JSON.stringify(edits)).digest("hex") : baseVersion;
     const domainById = Object.fromEntries(Object.entries(bank.domains));
     const applicable = new Set(engine.scanQuestions(bank, intake, {}).map(q => q.category));
     const questions = bank.questions.filter(q => q.level === "deep" && applicable.has(q.category)

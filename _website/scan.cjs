@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const routing = require("./industry-routing.cjs");
 
 const source = path.join(__dirname, "..", "assets", "v2", "360");
 const enginePath = path.join(source, "engine.js");
@@ -12,7 +13,7 @@ const files = [
     "capability-registry.v1.json",
     "model-config.v1.json"
 ].map(name => fs.readFileSync(path.join(source, "data", name)));
-const [bank, registry, config] = files.map(file => JSON.parse(file));
+const [baselineBank, registry, config] = files.map(file => JSON.parse(file));
 const snapshot = crypto.createHash("sha256");
 for (const file of [fs.readFileSync(enginePath), ...files]) {
     snapshot.update(String(file.length) + ":").update(file);
@@ -20,6 +21,7 @@ for (const file of [fs.readFileSync(enginePath), ...files]) {
 const model = snapshot.digest("hex");
 
 function evaluate({ intake, answers }) {
+    const bank = routing.routedBank(baselineBank, intake.productionType);
     const questions = engine.scanQuestions(bank, intake, answers);
     const applicable = Object.fromEntries(questions
         .filter(question => Object.hasOwn(answers, question.id))
