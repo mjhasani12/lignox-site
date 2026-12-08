@@ -55,6 +55,11 @@
   }
   launch.addEventListener("click", () => { search(); dialog.showModal(); query.focus(); });
   close.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    dialog.close();
+  });
   dialog.addEventListener("close", () => launch.focus());
   query.addEventListener("input", search);
 })();
