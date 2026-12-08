@@ -1,0 +1,153 @@
+/* LignoX alive layer: ambient motion, glow, transitions. Content stays visible without JS. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: lx-vt-out .32s cubic-bezier(.4,0,.2,1) both; }
+::view-transition-new(root) { animation: lx-vt-in .42s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes lx-vt-out { to { opacity: 0; transform: translateY(-10px) scale(.995); filter: blur(4px); } }
+@keyframes lx-vt-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* scroll progress */
+.lx-progress { position: fixed; inset-inline: 0; top: 0; height: 2px; z-index: 200; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--lx-gold) 30%, #fff3d6 50%, var(--lx-gold) 70%, transparent);
+  transform-origin: 100% 50%; transform: scaleX(var(--p, 0)); box-shadow: 0 0 12px var(--lx-gold); }
+
+/* ambient particle canvas */
+.lx-ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .55; }
+:root[data-lx-theme="light"] .lx-ambient { opacity: .35; }
+body > header, body > main, body > footer { position: relative; z-index: 1; }
+body > header.lx-site-header { position: sticky; z-index: 90; }
+main { background: transparent; }
+
+/* header life */
+.lx-site-header { transition: transform .45s cubic-bezier(.2,.8,.2,1), background-color .3s, backdrop-filter .3s, box-shadow .3s; }
+.lx-site-header.is-scrolled { background: color-mix(in srgb, var(--lx-bg) 72%, transparent); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); box-shadow: 0 10px 30px #0004; }
+.lx-site-header.is-hidden { transform: translateY(-105%); }
+
+/* hero aurora + moving grid */
+.lx-command, .lx-route-page main :is(.v2-hero, .sp-hero) { position: relative; isolation: isolate; overflow-x: clip; }
+.lx-command::before, .lx-route-page main :is(.v2-hero, .sp-hero)::before {
+  content: ""; position: absolute; inset: -6% -30%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 32% at 22% 30%, color-mix(in srgb, var(--lx-gold) 26%, transparent), transparent 70%),
+    radial-gradient(30% 28% at 78% 62%, color-mix(in srgb, #d9822b 18%, transparent), transparent 70%),
+    radial-gradient(26% 24% at 55% 15%, color-mix(in srgb, #fff2cf 10%, transparent), transparent 70%);
+  filter: blur(30px); animation: lx-aurora 18s ease-in-out infinite alternate; }
+.lx-command::after, .lx-route-page main :is(.v2-hero, .sp-hero)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .35;
+  background-image: linear-gradient(var(--lx-line) 1px, transparent 1px), linear-gradient(90deg, var(--lx-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 40%, #000 20%, transparent 75%); mask-image: radial-gradient(70% 70% at 50% 40%, #000 20%, transparent 75%);
+  animation: lx-grid 22s linear infinite; }
+@keyframes lx-aurora { 0% { transform: translate3d(0,0,0) rotate(0deg) scale(1); } 50% { transform: translate3d(6%,-4%,0) rotate(8deg) scale(1.08); } 100% { transform: translate3d(-5%,5%,0) rotate(-6deg) scale(1.02); } }
+@keyframes lx-grid { to { background-position: 56px 56px, 56px 56px; } }
+
+/* hero headline shimmer on the gold line */
+.lx-command h1 em { color: var(--lx-gold); }
+.lx-command h1 em .lx-wi, .lx-command h1 em:not([data-x]):not(:has(.lx-wi)) { background: linear-gradient(100deg, var(--lx-gold) 20%, #fff4dc 45%, var(--lx-gold) 70%); background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: lx-shimmer 5s ease-in-out infinite; }
+:root[data-lx-theme="light"] .lx-command h1 em .lx-wi { background-image: linear-gradient(100deg, var(--lx-gold) 20%, #c48a3a 45%, var(--lx-gold) 70%); }
+@keyframes lx-shimmer { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+
+/* word split */
+.lx-w { display: inline-block; overflow: hidden; vertical-align: top; padding-block: .08em; margin-block: -.08em; }
+.lx-wi { display: inline-block; will-change: transform; }
+
+/* hero window life */
+.lx-command-window { animation: lx-float 7s ease-in-out infinite; box-shadow: 0 30px 80px #0007, 0 0 0 1px color-mix(in srgb, var(--lx-gold) 25%, transparent); }
+@keyframes lx-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+.lx-signal { animation: lx-pulse 1.6s ease-out infinite; }
+@keyframes lx-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lx-gold) 70%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+.lx-stage-bars meter { transition: all .6s; }
+.lx-command-window::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--lx-gold) 14%, transparent) 50%, transparent 100%);
+  background-size: 100% 300%; animation: lx-scan 4.5s linear infinite; mix-blend-mode: screen; }
+.lx-command-window { position: relative; }
+@keyframes lx-scan { from { background-position: 0 150%; } to { background-position: 0 -150%; } }
+.lx-tabs button[aria-pressed="true"] { position: relative; }
+.lx-tabs button[aria-pressed="true"]::after { content: ""; position: absolute; inset-inline: 0; bottom: -3px; height: 2px; background: currentColor; transform-origin: 100% 50%; animation: lx-tabbar var(--lx-cycle, 4.2s) linear both; }
+@keyframes lx-tabbar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* rail light sweep */
+.lx-rail a { position: relative; overflow: hidden; transition: background-color .3s, translate .3s; }
+.lx-rail a::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--lx-gold) 22%, transparent) 50%, transparent 70%); transform: translateX(120%); animation: lx-sweep 6s ease-in-out infinite; }
+.lx-rail a:nth-child(2)::after { animation-delay: .5s; } .lx-rail a:nth-child(3)::after { animation-delay: 1s; } .lx-rail a:nth-child(4)::after { animation-delay: 1.5s; }
+.lx-rail a:hover { translate: 0 -3px; }
+@keyframes lx-sweep { 0%, 60% { transform: translateX(120%); } 100% { transform: translateX(-120%); } }
+
+/* marquee */
+.lx-marquee { overflow: hidden; border-block: 1px solid var(--lx-line); padding-block: .9rem; direction: ltr; position: relative; z-index: 1;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.lx-marquee-track { display: flex; gap: 2.6rem; width: max-content; animation: lx-marq 38s linear infinite; }
+.lx-marquee span { font: 700 .85rem ui-monospace, Consolas, monospace; letter-spacing: .18em; color: var(--lx-muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 2.6rem; }
+.lx-marquee span::after { content: "◆"; color: var(--lx-gold); font-size: .6rem; }
+.lx-marquee:hover .lx-marquee-track { animation-play-state: paused; }
+@keyframes lx-marq { to { transform: translateX(-50%); } }
+
+/* cursor glow on cards */
+.lx-glow { background-image: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), color-mix(in srgb, var(--lx-gold) 16%, transparent), transparent 45%); transition: border-color .3s, translate .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+.lx-glow:hover { border-color: color-mix(in srgb, var(--lx-gold) 60%, var(--lx-line)) !important; translate: 0 -4px; box-shadow: 0 18px 40px #0005, 0 0 0 1px color-mix(in srgb, var(--lx-gold) 30%, transparent); }
+
+/* buttons */
+.lx-button:not(.lx-secondary) { background-image: linear-gradient(110deg, transparent 35%, #fff8 50%, transparent 65%); background-size: 260% 100%; background-repeat: no-repeat; animation: lx-btnshine 5.5s ease-in-out infinite; }
+@keyframes lx-btnshine { 0%, 70% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
+.lx-magnetic { will-change: transform; transition: box-shadow .18s ease !important; }
+
+/* four-layer stack */
+.lx-stack button { transition: background-color .4s, color .4s, box-shadow .4s; }
+.lx-stack button[aria-pressed="true"] { box-shadow: 0 0 30px color-mix(in srgb, var(--lx-gold) 45%, transparent); }
+.lx-stack { position: relative; }
+.lx-stack::after { content: ""; position: absolute; inset-inline: 10%; height: 2px; top: 0; background: linear-gradient(90deg, transparent, var(--lx-gold), transparent); animation: lx-datadrop 3.2s cubic-bezier(.6,0,.4,1) infinite; opacity: .8; }
+@keyframes lx-datadrop { 0% { top: 4%; opacity: 0; } 15% { opacity: .9; } 85% { opacity: .9; } 100% { top: 94%; opacity: 0; } }
+.lx-architecture-detail.is-swapping > * { animation: lx-swap .55s cubic-bezier(.2,.8,.2,1) both; }
+.lx-architecture-detail.is-swapping > *:nth-child(2) { animation-delay: .05s; } .lx-architecture-detail.is-swapping > *:nth-child(3) { animation-delay: .1s; } .lx-architecture-detail.is-swapping > *:nth-child(4) { animation-delay: .15s; }
+@keyframes lx-swap { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
+
+/* journey packet */
+.lx-route::after { transition: width .7s cubic-bezier(.2,.8,.2,1) !important; box-shadow: 0 0 12px var(--lx-gold); }
+.lx-route i { transition: background-color .4s, border-color .4s, scale .4s; }
+.lx-route i.is-active { scale: 1.25; box-shadow: 0 0 0 5px color-mix(in srgb, var(--lx-gold) 20%, transparent); }
+.lx-journey-board { position: relative; overflow: hidden; }
+.lx-journey-board > b, .lx-journey-board > p { animation: lx-swap .5s both; }
+.lx-journey-steps li { transition: translate .4s, filter .4s; }
+.lx-journey-steps li:has(button[aria-pressed="false"]) { filter: brightness(.6); }
+.lx-journey-steps li:has(button[aria-pressed="true"]) { translate: -8px 0; }
+
+/* duo photo ken burns */
+.lx-duo-photo { background-size: 115% !important; animation: lx-kb 16s ease-in-out infinite alternate; }
+@keyframes lx-kb { from { background-size: 108%; background-position: 40% 50%; } to { background-size: 125%; background-position: 60% 40%; } }
+
+/* mini console */
+.lx-mini-console strong::after { content: "▍"; color: var(--lx-gold); margin-inline-start: .15em; animation: lx-caret 1s steps(1) infinite; }
+@keyframes lx-caret { 50% { opacity: 0; } }
+
+/* 360 ring */
+.lx-assessment-map { position: relative; }
+.lx-assessment-map div { position: relative; animation: lx-breathe 4s ease-in-out infinite; }
+.lx-assessment-map div::before, .lx-assessment-map div::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.lx-assessment-map div::before { inset: -30px; border: 1px dashed color-mix(in srgb, var(--lx-gold) 55%, transparent); animation: lx-spin 24s linear infinite; }
+.lx-assessment-map div::after { inset: -6px; background: conic-gradient(from 0deg, transparent 0 75%, var(--lx-gold) 95%, transparent); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); animation: lx-spin 3.5s linear infinite; }
+@keyframes lx-spin { to { transform: rotate(360deg); } }
+@keyframes lx-breathe { 50% { box-shadow: 0 0 50px color-mix(in srgb, var(--lx-gold) 30%, transparent); } }
+
+/* video play pulse */
+.lx-play { position: relative; }
+.lx-play::before, .lx-play::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--lx-gold); animation: lx-ring 2.4s ease-out infinite; pointer-events: none; }
+.lx-play::after { animation-delay: 1.2s; }
+@keyframes lx-ring { from { transform: scale(1); opacity: .8; } to { transform: scale(2); opacity: 0; } }
+
+/* eyebrow live dot */
+.lx-eyebrow[dir="ltr"] { position: relative; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-ambient, .lx-progress { display: none; }
+  *, *::before, *::after { animation: none !important; }
+  .lx-command-window { translate: none; }
+}
+@media (max-width: 680px) {
+  .lx-ambient { display: none; }
+  .lx-command::before { filter: blur(20px); }
+}
+.lx-stack button[aria-pressed="true"] { translate: .6rem 0; } .lx-stack button { transition: background-color .4s, color .4s, box-shadow .4s, translate .4s; }
