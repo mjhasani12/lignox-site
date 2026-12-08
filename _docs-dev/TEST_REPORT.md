@@ -90,3 +90,11 @@ Freeze regression rerun: 36 JavaScript tests and 23 Python tests passed. Link ch
 - Synthetic cases cover complete answers, missing answers, Unknown and N/A, contradictory evidence, the ERP readiness blocker, and different organization sizes. Deep cases verify question-level evidence, grouped findings, dependency ordering, versioned baseline, and readout of rewritten bank items.
 - The HTTPS local Staging browser smoke preserved a completed 0.1.0 report, completed a new conditional Scan, activated a synthetic Deep order, and verified the signed-in reports, private PDF downloads, and public Scan online and print views.
 - Four labeled synthetic PDFs were rendered and reviewed. Scan pages were 5 and 6. Deep pages were 12 and 17. The smaller organization produced three findings and the larger organization produced ten. Local display widths were checked at 390 px.
+
+## 360 v0.2.1 release freeze
+
+- Final disposable PostgreSQL regression run passed 43 JavaScript and 23 Python tests. The static check found zero broken references across 37 pages and 3,437 references. The only test warning was the existing Starlette TestClient deprecation.
+- Matched Scan and Deep inputs across four size bands verified stable readiness and action timing, scale-appropriate owner proposals, the existing effect of organizational complexity on ERP necessity, four radar groups and valid dependency graph edges.
+- Local HTTPS Staging browser smoke verified historical Scan preservation, new Scan and Deep, paid entitlement and PDF downloads, and public Scan report and print views.
+- Four labeled synthetic PDFs were rendered and reviewed. Scan Small 6 pages, Scan Large 7 pages, Deep Small 12 pages and Deep Large 19 pages.
+- Production Compose was resolved using synthetic settings. Caddy validated without network access. A separate local Production-shaped database/API bootstrap used website_runtime and restored all 14 migrations from an authenticated encrypted backup. No public ingress, DNS change or external mail delivery was exercised in this rehearsal.

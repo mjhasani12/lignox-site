@@ -17,7 +17,8 @@ const model = crypto.createHash("sha256")
     .update(fs.readFileSync(__filename)).update(bankFile)
     .update(fs.readFileSync(path.join(source, "engine.js"))).update(registryFile)
     .update(fs.readFileSync(require.resolve("./deep-analysis.cjs"))).digest("hex");
-const previousModel = "27bf14703007dc0e3cabececfa432fbe1851c35df86258e6014d506babc44fa3";
+const previousModels = ["27bf14703007dc0e3cabececfa432fbe1851c35df86258e6014d506babc44fa3",
+    "bf7a60cb0cc7cb628e978dac7397bea47d343d17097f260a8ed3cb6f5a3b0621"];
 const minimumCoverage = 0.5;
 const criticalMax = 25;
 
@@ -71,7 +72,7 @@ function buildDeep({ intake, answers, scan, patches = {} }) {
     const evidenceSummary = {counts, weightedCoverage: relevantWeight ? Math.round(100 * validWeight / relevantWeight) : null,
         confidence: "self_report_only"};
     const analysis = analyze(evidence, intake);
-    const decisionReview = reviewScan(scan, evidence, analysis.findings, registry);
+    const decisionReview = reviewScan(scan, evidence, analysis.findings, registry, intake);
     const profileFields = routing.fields(bank.intake);
     const organization = Object.fromEntries(["industry", "employees", "productionType", "software", "branches", "role"]
         .filter(key => intake[key]).map(key => [key, profileFields[key].options.find(option => option[0] === intake[key])?.[1] || intake[key]]));
@@ -79,8 +80,8 @@ function buildDeep({ intake, answers, scan, patches = {} }) {
     const maturityGap = scan?.target?.source === "user" && baselineMaturity != null
         ? {actual: baselineMaturity, target: scan.target.score, remaining: Math.max(0, scan.target.score - baselineMaturity)} : null;
     const result = {
-        schemaVersion: "deep-assessment-2", modelVersion: "0.2.0", model: version, bankVersion: bank.version,
-        domainScores, evidence, evidenceSummary, organization, maturityGap, decisionReview, ...analysis,
+        schemaVersion: "deep-assessment-2", modelVersion: "0.2.1", model: version, bankVersion: bank.version,
+        domainScores, radarGroups: engine.DOMAIN_GROUPS, evidence, evidenceSummary, organization, maturityGap, decisionReview, ...analysis,
         scanBaseline: {
             modelVersion: scan?.modelVersion ?? null, confidence: scan?.confidence ?? null,
             indices: scan?.indices ?? null, erp: scan?.erp ?? null,
@@ -98,7 +99,7 @@ function buildDeep({ intake, answers, scan, patches = {} }) {
     };
     return {
         model: version,
-        previousModel: fingerprint(previousModel),
+        previousModels: previousModels.map(fingerprint),
         questions: questions.map(q => ({
             id: q.id, domain: q.category, text: q.text, help: q.help,
             labels: bank.scales[q.scale].labels, answered: Object.hasOwn(answers, q.id)

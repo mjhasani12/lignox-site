@@ -11,7 +11,7 @@
     btn.textContent = "گزارشی وجود ندارد"; return;
   }
   const D = "/assets/v2/360/data/";
-  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", state.modelVersion === "0.2.0" ? "model-config.v2.json" : "model-config.v1.json"].map(f => fetch(D + f).then(r => r.json())))
+  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", ({"0.2.0": "model-config.v2.json", "0.2.1": "model-config.v3.json"}[state.modelVersion] || "model-config.v1.json")].map(f => fetch(D + f).then(r => r.json())))
     .then(([bank, registry, config]) => build(bank, registry, config))
     .catch(() => { root.innerHTML = `<section class="pg"><h2>بارگذاری مدل ممکن نشد</h2><p>اتصال را بررسی کنید و صفحه را دوباره باز کنید.</p></section>`; });
 
@@ -77,7 +77,7 @@
 
 <section class="pg">
   <h2>۳. تحلیل حوزه‌های ارزیابی‌شده</h2>
-  <div dir="ltr" class="ch tall" id="r-radar"></div><p class="cap">نمودار راداری: وضعیت فعلی (آبی) در برابر هدف (طلایی).</p>
+  ${r.radarGroups ? r.radarGroups.filter(group => CH.opts.radar(r, false, group)).map(group => `<h3>${esc(group.name)}</h3><div dir="ltr" class="ch" id="r-radar-${group.id}"></div>`).join("") : '<div dir="ltr" class="ch tall" id="r-radar"></div><p class="cap">نمودار راداری: وضعیت فعلی (آبی) در برابر هدف (طلایی).</p>'}
   ${CH.tables.domains(r)}
 </section>
 
@@ -143,7 +143,7 @@
   ${r.referrals.length ? `<h3>ارجاع به متخصص</h3><ul>${r.referrals.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
   <h2 style="margin-top:8mm">۱۱. نقشه راه تحول</h2>
   <table class="rt"><thead><tr><th>افق</th><th>اقدام</th><th>نوع</th><th>اولویت</th><th>مسئول پیشنهادی</th><th>KPI</th><th>پیش‌نیاز</th></tr></thead><tbody>
-  ${r.roadmap.map(x => `<tr><td>${esc(x.horizon)}</td><td>${esc(x.title)}</td><td>${esc(T[x.type] || x.type)}</td><td class="mono">${x.priority}</td><td>${esc(x.owner)}</td><td>${esc(x.kpi)}</td><td>${esc(x.prerequisites || "—")}</td></tr>`).join("")}</tbody></table>
+  ${r.roadmap.map(x => `<tr><td>${esc(x.horizon)}</td><td>${esc(x.title)}</td><td>${esc(x.stageLabel || T[x.type] || x.type)}</td><td class="mono">${x.priority}</td><td>${esc(x.owner)}</td><td>${esc(x.kpi)}</td><td>${esc(x.prerequisites || "—")}</td></tr>`).join("")}</tbody></table>
   <h3>گانت اقدامات (اقدامات ۳۰، ۹۰، ۱۸۰ و ۳۶۵ روزه)</h3>
   <table class="gantt"><thead><tr><th>اقدام</th>${hz.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>
   ${r.roadmap.slice(0, 16).map(x => `<tr><td>${esc(x.title)}</td>${hz.map((h, k) => `<td class="${k >= x.horizonIndex && k <= Math.min(4, x.horizonIndex + (x.type === "software" ? 2 : 1)) ? "on " + (x.priority === "P0" ? "p0" : "") : ""}"></td>`).join("")}</tr>`).join("")}</tbody></table>
@@ -166,7 +166,7 @@
 </section>`;
     const draw = () => {
       const make = (id, o) => { const el = document.getElementById(id); if (!el) return; if (!o) { el.outerHTML = '<p class="cap">اطلاعات ناکافی برای این نمودار.</p>'; return; } const c = echarts.init(el, null, { renderer: "svg" }); o.toolbox = { show: false }; c.setOption(o); };
-      make("r-mat", CH.opts.maturity(r)); make("r-radar", CH.opts.radar(r)); make("r-heat", CH.opts.heatmap(r)); make("r-gap", CH.opts.gap(r));
+      make("r-mat", CH.opts.maturity(r)); make("r-radar", CH.opts.radar(r)); for (const group of r.radarGroups || []) make("r-radar-" + group.id, CH.opts.radar(r, false, group)); make("r-heat", CH.opts.heatmap(r)); make("r-gap", CH.opts.gap(r));
       make("r-pareto", CH.opts.pareto(r)); make("r-iu", CH.opts.impactUrgency(r)); make("r-sol", CH.opts.solutions(r, T)); make("r-erp", CH.opts.erpMatrix(r)); make("r-fit", CH.opts.fit(r));
       btn.disabled = false; btn.textContent = "دانلود PDF"; document.documentElement.dataset.ready = "1";
     };

@@ -161,10 +161,10 @@ RADAR_GROUPS = (
 )
 
 
-def deep_radars(pdf, domains, ensure, top, margin):
+def grouped_radars(pdf, domains, ensure, top, margin, configured=None):
     measured = {item["id"]: item for item in domains if item["value"] is not None}
     groups = [(title, [measured[key] for key in members if key in measured])
-              for title, members in RADAR_GROUPS]
+              for title, members in ([(group["name"], group["domains"]) for group in configured] if configured else RADAR_GROUPS)]
     # Sparse groups remain visible in the heatmap; fewer than three values cannot form a radar.
     groups = [(title, items) for title, items in groups if len(items) >= 3]
     if not groups:
@@ -233,6 +233,30 @@ def deep_priority_matrix(pdf, findings, ensure, top, margin):
     return top
 
 
+CAPABILITY_ASSESSMENT = {
+    "registry_verified": "تأییدشده در رجیستری برای صنعت",
+    "limited": "پوشش محدود یا آزمایشی",
+    "unsupported": "فاقد پوشش",
+    "unconfirmed": "شواهد تناسب کافی نیست",
+}
+
+
+def fit_lines(needs, text):
+    if not needs:
+        text("نیاز دارای داده برای مقایسه ثبت نشده است.", 10)
+    for need in needs:
+        source = need.get("evidence") or need.get("from") or []
+        text(f"نیاز ارزیابی‌شده: {need['name']}" + (" | " + "، ".join(source) if source else ""), 10)
+        candidates = need.get("candidates", need.get("capabilities", []))
+        if not candidates or not any(cap.get("assessment") == "registry_verified" for cap in candidates):
+            text("قابلیت تأییدشده برای این صنعت در دادهٔ حاضر ثبت نشده است.", 9)
+        for capability in candidates:
+            assessment = CAPABILITY_ASSESSMENT.get(capability.get("assessment"), "نیازمند بررسی")
+            limitation = capability.get("limitation", capability.get("limitations"))
+            details = [capability["name"], assessment, capability.get("statusLabel"), limitation, capability.get("prerequisites")]
+            text(" | ".join(part for part in details if part), 9)
+
+
 ERP_ZONES = (
     "هر دو زیر آستانه: ابتدا نظم فرایندها و داده‌ها.",
     "فقط ضرورت از آستانه می‌گذرد: پیش‌نیازهای استقرار را برطرف کنید.",
@@ -257,21 +281,27 @@ def erp_panel(pdf, chart, thresholds, top, margin):
     return top-195
 
 
+def roadmap_space(actions):
+    return 60 if any(action.get("stageLabel") for action in actions) else 42
+
+
 def roadmap_panel(pdf, actions, top, margin, last_day):
     right = A4[0]-margin
     plot_left, plot_width = margin+12, 190
-    ticks = (0, 10, 20, 30) if last_day == 30 else (0, 30, 60, 90, 180, 365)
+    row_height = roadmap_space(actions)
+    interval = next(step for step in (2, 5, 7, 10, 15, 30, 60, 90, 180, last_day) if last_day / step <= 6)
+    ticks = list(range(0, last_day+1, interval))
+    if last_day - ticks[-1] >= interval / 2:
+        ticks.append(last_day)
     for value in ticks:
-        if value > last_day:
-            break
         x = plot_left + value*plot_width/last_day
         pdf.setStrokeColor(BORDER)
-        pdf.line(x, top-19, x, top-25-len(actions)*42)
+        pdf.line(x, top-19, x, top-25-len(actions)*row_height)
         pdf.setFillColor(INK)
         pdf.setFont(FONT, 8)
         pdf.drawCentredString(x, top-12, str(value))
     for idx, action in enumerate(actions):
-        y = top-30-idx*42
+        y = top-30-idx*row_height
         start, end = action["window"]
         pdf.setFillColor(GOLD)
         pdf.roundRect(plot_left+start*plot_width/last_day, y-18,
@@ -280,8 +310,14 @@ def roadmap_panel(pdf, actions, top, margin, last_day):
             rtl(pdf, right, y-line_num*12, line, 9, INK, FONT_BOLD)
         owner = action.get("owner") or action.get("suggestedOwner") or "تعیین نشده"
         priority = f"اولویت {action['priority']}" if action.get("priority") else action["horizon"]
-        rtl(pdf, right, y-26, f"{owner} | {priority} | روز {start} تا {end}", 8)
-    return top-38-len(actions)*42
+        stage = f" | {action['stageLabel']}" if action.get("stageLabel") else ""
+        if stage:
+            rtl(pdf, right, y-26, f"{priority}{stage} | روز {start} تا {end}", 8)
+            for i, line in enumerate(list(wrapped(owner, 7.5, 266))[:2]):
+                rtl(pdf, right, y-38-i*9, line, 7.5)
+        else:
+            rtl(pdf, right, y-26, f"{owner} | {priority} | روز {start} تا {end}", 7.5)
+    return top-38-len(actions)*row_height
 
 
 def scan_report(row, *, sample=False):
@@ -397,8 +433,20 @@ def scan_report(row, *, sample=False):
                                 for item in report["indices"] if item["key"] == key], y, margin)
     text(f"پوشش پاسخ معتبر: {evidence['completeness']}٪ | اطمینان مدل: {evidence['value']} از ۱۰۰", 10)
     text("امتیازهای آمادگی و بلوغ بر خوداظهاری‌اند و تأیید مستقل نشده‌اند.", 9)
-    y = domain_dashboard(pdf, report["charts"]["domainScores"], y-8, margin)
-    text("خانهٔ بدون عدد: دادهٔ ناکافی یا حوزهٔ نامرتبط در مدل.", 9)
+    if report["metadata"]["modelVersion"] == "0.2.1":
+        text("اطمینان مدل کیفیت پاسخ را خلاصه می‌کند؛ اعتبار آماری و تأیید میدانی سنجیده نشده‌اند.", 9)
+    charts = report["charts"]
+    if charts.get("radarGroups"):
+        y = domain_dashboard(pdf, charts["domainScores"], y-8, margin, show_radar=False)
+        text("خانهٔ بدون عدد: دادهٔ ناکافی یا حوزهٔ نامرتبط در مدل.", 9)
+        measured = {item["id"] for item in charts["domainScores"] if item["value"] is not None}
+        if any(len(measured.intersection(group["domains"])) >= 3 for group in charts["radarGroups"]):
+            section("رادار گروه‌های سازمانی", minimum=400)
+            y = grouped_radars(pdf, charts["domainScores"], ensure, y, margin, charts["radarGroups"])
+            text("حوزه‌های کم‌شاهد در نقشهٔ حرارتی نمایش داده شده‌اند.", 9)
+    else:
+        y = domain_dashboard(pdf, charts["domainScores"], y-8, margin)
+        text("خانهٔ بدون عدد: دادهٔ ناکافی یا حوزهٔ نامرتبط در مدل.", 9)
 
     section("۳. یافته‌های اولویت‌دار")
     if len(findings) < 5:
@@ -429,6 +477,8 @@ def scan_report(row, *, sample=False):
     text(fit["interpretation"])
     bar("پوشش عملکردی ثبت‌شده", fit["coverage"])
     text(fit["displayTitle"])
+    if report["metadata"]["modelVersion"] == "0.2.1":
+        fit_lines(fit["needs"], text)
     for gap in fit.get("uncoveredCritical", [])[:5]:
         text(f"نیاز حیاتی پوشش‌نیافته: {gap['name'] if isinstance(gap, dict) else gap}")
     text("گزینه‌های جایگزین", 13)
@@ -438,8 +488,14 @@ def scan_report(row, *, sample=False):
 
     section("۵. نقشه راه اولیه", minimum=220)
     road = report["roadmap"]
-    later = [item for item in road if item["window"][1] == 90][:2]
-    road = [item for item in road if item["window"][1] < 90][:7-len(later)] + later
+    if any(item.get("phase") for item in road):
+        phases = list(dict.fromkeys(item["phase"] for item in road))
+        representative = [next(item for item in road if item["phase"] == phase) for phase in phases]
+        selected_ids = {item["id"] for item in representative}
+        road = representative + [item for item in road if item["id"] not in selected_ids][:7-len(representative)]
+    else:
+        later = [item for item in road if item["window"][1] == 90][:2]
+        road = [item for item in road if item["window"][1] < 90][:7-len(later)] + later
     if road:
         last_day = max(action["window"][1] for action in road)
         criteria = {action.get("successCriterion") for action in road}
@@ -447,9 +503,12 @@ def scan_report(row, *, sample=False):
         text("بازه‌های پیشنهادی اجرای اقدام | روز از شروع برنامه", 11)
         for i in range(0, len(road), 3):
             block = road[i:i+3]
-            y = roadmap_panel(pdf, block, ensure(42*len(block)+45, y), margin, last_day)
+            y = roadmap_panel(pdf, block, ensure(roadmap_space(block)*len(block)+45, y), margin, last_day)
             for action in block:
                 text(f"{action['id']} | شاخص پیگیری: {action.get('kpi') or 'تعیین نشده'}", 9)
+                spec = action.get("kpiSpec")
+                if spec:
+                    text(f"صورت: {spec['numerator']} | مخرج: {spec['denominator']} | نسبت × ۱۰۰؛ جهت: افزایش", 9)
                 if not common_criterion and action.get("successCriterion"):
                     text(action["successCriterion"], 9)
         if common_criterion:
@@ -542,6 +601,8 @@ def deep_report(row, *, sample=False):
         coverage = summary["weightedCoverage"] if summary["weightedCoverage"] is not None else "—"
         text(f"پوشش وزنی Deep: {coverage}٪ | معتبر {counts['valid']} | نامعلوم {counts['dk']} | نامرتبط {counts['na']}")
         text("سطح اتکا: خوداظهاری تک‌نفره و بدون شواهد مستقل.")
+        if result.get("modelVersion") == "0.2.1":
+            text("اطمینان مدل، اعتبار آماری و اعتبارسنجی میدانی سه مفهوم جداگانه هستند. دو مورد اخیر سنجیده نشده‌اند.")
     for item in result["limitations"]:
         text(item)
 
@@ -559,7 +620,7 @@ def deep_report(row, *, sample=False):
             text("خانهٔ بدون عدد: دادهٔ ناکافی یا حوزهٔ نامرتبط در مدل.", 9)
             if any(sum(item["id"] in members for item in measured) >= 3 for _, members in RADAR_GROUPS):
                 section("رادار گروه‌های سازمانی", fresh=True, minimum=310)
-                y = deep_radars(pdf, result["domainScores"], ensure, y, margin)
+                y = grouped_radars(pdf, result["domainScores"], ensure, y, margin, result.get("radarGroups"))
                 text("گروه‌های کم‌شاهد در نقشهٔ حرارتی و تحلیل تفصیلی می‌آیند.", 9)
         else:
             text("برای تولید نمودار حوزه‌ها هنوز شواهد معتبر کافی ثبت نشده است.")
@@ -644,11 +705,14 @@ def deep_report(row, *, sample=False):
             reliability_lines(baseline["indices"].values(), text)
         section("تناسب عملکردی و گزینه‌های بررسی", fresh=True)
         text(review["compatibility"]["interpretation"])
-        for area in review["compatibility"]["areas"]:
-            text(f"{area['name']} | پوشش رجیستری {area['coverage']}٪ | شواهد Deep: " +
-                 ("، ".join(area["evidence"]) if area["evidence"] else "از خط مبنای Scan"), 10)
-            for limit in area["limitations"]:
-                text(limit, 9)
+        if result.get("modelVersion") == "0.2.1":
+            fit_lines(review["compatibility"]["areas"], text)
+        else:
+            for area in review["compatibility"]["areas"]:
+                text(f"{area['name']} | پوشش رجیستری {area['coverage']}٪ | شواهد Deep: " +
+                     ("، ".join(area["evidence"]) if area["evidence"] else "از خط مبنای Scan"), 10)
+                for limit in area["limitations"]:
+                    text(limit, 9)
         if not review["compatibility"]["areas"]:
             text("نیاز قابل نگاشت برای مقایسه با قابلیت‌های محصول ثبت نشده است.")
         for alternative in review["alternatives"]:
@@ -681,7 +745,7 @@ def deep_report(row, *, sample=False):
     last_day = max((action["window"][1] for action in timeline), default=90)
     for i in range(0, len(timeline), 3):
         block = timeline[i:i+3]
-        y = roadmap_panel(pdf, block, ensure(42*len(block)+45, y), margin, last_day)
+        y = roadmap_panel(pdf, block, ensure(roadmap_space(block)*len(block)+45, y), margin, last_day)
     for action in result["roadmap"]:
         section(f"{action['id']} | {action['horizon']} | {action['title']}")
         text(f"مرتبط با یافته {action['findingId']} | مسئول پیشنهادی: {action['suggestedOwner']}")
@@ -691,6 +755,8 @@ def deep_report(row, *, sample=False):
             text("شاخص: " + action["kpi"])
         if action.get("deliverable"):
             text("خروجی قابل تحویل: " + action["deliverable"])
+            if action.get("stageLabel"):
+                text(f"{action['stageLabel']} | مدت پیشنهادی {action['duration']} روز | شرط آغاز: {action['gate']}")
             text("فرمول: " + action["formula"])
             text("خط مبنا پس از اندازه‌گیری ثبت شود | هدف پیشنهادی: " + action["direction"])
             text(action["measurement"])

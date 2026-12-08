@@ -114,6 +114,7 @@ function render() {
       element(summary, 'h3', 'تناسب عملکردی');
       element(summary, 'p', report.lignoxCompatibility.displayTitle);
       element(summary, 'p', report.lignoxCompatibility.interpretation);
+      if (report.metadata.modelVersion === '0.2.1') window.showCapabilityEvidence(summary, report.lignoxCompatibility.needs, element);
       element(summary, 'p', 'نسخه مدل ' + report.metadata.modelVersion);
       window.showScoreReliability(resultView, report.indices, element);
       const scores = element(resultView, 'div', '');
@@ -147,7 +148,7 @@ function render() {
       element(resultView, 'h3', 'نقشه راه اولیه');
       const road = element(resultView, 'table', '');
       const header = element(element(road, 'thead', ''), 'tr', '');
-      for (const label of ['اقدام', 'اولویت', 'مسئول', 'KPI و معیار موفقیت']) {
+      for (const label of ['اقدام', 'مرحله و بازه', 'اولویت', 'مسئول', 'KPI و معیار موفقیت']) {
         const cell = element(header, 'th', label);
         cell.scope = 'col';
       }
@@ -155,9 +156,12 @@ function render() {
       for (const item of report.roadmap.slice(0, 7)) {
         const row = element(body, 'tr', '');
         element(row, 'td', item.id + ' · ' + item.title);
+        element(row, 'td', [item.stageLabel, item.horizon].filter(Boolean).join(' · '));
         element(row, 'td', item.priority);
         element(row, 'td', item.owner);
-        element(row, 'td', (item.kpi || '') + ' · ' + item.successCriterion);
+        const formula = item.kpiSpec ? 'صورت: ' + item.kpiSpec.numerator + '؛ مخرج: ' + item.kpiSpec.denominator
+          + '؛ نسبت × ۱۰۰؛ جهت: افزایش' : null;
+        element(row, 'td', [item.kpi, formula, item.successCriterion].filter(Boolean).join(' · '));
       }
     }).catch(error => { if (loading.isConnected) loading.textContent = error.message; });
     const pdf = element(view, 'a', 'دانلود گزارش PDF');

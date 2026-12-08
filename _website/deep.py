@@ -25,7 +25,7 @@ def calculate(row):
         snapshot = score_deep(row["intake"], row.get("answers", {}), row["baseline"], row.get("patches"))
     except ScanUnavailable:
         raise HTTPException(503, "scoring_unavailable") from None
-    if row.get("question_model") and row["question_model"] not in (snapshot["model"], snapshot.get("previousModel")):
+    if row.get("question_model") and row["question_model"] not in (snapshot["model"], *snapshot.get("previousModels", [])):
         raise HTTPException(409, "model_version_unavailable")
     return snapshot
 

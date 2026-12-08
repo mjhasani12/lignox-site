@@ -67,10 +67,10 @@ def build_scan_readout(row):
     ))
     road = []
     for item in result["roadmap"]:
-        window = WINDOWS.get(item["horizonIndex"])
+        window = item.get("window") or WINDOWS.get(item["horizonIndex"])
         if window:
             road.append({
-                **item, "id": f"A{len(road) + 1:02d}", "window": list(window),
+                **item, "id": item.get("id") or f"A{len(road) + 1:02d}", "window": list(window),
                 "successCriterion": "خط مبنا و هدف KPI با مسئول ثبت و نتیجه در پایان بازه با هدف مصوب مقایسه شود."
                 if item.get("kpi") else "خروجی اقدام با مسئول بازبینی و تأیید شود.",
             })
@@ -128,6 +128,7 @@ def build_scan_readout(row):
         "charts": {
             "indices": [{"id": item["key"], "name": item["name"], "value": item["value"]}
                         for item in indices],
+            "radarGroups": result.get("radarGroups", []),
             "domainScores": [{"id": item["id"], "name": item["name"], "value": item["score"],
                               "status": item["status"]} for item in domains],
             "erpMatrix": {"necessity": result["erp"]["necessity"],

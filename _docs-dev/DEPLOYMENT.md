@@ -1,3 +1,7 @@
+# Deployment and isolated Staging
+
+The current release instructions and approval gates are in [PRODUCTION_RUNBOOK.md](PRODUCTION_RUNBOOK.md) and [GO_LIVE_CHECKLIST.md](GO_LIVE_CHECKLIST.md). The opening GitHub Pages notes describe the historical static release only.
+
 # Deployment
 
 GitHub Pages serves branch `main` of `mjhasani12/lignox-site` at https://lignox.ir (`CNAME` untouched). There is no build on GitHub; built HTML is committed.

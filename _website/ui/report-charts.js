@@ -50,10 +50,13 @@ window.renderReportCharts = function renderReportCharts(root, data) {
   const charts = [];
   const domainScores = data.domainScores.filter(domain => domain.value !== null);
   const gold = palette().gold;
-  if (domainScores.length >= 3) {
-    charts.push(chart('رادار حوزه‌های قابل امتیازدهی', 480, {
-      radar: {radius: '56%', indicator: domainScores.map(domain => ({name: domain.name, max: 100}))},
-      series: [{type: 'radar', data: [{value: domainScores.map(domain => domain.value)}],
+  const groups = data.radarGroups?.length ? data.radarGroups : [{name: 'رادار حوزه‌های قابل امتیازدهی'}];
+  for (const group of groups) {
+    const scores = group.domains ? domainScores.filter(domain => group.domains.includes(domain.id)) : domainScores;
+    if (scores.length < 3) continue;
+    charts.push(chart(group.name, group.domains ? 300 : 480, {
+      radar: {radius: '56%', indicator: scores.map(domain => ({name: domain.name, max: 100}))},
+      series: [{type: 'radar', data: [{value: scores.map(domain => domain.value)}],
         itemStyle: {color: gold}, areaStyle: {opacity: 0.18}}],
       tooltip: {}
     }));
@@ -84,9 +87,9 @@ window.renderReportCharts = function renderReportCharts(root, data) {
   }
   const timeline = data.timeline.slice(0, 7);
   if (timeline.length) {
-    charts.push(chart('بازه پیشنهادی اقدام تا ۹۰ روز', 330, {
+    charts.push(chart('بازه پیشنهادی اقدام', 330, {
       grid: {left: '20%', right: '12%', bottom: 55},
-      xAxis: {type: 'value', max: 90, name: 'روز', nameLocation: 'center', nameGap: 30},
+      xAxis: {type: 'value', max: data.radarGroups?.length ? Math.max(...timeline.map(action => action.window[1])) : 90, name: 'روز', nameLocation: 'center', nameGap: 30},
       yAxis: {type: 'category', data: timeline.map(action => action.id), inverse: true},
       series: [
         {type: 'bar', stack: 'window', silent: true, itemStyle: {color: 'transparent'},

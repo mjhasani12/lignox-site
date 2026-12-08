@@ -78,6 +78,29 @@
   const IMPACT_W = { production: 1, sales: 1, finance: 1, inventory: 0.95, procurement: 0.9, quality: 0.9, leadership: 0.9, bpm: 0.9, data: 0.85 };
   const HORIZONS = ["فوری", "۳۰ روزه", "۹۰ روزه", "۱۸۰ روزه", "۳۶۵ روزه"];
 
+  const DOMAIN_GROUPS = [
+    {id: "governance", name: "حاکمیت و افراد", domains: ["strategy", "leadership", "structure", "culture", "hr"]},
+    {id: "commercial", name: "مالی و بازار", domains: ["finance", "sales", "marketing", "customer"]},
+    {id: "operations", name: "عملیات و زنجیره تأمین", domains: ["production", "quality", "inventory", "procurement", "maintenance", "rnd"]},
+    {id: "digital", name: "فرایند، فناوری و ریسک", domains: ["bpm", "it", "data", "ai", "risk"]}
+  ];
+  const PHASES = {diagnosis: "بررسی تشخیصی", pilot: "اجرای آزمایشی", rollout: "استقرار کامل", sustain: "تثبیت و پایش"};
+  function accountableOwner(intake, activity, domain) {
+    const lead = intake.role === "owner" ? "مالک کسب‌وکار" : intake.role === "ceo" ? "مدیرعامل" : "مسئول تصمیم‌گیر کسب‌وکار";
+    const compact = intake.employees === "1-9" || (intake.employees === "10-49" && intake.units === "1-3");
+    if (compact) return ["strategy", "leadership", "structure"].includes(domain)
+      ? lead : lead + " با فردی که اکنون این کار را انجام می‌دهد";
+    return activity + " (به تأیید مسئول تصمیم‌گیر و مطابق ساختار واقعی)";
+  }
+
+  function capabilityAssessment(capability, intake) {
+    if (capability.status === "Unsupported") return "unsupported";
+    if (capability.status === "Available" && capability.lastVerified && capability.evidence
+        && (capability.industries || []).some(industry => industry === intake.industry || industry === "*")) return "registry_verified";
+    if (["Beta", "Partial"].includes(capability.status)) return "limited";
+    return "unconfirmed";
+  }
+
   // Bounds describe admissible completions of the current route, not a statistical interval.
   function weightedEvidence(byId, weights, critical, contradictions, inverse = false) {
     const ids = Object.keys(weights).filter(id => byId[id] && byId[id].status !== "na");
@@ -422,7 +445,7 @@
       const caps = registry.needAreas[n.id].capabilities.map(cid => capById[cid]).filter(Boolean);
       const best = caps.reduce((m, c) => Math.max(m, factors[c.status] || 0), 0);
       const st = caps.length ? caps.slice().sort((a, b) => (factors[b.status] || 0) - (factors[a.status] || 0))[0].status : "Unverified";
-      return Object.assign(n, { coverage: best, status: st, statusLabel: registry.statusLabels[st], capabilities: caps.map(c => ({ id: c.id, name: c.name, status: c.status, statusLabel: registry.statusLabels[c.status], limitations: c.limitations, prerequisites: c.prerequisites })) });
+      return Object.assign(n, { coverage: best, status: st, statusLabel: registry.statusLabels[st], capabilities: caps.map(c => ({ id: c.id, name: c.name, status: c.status, statusLabel: registry.statusLabels[c.status], limitations: c.limitations, prerequisites: c.prerequisites, ...(config.version === "0.2.1" ? {assessment: capabilityAssessment(c, intake)} : {}) })) });
     }).sort((a, b) => (b.critical - a.critical) || (b.weight - a.weight));
     const totW = needs.reduce((s, n) => s + n.weight, 0);
     const coverage = totW ? needs.reduce((s, n) => s + n.weight * n.coverage, 0) / totW : null;
@@ -476,6 +499,7 @@
     /* roadmap */
     const requiresEvidence = config.reliability && ["CONDITIONAL", "INSUFFICIENT"].includes(code);
     const roadmap = [];
+    const targeted = config.version === "0.2.1";
     if (dci < 75 || requiresEvidence) roadmap.push({ title: "اعتبارسنجی یافته‌ها", desc: "بررسی داده‌های واقعی و گفت‌وگو با مسئولان واحدها برای تأیید یا رد فرضیه‌ها", finding: "—", priority: "P0", horizon: "فوری", type: "management", owner: "مدیرعامل", kpi: "درصد یافته‌های اعتبارسنجی‌شده" });
     findings.forEach(fd => {
       const pr = fd.severity >= 75 && fd.critical ? "P0" : fd.severity >= 50 ? "P1" : fd.severity >= 30 ? "P2" : "P3";
@@ -490,10 +514,47 @@
           owner: OWNERS[fd.domain], kpi: fd.kpis[0], prerequisites: s.type === "software" ? "فرایند مستند و داده پایه تمیز" : "—", risk: s.type === "software" ? "استقرار بدون آماده‌سازی" : "اجرا نشدن به علت مشغله روزمره" });
       });
     });
-    roadmap.forEach(r => { if (r.horizonIndex == null) r.horizonIndex = HORIZONS.indexOf(r.horizon); });
-    roadmap.sort((a, b) => a.horizonIndex - b.horizonIndex || a.priority.localeCompare(b.priority));
+    if (targeted) {
+      const byFinding = new Map(findings.map(finding => [finding.id, finding]));
+      // Defaults refer to the bounded scope described by the phase, pending actual dates and staffing.
+      const plans = {management: ["diagnosis", 7], structure: ["pilot", 21], process: ["pilot", 21],
+        training: ["pilot", 14], data: ["pilot", 21], infrastructure: ["pilot", 30], software: ["pilot", 30]};
+      const sortPriority = {P0: 0, P1: 1, P2: 2, P3: 3};
+      const hasValidation = roadmap.some(action => action.finding === "—");
+      for (const [index, action] of roadmap.entries()) {
+        const finding = byFinding.get(action.finding);
+        const [phase, duration] = finding ? (plans[action.type] || ["diagnosis", 7]) : ["diagnosis", 7];
+        const urgent = finding?.critical && ["data", "it", "risk", "quality"].includes(finding.domain);
+        action.id = "S-" + (index + 1);
+        action.phase = phase;
+        action.priority = !finding ? "P2" : urgent && phase === "diagnosis" ? "P0" : finding.critical || finding.severity >= 75 ? "P1" :
+          finding.severity >= 50 ? "P2" : "P3";
+        action.owner = accountableOwner(intake, finding ? "مالک فعلی فرایند " + finding.domainName : "مسئول گردآوری شواهد", finding?.domain);
+        action.stageLabel = PHASES[action.phase];
+        const begin = phase === "pilot" && hasValidation ? 7 : 0;
+        action.window = [begin, begin + duration];
+        action.horizon = "روز " + action.window[0] + " تا " + action.window[1];
+        action.dependsOn = begin ? ["S-1"] : [];
+        action.kpi = !finding ? "درصد یافته‌های اعتبارسنجی‌شده" : phase === "diagnosis"
+          ? "درصد موارد بررسی‌شده طبق چک‌لیست" : "نرخ پذیرش نمونه اجرای آزمایشی";
+        action.kpiSpec = phase === "diagnosis"
+          ? {numerator: "موارد بررسی و تأییدشده", denominator: "موارد برنامه‌ریزی‌شده برای بررسی", unit: "percent", direction: "increase"}
+          : {numerator: "نمونه‌های پذیرفته‌شده طبق معیار از پیش ثبت‌شده", denominator: "نمونه‌های اجرای آزمایشی بررسی‌شده", unit: "percent", direction: "increase"};
+      }
+      roadmap.sort((a, b) => a.window[0] - b.window[0] || sortPriority[a.priority] - sortPriority[b.priority]);
+    } else {
+      roadmap.forEach(r => { if (r.horizonIndex == null) r.horizonIndex = HORIZONS.indexOf(r.horizon); });
+      roadmap.sort((a, b) => a.horizonIndex - b.horizonIndex || a.priority.localeCompare(b.priority));
+    }
 
     /* explicit statements (section 11) */
+    if (targeted) {
+      for (const action of roadmap) {
+        const original = action.title;
+        if (action.phase === "pilot") action.title = "آزمون محدود: " + original;
+        action.horizonIndex = action.window[1] <= 7 ? 0 : action.window[1] <= 30 ? 1 : 2;
+      }
+    }
     const statements = [];
     if (code === "NOT_NEEDED") statements.push("سازمان در حال حاضر به ERP نیاز ندارد.");
     if (code === "SIMPLE_TOOLS") statements.push("ابزارهای ساده‌تر از ERP برای وضعیت فعلی مناسب‌ترند.");
@@ -534,9 +595,10 @@
     const internal = { SOS: r0(sos), COS: r0(cos), leadClass };
 
     return {
-      engineVersion: config.reliability ? "0.2.0" : ENGINE_VERSION, modelVersion: config.version, modelId: config.modelId, bankVersion: bank.version, registryVersion: registry.version,
+      engineVersion: config.reliability ? config.version : ENGINE_VERSION, modelVersion: config.version, modelId: config.modelId, bankVersion: bank.version, registryVersion: registry.version,
       label: config.label, rows, domains, indices: idx, maturity, target, confidence, findings, strengths, criticalIssues, erp, alternatives, fit,
-      consulting, referrals, solutionsDistribution, roadmap, statements, internal, asked: rows.length
+      consulting, referrals, solutionsDistribution, roadmap, statements, internal, asked: rows.length,
+      ...(targeted ? {radarGroups: DOMAIN_GROUPS} : {})
     };
   }
 
@@ -598,5 +660,5 @@
     return `LX360-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${rnd}`;
   }
 
-  return { ENGINE_VERSION, condOk, scanQuestions, normalize, answerLabel, computeAll, validateLead, buildLeadPayload, submitLead, validPhone, validEmail, normPhone, newAssessmentId };
+  return { ENGINE_VERSION, DOMAIN_GROUPS, PHASES, accountableOwner, capabilityAssessment, condOk, scanQuestions, normalize, answerLabel, computeAll, validateLead, buildLeadPayload, submitLead, validPhone, validEmail, normPhone, newAssessmentId };
 });

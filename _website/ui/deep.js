@@ -70,7 +70,8 @@ function resultView(result) {
     }
     element(workspace, 'h3', 'تناسب عملکردی');
     element(workspace, 'p', review.compatibility.interpretation);
-    for (const item of review.compatibility.areas) {
+    if (result.modelVersion === "0.2.1") window.showCapabilityEvidence(workspace, review.compatibility.areas, element);
+    else for (const item of review.compatibility.areas) {
       element(workspace, 'p', [item.name, 'پوشش رجیستری ' + item.coverage + '٪',
         ...item.evidence, ...item.limitations].join(' · '));
     }
@@ -126,7 +127,7 @@ function resultView(result) {
   const plan = element(workspace, 'ul');
   for (const item of result.roadmap) {
     element(plan, 'li', [item.horizon, item.title, item.suggestedOwner, item.kpi,
-      item.priority, item.deliverable, item.dependsOn, item.formula, item.direction, item.measurement, item.successCriterion].filter(Boolean).join(' · '));
+      item.priority, item.stageLabel, item.gate, item.deliverable, item.dependsOn, item.formula, item.direction, item.measurement, item.successCriterion].filter(Boolean).join(' · '));
   }
   const pdf = element(workspace, 'a', 'دانلود PDF تخصصی');
   pdf.href = path + '/report.pdf';

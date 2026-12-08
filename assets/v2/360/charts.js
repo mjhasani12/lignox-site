@@ -14,15 +14,15 @@
   function domainsOk(r) { return Object.values(r.domains).filter(d => d.status === "ok"); }
 
   const opts = {
-    radar(r, compact) {
-      const ds = domainsOk(r); if (ds.length < 3) return null;
+    radar(r, compact, group) {
+      const ds = domainsOk(r).filter(domain => !group || group.domains.includes(domain.id)); if (ds.length < 3) return null;
       return Object.assign(base(), {
         legend: { bottom: 0, data: ["وضعیت فعلی", "هدف انتخاب‌شده"], textStyle: { fontFamily: FONT } },
         radar: { indicator: ds.map(d => ({ name: compact ? short(d.name) : d.name, max: 100 })), radius: compact ? "58%" : "64%", center: ["50%", "50%"],
           axisName: { color: C.muted, fontFamily: FONT, fontSize: compact ? 9 : 10.5 }, nameGap: 6, splitArea: { areaStyle: { color: ["#fff", "#f5f7fa"] } }, splitLine: { lineStyle: { color: C.line } }, axisLine: { lineStyle: { color: C.line } } },
         series: [{ type: "radar", data: [
           { name: "وضعیت فعلی", value: ds.map(d => d.score), areaStyle: { color: "rgba(47,123,255,.18)" }, lineStyle: { color: C.blue, width: 2 }, itemStyle: { color: C.blue }, symbolSize: 4 },
-          { name: "هدف انتخاب‌شده", value: ds.map(() => r.target.score), lineStyle: { color: C.gold, type: "dashed", width: 1.6 }, itemStyle: { color: C.gold }, symbol: "none" }] }]
+          ...(!group || r.target.source === "user" ? [{ name: "هدف انتخاب‌شده", value: ds.map(() => r.target.score), lineStyle: { color: C.gold, type: "dashed", width: 1.6 }, itemStyle: { color: C.gold }, symbol: "none" }] : [])] }]
       });
     },
     heatmap(r, compact) {
@@ -180,7 +180,7 @@
     if (!metrics.length) return "";
     const status = {observed: "مشاهده‌شده", conditional: "مشروط", insufficient: "اطلاعات ناکافی"};
     const missing = {dk: "نمی‌دانم", missing: "بی‌پاسخ", na: "نامرتبط اعلام‌شده", conflict: "ناسازگار"};
-    return `<section class="x-card"><h3>اعتبار شاخص‌های تصمیم</h3><p>بازه‌ها دامنهٔ پاسخ‌های ممکن‌اند. اطمینان مدل ${fa(result.confidence.value)} و پوشش کلی ${fa(result.confidence.completeness)}٪ است. ارزیابی تک‌نفره و خوداظهاری است.</p><p>${esc(result.erp.title)}</p><ul>${metrics.map(({name, reliability: a}) =>
+    return `<section class="x-card"><h3>اعتبار شاخص‌های تصمیم</h3><p>بازه‌ها دامنهٔ پاسخ‌های ممکن‌اند. اطمینان مدل ${fa(result.confidence.value)} و پوشش کلی ${fa(result.confidence.completeness)}٪ است. اعتبار آماری و تأیید میدانی سنجیده نشده‌اند. ارزیابی تک‌نفره و خوداظهاری است.</p><p>${esc(result.erp.title)}</p><ul>${metrics.map(({name, reliability: a}) =>
       `<li><b>${esc(name)}</b> · ${status[a.status]} · ${fa(a.evidence.valid)} از ${fa(a.evidence.applicable)} پاسخ معتبر${a.range ? ` · بازه ${fa(a.range.min)} تا ${fa(a.range.max)}` : ""}${a.unresolved.length ? `<ul>${a.unresolved.map(factor => `<li>${esc(factor.id)} · ${missing[factor.status]} · ${esc(factor.question)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul></section>`;
   }
   root.LX360Charts = { opts, tables, fa, esc, reliability, bandColor, C, FONT };

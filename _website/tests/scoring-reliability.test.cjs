@@ -21,7 +21,7 @@ test("complete high-readiness case preserves distinct necessity, readiness, and 
     const complete = scanAnswers(small, 5);
     const a = evaluateScan(small, complete);
     const b = evaluateScan(large, complete);
-    assert.equal(a.modelVersion, "0.2.0");
+    assert.equal(a.modelVersion, "0.2.1");
     assert.equal(a.indices.ERI.value, 100);
     assert.equal(a.indices.ERI.reliability.status, "observed");
     assert.equal(a.indices.ERI.reliability.evidence.weightedCoverage, 100);
@@ -104,7 +104,7 @@ test("Deep changes findings, timing and ownership with evidence and size", () =>
     assert.equal(a.evidenceSummary.counts.dk, 1);
     assert.equal(a.evidenceSummary.counts.na, 1);
     assert.ok(a.evidenceSummary.weightedCoverage < 100);
-    assert.notEqual(a.roadmap[0].window[1], b.roadmap[0].window[1]);
+    assert.deepEqual(a.roadmap[0].window, b.roadmap[0].window);
     assert.notEqual(a.roadmap[0].suggestedOwner, b.roadmap[0].suggestedOwner);
     assert.ok(!a.findings.some(item => item.id === "data"));
     const historical = structuredClone(base);
@@ -118,4 +118,40 @@ test("a rewritten Deep prompt cannot trigger an old question-specific rule", () 
         "DAT-D02": {text: "Another question with different semantics for the test.", weight: 2}}}).result;
     assert.ok(result.unrated.includes("DAT-D02"));
     assert.ok(!result.findings.some(item => item.id === "data"));
+});
+
+test("matched inputs isolate size from Scan readiness and from Deep action windows", () => {
+    const fixed = {...small, units: "1-3", branches: "1", monthlyOrders: "lt50"};
+    const responses = {...scanAnswers(fixed), "LEA-02": {dk: true}, "DAT-02": {v: 1}, "DAT-01": {v: 4}};
+    const sizes = ["1-9", "10-49", "50-199", "1000+"];
+    const results = sizes.map(employees => evaluateScan({...fixed, employees}, responses));
+    const baseline = results[0];
+    const answers = {...deepAnswers(fixed, baseline), "STC-D01": {v: 1}, "DAT-D02": {v: 1},
+        "RND-D02": {v: 1}, "BPM-D03": {v: 1}, "RSK-D02": {v: 1}, "PRO-D02": {v: 1}};
+    const deep = sizes.map((employees, i) => deepScores({...fixed, employees}, answers, results[i]));
+    for (const [i, report] of results.entries()) {
+        assert.equal(report.indices.ERI.value, baseline.indices.ERI.value);
+        assert.equal(report.indices.ARI.value, baseline.indices.ARI.value);
+        assert.deepEqual(report.roadmap.map(a => [a.phase, a.priority, a.window]),
+            baseline.roadmap.map(a => [a.phase, a.priority, a.window]));
+        assert.deepEqual(deep[i].roadmap.map(a => [a.id, a.phase, a.window, a.directionCode]),
+            deep[0].roadmap.map(a => [a.id, a.phase, a.window, a.directionCode]));
+    }
+    assert.ok(results.at(-1).indices.ENI.value > baseline.indices.ENI.value);
+    assert.ok(baseline.roadmap.some(a => a.priority !== "P0"));
+    assert.ok(baseline.roadmap.every(a => a.owner.includes("مالک کسب‌وکار") && a.kpiSpec.direction === "increase"));
+    assert.equal(new Set(baseline.radarGroups.flatMap(group => group.domains)).size, 20);
+    const plan = deep[0];
+    assert.deepEqual(new Set(plan.roadmap.map(action => action.phase)), new Set(["diagnosis", "pilot", "rollout", "sustain"]));
+    assert.equal(plan.roadmap.find(action => action.findingId === "data").directionCode, "decrease");
+    assert.equal(plan.roadmap.find(action => action.findingId === "engineering").directionCode, "increase");
+    assert.ok(plan.roadmap.find(action => action.findingId === "data").formula.startsWith("صورت:"));
+    for (const edge of plan.dependencyGraph.edges) {
+        assert.equal(edge.status, "hypothesis");
+        assert.ok(plan.dependencyGraph.nodes.some(node => node.id === edge.source));
+        assert.ok(plan.dependencyGraph.nodes.some(node => node.id === edge.target));
+    }
+    const candidates = plan.decisionReview.compatibility.areas.flatMap(area => area.candidates);
+    assert.ok(candidates.some(capability => capability.assessment === "registry_verified"));
+    assert.ok(candidates.every(capability => capability.assessment));
 });

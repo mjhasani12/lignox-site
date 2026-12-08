@@ -6,14 +6,14 @@
   const DATA = "/assets/v2/360/data/";
   const view = document.getElementById("view");
   const SEC_PER_Q = 15;
-  let bank, registry, config, legacyConfig, state, charts = [];
+  let bank, registry, config, priorConfig, legacyConfig, state, charts = [];
 
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
   const save = () => { try { if (state && state.demo) sessionStorage.setItem("lx360.demo", JSON.stringify(state)); else localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ } };
   const fresh = () => ({ v: 1, assessmentId: LX.newAssessmentId(), createdAt: new Date().toISOString(), intake: {}, answers: {}, current: null, completedAt: null, lead: {} });
 
-  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", "model-config.v2.json", "model-config.v1.json"].map(f => fetch(DATA + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
-    .then(([b, r, c, legacy]) => { bank = b; registry = r; config = c; legacyConfig = legacy; init(); })
+  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", "model-config.v3.json", "model-config.v2.json", "model-config.v1.json"].map(f => fetch(DATA + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
+    .then(([b, r, c, prior, legacy]) => { bank = b; registry = r; config = c; priorConfig = prior; legacyConfig = legacy; init(); })
     .catch(() => { view.innerHTML = `<div class="x-card"><p>بارگذاری مدل ارزیابی ممکن نشد. اتصال اینترنت را بررسی کنید و صفحه را دوباره باز کنید.</p></div>`; });
 
   function init() {
@@ -142,7 +142,7 @@
   }
 
   /* ---------------- results ---------------- */
-  function compute() { return LX.computeAll(bank, registry, state.completedAt && !state.modelVersion ? legacyConfig : config, state.intake, state.answers, { contactConsent: !!(state.lead && state.lead.contact) }); }
+  function compute() { return LX.computeAll(bank, registry, state.completedAt && !state.modelVersion ? legacyConfig : state.modelVersion === "0.2.0" ? priorConfig : config, state.intake, state.answers, { contactConsent: !!(state.lead && state.lead.contact) }); }
   const STLABEL = { ok: "", insufficient: "اطلاعات ناکافی", "not-applicable": "موضوعیت ندارد", "multi-respondent-only": "فقط در ارزیابی چندپاسخ‌دهنده" };
   function tile(i, sub) {
     const v = i.value;
@@ -173,7 +173,7 @@
       ${r.criticalIssues.length ? `<div class="x-crit"><b>عارضه‌های بحرانی (فارغ از میانگین‌ها):</b><ul>${r.criticalIssues.map(c => `<li>${esc(c.domainName)}: ${esc(c.text)} — <i>${esc(c.answer)}</i></li>`).join("")}</ul></div>` : ""}</div>
     <h3 class="x-h3">داشبورد تحلیلی</h3>
     <div class="x-charts">
-      ${chartBox("c-radar", "نمودار راداری حوزه‌ها", "وضعیت فعلی در برابر سطح هدفی که انتخاب کردید", CH.tables.domains(r), true)}
+      ${r.radarGroups ? r.radarGroups.filter(group => CH.opts.radar(r, true, group)).map(group => chartBox("c-radar-" + group.id, group.name, "", null, true)).join("") : chartBox("c-radar", "نمودار راداری حوزه‌ها", "وضعیت فعلی در برابر سطح هدفی که انتخاب کردید", CH.tables.domains(r), true)}
       ${chartBox("c-heat", "نقشه حرارتی سلامت سازمان", "حوزه‌ها × ابعاد (تعریف، اندازه‌گیری، اجرا، بهبود)؛ «—» یعنی سؤالی در این بعد پرسیده نشده", CH.tables.heatmap(r), true)}
       ${chartBox("c-gap", "تحلیل شکاف", `فاصله هر حوزه تا هدف ${fa(r.target.score)}`, null, true)}
       ${chartBox("c-mat", "سطح بلوغ سازمانی", r.maturity.level ? `سطح فعلی: ${fa(r.maturity.level)} — ${esc(r.maturity.name)}` : "اطلاعات ناکافی")}
@@ -214,7 +214,7 @@
       <div class="actions"><a class="btn btn-ghost" href="/consulting/">آشنایی با خدمات مشاوره</a></div></div>` : ""}
     <div class="x-card"><p class="kicker">نقشه راه اولیه</p><h3>اقدامات پیشنهادی بر اساس افق زمانی</h3>
       <div class="table-wrap"><table class="rt"><thead><tr><th>افق</th><th>اقدام</th><th>نوع</th><th>اولویت</th><th>مسئول پیشنهادی</th><th>KPI</th></tr></thead><tbody>
-      ${r.roadmap.slice(0, 18).map(x => `<tr><td>${esc(x.horizon)}</td><td>${esc(x.title)}</td><td>${esc(typeLabels[x.type] || x.type)}</td><td class="mono">${x.priority}</td><td>${esc(x.owner)}</td><td>${esc(x.kpi)}</td></tr>`).join("")}</tbody></table></div>
+      ${r.roadmap.slice(0, 18).map(x => `<tr><td>${esc(x.horizon)}</td><td>${esc(x.title)}</td><td>${esc(x.stageLabel || typeLabels[x.type] || x.type)}</td><td class="mono">${x.priority}</td><td>${esc(x.owner)}</td><td>${esc(x.kpi)}</td></tr>`).join("")}</tbody></table></div>
       <p class="x-hint">نقشه راه فقط شامل خرید نرم‌افزار نیست؛ اقدامات مدیریتی و فرایندی معمولاً مقدم‌اند. هزینه و زمان دقیق نیازمند اطلاعات بیشتر است.</p></div>
     ${leadForm(r)}
     <p class="disclaimer">${esc(r.label)}. تمام نمودارها فقط از پاسخ‌های همین ارزیابی ساخته شده‌اند. ریشه‌ها فرضیه‌اند، نه علت قطعی.</p>`;
@@ -229,7 +229,7 @@
   }
   function drawCharts(r, typeLabels) {
     const compact = innerWidth < 640;
-    const map = { "c-radar": CH.opts.radar(r, compact), "c-heat": CH.opts.heatmap(r, compact), "c-gap": CH.opts.gap(r, compact), "c-mat": CH.opts.maturity(r), "c-erp": CH.opts.erpMatrix(r),
+    const map = { ...Object.fromEntries((r.radarGroups || []).map(group => ["c-radar-" + group.id, CH.opts.radar(r, compact, group)])), "c-radar": CH.opts.radar(r, compact), "c-heat": CH.opts.heatmap(r, compact), "c-gap": CH.opts.gap(r, compact), "c-mat": CH.opts.maturity(r), "c-erp": CH.opts.erpMatrix(r),
       "c-conf": CH.opts.confidence(r), "c-pareto": CH.opts.pareto(r), "c-iu": CH.opts.impactUrgency(r), "c-sol": CH.opts.solutions(r, typeLabels), "c-alt": CH.opts.alternatives(r), "c-fit": CH.opts.fit(r, compact) };
     Promise.all([loadEcharts(), document.fonts ? document.fonts.ready : Promise.resolve()]).then(() => {
       Object.entries(map).forEach(([id, o]) => {

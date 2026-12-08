@@ -37,3 +37,5 @@ Run python _website/run_tests.py for all regressions against disposable PostgreS
 Do not treat synthetic routing success as field validation. Missing evidence and new activity types do not qualify for installation recommendation. Finish the HARK_HANDOFF.md package only after the remaining acceptance checks.
 
 Freeze delivered. Do not start additional scope automatically. Use HARK_HANDOFF.md and BACKLOG.md after the next explicit instruction.
+
+Current handoff uses lignox-360-v0.2.1. Use HARK_HANDOFF.md, PRODUCTION_RUNBOOK.md and GO_LIVE_CHECKLIST.md. The previous visual previews remain historical.

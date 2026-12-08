@@ -1,0 +1,27 @@
+{
+	admin off
+	email {$WEBSITE_ACME_EMAIL}
+}
+
+{$WEBSITE_REDIRECT_HOSTNAME} {
+	redir https://{$WEBSITE_HOSTNAME}{uri} permanent
+}
+
+{$WEBSITE_HOSTNAME} {
+	request_body {
+		max_size 6MB
+	}
+	header {
+		Strict-Transport-Security "max-age=3600"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+	@backend path /api/* /account /account/* /report-charts/* /openapi.json
+	handle @backend {
+		reverse_proxy api:8000
+	}
+	handle {
+		root * /srv/site
+		file_server
+	}
+}

@@ -1,0 +1,58 @@
+# Override compose.yaml only on the approved website host.
+x-website-release: &website-release
+  image: lignox-website-runtime:${WEBSITE_RELEASE_TAG:?Set the frozen release SHA}
+  build: !reset null
+
+services:
+  db:
+    image: ${WEBSITE_POSTGRES_IMAGE:?Set the approved PostgreSQL 16 image digest}
+    restart: unless-stopped
+  migrate:
+    <<: *website-release
+    environment:
+      WEBSITE_DATABASE_URL: ${WEBSITE_MIGRATION_DATABASE_URL:?Set the website migration database URL}
+      WEBSITE_RUNTIME_PASSWORD: ${WEBSITE_RUNTIME_PASSWORD:?Set a unique website runtime password}
+  api:
+    <<: *website-release
+    environment:
+      WEBSITE_ENV: production
+      WEBSITE_MFA_KEYS: ${WEBSITE_MFA_KEYS:?Set the administrator MFA encryption key}
+      FORWARDED_ALLOW_IPS: ${WEBSITE_INGRESS_IP:-172.30.57.10}
+      WEBSITE_NARRATIVE_URL: ""
+      WEBSITE_NARRATIVE_TOKEN: ""
+    ports: !reset []
+    restart: unless-stopped
+  mail:
+    <<: *website-release
+    environment:
+      WEBSITE_ENV: production
+      WEBSITE_SMTP_HOST: ${WEBSITE_SMTP_HOST:?Set the STARTTLS server}
+      WEBSITE_SMTP_FROM: ${WEBSITE_SMTP_FROM:?Set the verified sender}
+      WEBSITE_MAIL_KEYS: ${WEBSITE_MAIL_KEYS:?Set the transactional mail encryption key}
+  ingress:
+    image: ${WEBSITE_CADDY_IMAGE:?Set the approved Caddy image digest}
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      WEBSITE_HOSTNAME: ${WEBSITE_HOSTNAME:?Set the approved primary domain}
+      WEBSITE_REDIRECT_HOSTNAME: ${WEBSITE_REDIRECT_HOSTNAME:?Set the approved redirect hostname}
+      WEBSITE_ACME_EMAIL: ${WEBSITE_ACME_EMAIL:?Set the certificate operations contact}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./_ops/Caddyfile.production:/etc/caddy/Caddyfile:ro
+      - ${WEBSITE_PUBLIC_DIR:?Set the reviewed static release directory}:/srv/site:ro
+      - website_production_tls:/data
+    networks:
+      default:
+        ipv4_address: ${WEBSITE_INGRESS_IP:-172.30.57.10}
+    restart: unless-stopped
+volumes:
+  website_production_tls:
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${WEBSITE_DOCKER_SUBNET:-172.30.57.0/24}

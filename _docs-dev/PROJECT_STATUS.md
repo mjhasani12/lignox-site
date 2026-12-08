@@ -37,3 +37,5 @@ Local integrated Staging and refreshed dependency audit are validated. External 
 Privacy controls and expanded industrial routing tested. Next verify staging use with split database privileges and finish remaining workflow/field-validation gates. No final handoff issued.
 
 Scope frozen. Ready for Hark on an isolated local Staging environment; release and field validation pending. See HARK_HANDOFF.md and BACKLOG.md. No autonomous development after handoff.
+
+360 v0.2.1 scoring and report contract frozen. Ready for Hark and isolated local Staging. Production runbook, templates and owner Go-Live checklist are available. Remote Staging, external SMTP, independent field validation and owner cutover approval are pending.

@@ -433,7 +433,7 @@ def scan_state(row, snapshot=None):
              "guest": row["account_id"] is None, "questions": []}
     if row["result"] is None:
         snapshot = snapshot or evaluate(row["intake"], row["answers"])
-        if row["fingerprint"] not in (snapshot["model"], snapshot.get("previousModel")):
+        if row["fingerprint"] not in (snapshot["model"], *snapshot.get("previousModels", [])):
             raise HTTPException(409, "model_version_unavailable")
         state["questions"] = snapshot["questions"]
     return state

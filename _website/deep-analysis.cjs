@@ -1,5 +1,7 @@
 "use strict";
 
+const { PHASES, accountableOwner, capabilityAssessment } = require("../assets/v2/360/engine.js");
+
 // A rule is attached to one question. Several rules may support one actionable issue.
 const rules = {
     "STR-D01": ["governance", "اهداف کلان به اهداف قابل سنجش واحدها ترجمه نشده‌اند."],
@@ -89,6 +91,16 @@ const issues = {
 
 const immediateControls = new Set(["ITS-D01", "RSK-D01", "QUA-D03"]);
 
+// Calendar windows are for the written scope. Confirm effort and prerequisites with its owner.
+const delivery = {
+    governance: ["diagnosis", 7], access: ["diagnosis", 7], quality: ["pilot", 21],
+    feedback: ["pilot", 21], materials: ["pilot", 21], data: ["pilot", 30],
+    process: ["pilot", 30], delivery: ["pilot", 45], cost: ["pilot", 30], ai: ["diagnosis", 14],
+    engineering: ["rollout", 60], supply: ["rollout", 60], skills: ["rollout", 45],
+    market: ["pilot", 30], planning: ["pilot", 30], exposure: ["sustain", 60], continuity: ["sustain", 90]
+};
+const lowerIsBetter = new Set(["governance", "data", "process", "supply", "quality", "continuity"]);
+
 function analyze(evidence, intake) {
     const groups = new Map();
     for (const row of evidence) {
@@ -117,34 +129,44 @@ function analyze(evidence, intake) {
     const links = findings.flatMap(item => issues[item.id][9].filter(id => groups.has(id))
         .map(from => ({from, to: item.id, status: "hypothesis", text:
             "بررسی کنید آیا «" + issues[from][0] + "» پیش‌نیاز رفع «" + item.title + "» است."})));
-    const windows = [0, 30, 90, 180, 365];
-    const small = ["1-9", "10-49"].includes(intake.employees);
-    const complex = ["200-999", "1000+"].includes(intake.employees) || intake.branches === "4+" || intake.units === "8+";
     const planned = new Map();
     function schedule(item) {
         if (planned.has(item.id)) return planned.get(item.id);
-        const [, , , title, deliverable, kpi, formula, owner, type, prerequisites] = issues[item.id];
+        const [, , , title, deliverable, kpi, formula, owner, , prerequisites] = issues[item.id];
+        const [phase, duration] = delivery[item.id];
         const prior = prerequisites.filter(id => groups.has(id)).map(id => schedule(findings.find(issue => issue.id === id)));
-        // Conditional consolidation windows, with immediate P0 validation outside the implementation calendar.
-        const requested = type === "quick" ? 1 : complex ? 3 : 2;
-        const finish = Math.min(4, Math.max(requested, ...prior.map(action => action.finish + 1)));
-        const start = Math.max(type === "quick" ? 0 : finish - 1, ...prior.map(action => action.finish));
-        const window = start < finish ? [windows[start], windows[finish]] : null;
-        const action = {id: "D-" + item.id, findingId: item.id, title, deliverable, kpi, formula,
-            priority: item.priority, finish, window, horizon: window ? "تا روز " + window[1] : "پس از پیش‌نیاز؛ زمان تعیین شود",
-            suggestedOwner: small ? "مدیر یا مالک کسب‌وکار با " + owner : owner + " با تأیید حامی پروژه",
+        const start = Math.max(0, ...prior.map(action => action.window[1]));
+        const window = [start, start + duration];
+        const direction = lowerIsBetter.has(item.id) ? "decrease" : "increase";
+        const ratio = formula.split(" ÷ ");
+        const renderedFormula = ratio.length === 2 ? "صورت: " + ratio[0] + "؛ مخرج: "
+            + ratio[1].replace(" × ۱۰۰", "") + "؛ نسبت را در ۱۰۰ ضرب کنید." : formula;
+        const action = {id: "D-" + item.id, findingId: item.id, title, deliverable, kpi, formula: renderedFormula,
+            priority: item.priority, phase, stageLabel: PHASES[phase], duration, window,
+            horizon: "روز " + window[0] + " تا " + window[1],
+            suggestedOwner: accountableOwner(intake, owner, item.domain),
             dependsOn: prior.length ? prior.map(link => link.id).join("، ") : null,
-            baseline: null, target: null, direction: /زمان|مغایرت|عدم انطباق/.test(kpi) ? "کاهش نسبت به خط مبنای معتبر" : "بهبود نسبت به خط مبنای معتبر",
-            measurement: "نمونه، بازه و منبع یکسان را در خط مبنا و پایان بازه ثبت کنید.",
+            dependencyIds: prior.map(link => link.id),
+            gate: phase === "rollout" ? "پذیرش اجرای آزمایشی، منابع مصوب و تأیید مالک فرایند"
+                : phase === "sustain" ? "تأیید اجرای کنترل و تعیین تناوب پایش" : "تأیید دامنه و دسترسی به نمونه",
+            baseline: null, target: null, directionCode: direction,
+            direction: direction === "decrease" ? "کاهش نسبت به خط مبنای معتبر" : "افزایش نسبت به خط مبنای معتبر",
+            measurement: "نمونه، بازه و منبع یکسان را در خط مبنا و پایان بازه ثبت کنید. اگر تعداد نمونه صفر است، مقدار نرخ گزارش نشود.",
             successCriterion: "تحویل‌دادنی با مالک تأیید و KPI پس از ثبت خط مبنا با هدف توافق‌شده مقایسه شود."};
         planned.set(item.id, action);
         return action;
     }
-    const roadmap = findings.map(schedule).map(({finish, ...action}) => action);
+    const roadmap = findings.map(schedule);
+    const dependencyGraph = {
+        status: "hypotheses",
+        nodes: findings.map(item => ({id: item.id, label: item.title, domain: item.domain, priority: item.priority,
+            evidenceIds: item.supportingEvidence.map(row => row.id)})),
+        edges: links.map(link => ({source: link.from, target: link.to, status: link.status, label: link.text}))
+    };
     const unrated = evidence.filter(row => row.status === "valid" && row.value < 50 && (!rules[row.id] || !row.semanticRuleEligible)).map(row => row.id);
-    return {findings, roadmap, links, unrated, capacity: {
-        status: "conditional", small, complex, availableCapacity: null,
-        note: "بازه‌ها پیشنهادی‌اند. ساعت تیم، بودجه و تقویم اجرایی ثبت نشده است؛ ظرفیت و وابستگی‌ها را پیش از تعهد تأیید کنید."
+    return {findings, roadmap, links, dependencyGraph, unrated, capacity: {
+        status: "conditional", availableCapacity: null,
+        note: "بازه‌ها از دامنه و پیش‌نیاز اقدام می‌آیند. ساعت تیم، بودجه و تقویم اجرایی ثبت نشده است؛ زمان و ظرفیت را پیش از تعهد تأیید کنید."
     }};
 }
 // These questions probe related operational conditions. They do not replace Scan answers.
@@ -156,7 +178,7 @@ const issueNeeds = {data: "management_reporting", process: "process_workflow", m
     supply: "purchasing_mrp", delivery: "production_planning", quality: "quality_mgmt", feedback: "customer_service",
     engineering: "product_data", cost: "accounting_finance", market: "crm_marketing"};
 
-function reviewScan(scan, evidence, findings, registry) {
+function reviewScan(scan, evidence, findings, registry, intake) {
     const byId = new Map(evidence.map(row => [row.id, row]));
     const reviews = {};
     for (const [dimension, ids] of Object.entries(reviewFactors)) {
@@ -186,7 +208,10 @@ function reviewScan(scan, evidence, findings, registry) {
         const item = registry.needAreas[id];
         const listed = item.capabilities.map(key => capabilities.get(key)).filter(Boolean);
         const best = Math.max(0, ...listed.map(capability => registry.statusFactors[capability.status] || 0));
-        return {id, name: item.name, coverage: Math.round(100 * best), evidence: fromDeep.get(id) || [],
+        const candidates = listed.map(capability => ({id: capability.id, name: capability.name, status: capability.status,
+            statusLabel: registry.statusLabels[capability.status], limitation: capability.limitations, prerequisites: capability.prerequisites,
+            assessment: capabilityAssessment(capability, intake)}));
+        return {id, name: item.name, coverage: Math.round(100 * best), evidence: fromDeep.get(id) || [], candidates,
             limitations: listed.filter(capability => (registry.statusFactors[capability.status] || 0) === best)
                 .map(capability => capability.limitations).filter(Boolean)};
     });
