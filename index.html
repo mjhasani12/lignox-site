@@ -824,9 +824,18 @@ body{font-size:16px}
 </div>
 <div class="hero-stage" id="stage">
 <div class="lx-preview">
-<div class="lx-preview-top"><span id="lx-hero-caption">داشبورد مدیریت تولید</span><span class="lx-preview-label"><i aria-hidden="true"></i>محیط محصول</span></div>
+<div class="lx-orbit" aria-hidden="true">
+<svg viewBox="0 0 760 510" fill="none" focusable="false">
+<path class="lx-orbit-guide" d="M22 164H105L170 99H281L322 58H557L621 122H736M38 351H155L212 408H338L377 447H583L659 371H742M382 28V73M382 433V483"/>
+<path class="lx-orbit-signal" pathLength="100" d="M22 164H105L170 99H281L322 58H557L621 122H736"/>
+<path class="lx-orbit-signal lx-orbit-return" pathLength="100" d="M38 351H155L212 408H338L377 447H583L659 371H742"/>
+<circle cx="105" cy="164" r="4"/><circle cx="322" cy="58" r="4"/><circle cx="621" cy="122" r="4"/>
+<circle cx="155" cy="351" r="4"/><circle cx="377" cy="447" r="4"/><circle cx="659" cy="371" r="4"/>
+</svg>
+</div>
+<div class="lx-preview-top"><span id="lx-hero-caption">تحلیل بهره‌وری تولید</span><span class="lx-preview-label"><i aria-hidden="true"></i>محیط محصول</span></div>
 <div class="device" id="device">
-<picture><img src="/assets/app/dark-dashboard.webp" srcset="/assets/app/dark-dashboard-800.webp 800w, /assets/app/dark-dashboard.webp 1600w" sizes="(max-width: 760px) calc(100vw - 64px), (max-width: 1020px) 750px, 620px" width="1600" height="1000" alt="داشبورد مدیریت تولید در محیط تیره با نمونه‌های نمایشی وضعیت و پیشرفت سفارش" fetchpriority="high" /></picture>
+<picture><img src="/assets/design-v3/vision-current.webp" width="983" height="607" alt="نمای تحلیل بهره‌وری در محیط جدید لیگنوکس" fetchpriority="high" /></picture>
 </div>
 <div class="lx-hero-controls" aria-label="نماهای محصول">
 <button type="button" aria-pressed="true" data-preview="vision">VISION</button>
@@ -834,7 +843,7 @@ body{font-size:16px}
 <button type="button" aria-pressed="false" data-preview="plan">PLAN</button>
 <button type="button" aria-pressed="false" data-preview="ai">AI</button>
 </div>
-<p class="lx-preview-note">تصویر نرم‌افزار با داده‌های نمایشی</p>
+<p class="lx-preview-note" id="lx-hero-source">محیط جدید در ویدئوی معرفی LignoX؛ اطلاعات عملیاتی پوشانده شده‌اند.</p>
 </div>
 </div>
 </div>

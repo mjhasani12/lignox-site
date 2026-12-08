@@ -1,15 +1,22 @@
 (() => {
   "use strict";
   const previews = {
-    vision: ["داشبورد مدیریت تولید", "", "تصویر داشبورد مدیریت تولید لیگنوکس"],
+    vision: ["تحلیل بهره‌وری تولید", "", "نمای تحلیل بهره‌وری در محیط جدید لیگنوکس"],
     flow: ["صف کار و کنترل ایستگاه‌ها", "/assets/app/mes-800.webp", "تصویر کنترل ایستگاه‌های تولید"],
-    plan: ["برنامه‌ریزی ظرفیت", "/assets/app/aps-800.webp", "تصویر برنامه‌ریزی ظرفیت تولید"],
+    plan: ["برنامه‌ریزی ظرفیت", "/assets/design-v3/plan-current.webp", "نمودار گانت برنامه‌ریزی ظرفیت در محیط جدید"],
     ai: ["دستیار هوشمند", "/assets/app/ai-800.webp", "تصویر دستیار هوشمند در نرم‌افزار"]
   };
   const picture = document.querySelector("#device picture");
   const original = picture.cloneNode(true);
   const buttons = [...document.querySelectorAll("[data-preview]")];
   const caption = document.querySelector("#lx-hero-caption");
+  const source = document.querySelector("#lx-hero-source");
+  const stage = caption.closest(".lx-preview");
+  function signal() {
+    stage.classList.remove("is-signalling");
+    requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add("is-signalling")));
+  }
+  signal();
   buttons.forEach(button => button.addEventListener("click", () => {
     const [label, url, alt] = previews[button.dataset.preview];
     const current = document.querySelector("#device picture");
@@ -25,6 +32,10 @@
     }
     current.replaceWith(replacement);
     caption.textContent = label;
+    source.textContent = button.dataset.preview === "vision" || button.dataset.preview === "plan"
+      ? "محیط جدید در ویدئوی معرفی LignoX؛ اطلاعات عملیاتی پوشانده شده‌اند."
+      : "تصویر مرجع از نسخهٔ قبلی با داده‌های نمایشی.";
+    signal();
     buttons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
   }));
 

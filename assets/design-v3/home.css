@@ -188,3 +188,26 @@
   align-items: center;
   padding-inline: 5px;
 }
+
+/* Gold signal paths frame the product and replay briefly when a view changes. */
+.lx-preview { position: relative; isolation: isolate; }
+.lx-orbit {
+  position: absolute; z-index: -1; pointer-events: none; inset: -10% -9%;
+  display: grid; align-items: center; color: var(--lx-gold);
+  opacity: .7;
+}
+.lx-orbit svg { inline-size: 100%; overflow: visible; }
+.lx-orbit-guide { stroke: currentColor; stroke-width: 1.2; opacity: .45; }
+.lx-orbit circle { fill: currentColor; opacity: .6; }
+.lx-orbit-signal { stroke: currentColor; stroke-width: 2; stroke-dasharray: 9 91; stroke-dashoffset: 100; opacity: 0; }
+.lx-preview.is-signalling .lx-orbit-signal { animation: lx-orbit-travel 1.65s ease-out both; }
+.lx-preview.is-signalling .lx-orbit-return { animation-delay: .14s; animation-direction: reverse; }
+@keyframes lx-orbit-travel {
+  0% { opacity: 0; stroke-dashoffset: 100; }
+  18%, 72% { opacity: .95; }
+  100% { opacity: 0; stroke-dashoffset: 4; }
+}
+@media (max-width: 620px) { .lx-orbit { inset-inline: -1.5%; opacity: .46; } }
+@media (prefers-reduced-motion: reduce) {
+  .lx-preview.is-signalling .lx-orbit-signal { animation: none; }
+}
