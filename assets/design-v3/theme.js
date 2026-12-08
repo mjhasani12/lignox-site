@@ -1,12 +1,11 @@
 (() => {
   const root = document.documentElement;
-  const preference = window.matchMedia("(prefers-color-scheme: light)");
   let choice;
   try { choice = localStorage.getItem("lignox.theme.v3"); } catch {}
   if (!["light", "dark"].includes(choice)) choice = null;
 
   function sync() {
-    const light = (choice || (preference.matches ? "light" : "dark")) === "light";
+    const light = choice === "light";
     root.dataset.lxTheme = light ? "light" : "dark";
     document.querySelectorAll("[data-lx-theme-toggle]").forEach(button => {
       button.textContent = light ? "پوستهٔ تیره" : "پوستهٔ روشن";
@@ -23,6 +22,5 @@
     sync();
   });
   document.addEventListener("DOMContentLoaded", sync, {once: true});
-  preference.addEventListener("change", sync);
   sync();
 })();

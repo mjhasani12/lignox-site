@@ -40,240 +40,243 @@
 
 <script type="application/ld+json">
 {
- "@context": "https://schema.org",
- "@graph": [
-  {
-   "@type": "Organization",
-   "@id": "https://lignox.ir/#organization",
-   "name": "LignoX",
-   "url": "https://lignox.ir/",
-   "logo": {
-    "@type": "ImageObject",
-    "url": "https://lignox.ir/assets/img/logo.jpg?v=2",
-    "width": 1200,
-    "height": 423
-   },
-   "description": "سیستم‌عامل تولید برای صنعت مبلمان",
-   "founder": {
-    "@id": "https://lignox.ir/#founder"
-   },
-   "contactPoint": {
-    "@type": "ContactPoint",
-    "telephone": "+98-937-919-6117",
-    "contactType": "sales",
-    "availableLanguage": [
-     "fa"
-    ]
-   },
-   "alternateName": [
-    "لیگنوکس",
-    "لیگنواکس",
-    "لیگنو ایکس",
-    "Lignox"
-   ]
-  },
-  {
-   "@type": "Person",
-   "@id": "https://lignox.ir/#founder",
-   "name": "محمدجواد حسنی",
-   "alternateName": "Mohammad Javad Hassani",
-   "jobTitle": "Founder & Product Architect",
-   "worksFor": {
-    "@id": "https://lignox.ir/#organization"
-   },
-   "sameAs": [
-    "https://www.linkedin.com/in/mjhasani12/",
-    "https://instagram.com/mjhasani12"
-   ]
-  },
-  {
-   "@type": "WebSite",
-   "@id": "https://lignox.ir/#website",
-   "url": "https://lignox.ir/",
-   "name": "LignoX",
-   "inLanguage": "fa-IR",
-   "publisher": {
-    "@id": "https://lignox.ir/#organization"
-   },
-   "alternateName": [
-    "لیگنوکس",
-    "لیگنواکس",
-    "لیگنو ایکس",
-    "Lignox"
-   ]
-  },
-  {
-   "@type": "WebPage",
-   "@id": "https://lignox.ir/#webpage",
-   "url": "https://lignox.ir/",
-   "name": "LignoX (لیگنوکس) | هوشمندی سازمانی فراتر از ERP؛ نرم‌افزار مدیریت تولید مبلمان",
-   "description": "LignoX (لیگنوکس / لیگنواکس) پلتفرمی در حال توسعه برای هوشمندی سازمانی است؛ با ریشه در مدیریت تولید مبلمان: سفارش، برنامه‌ریزی ظرفیت (APS)، کنترل تولید (MES)، مواد و انبار (MRP)، داشبورد مدیریتی، دستیار هوشمند و عارضه‌یابی رایگان LignoX 360.",
-   "inLanguage": "fa-IR",
-   "isPartOf": {
-    "@id": "https://lignox.ir/#website"
-   },
-   "about": {
-    "@id": "https://lignox.ir/#software"
-   },
-   "primaryImageOfPage": "https://lignox.ir/assets/og-image.jpg?v=2"
-  },
-  {
-   "@type": "SoftwareApplication",
-   "@id": "https://lignox.ir/#software",
-   "name": "LignoX",
-   "url": "https://lignox.ir/",
-   "applicationCategory": "BusinessApplication",
-   "applicationSubCategory": "Manufacturing Operations: production planning (APS), execution (MES), factory intelligence",
-   "operatingSystem": "Web",
-   "inLanguage": "fa",
-   "description": "سیستم مدیریت و کنترل تولید برای کارخانه‌های مبلمان؛ سفارش، برنامه‌ریزی ظرفیت، اجرای تولید، مواد و انبار، فرآیندها، داشبورد مدیریتی و دستیار هوش مصنوعی در یک سیستم.",
-   "featureList": [
-    "برنامه‌ریزی ظرفیت و تاریخ تحویل محاسبه‌شده (APS)",
-    "اجرای تولید و صف ایستگاه‌ها (MES)",
-    "ترمینال لمسی سالن تولید و اسکن QR",
-    "نیازمندی مواد (MRP) و لیست خرید",
-    "انبار اسکلت و انبار محصول تکمیل‌شده",
-    "طراحی فرآیند بر پایه BPMN",
-    "داشبورد اجرایی و هوش کارخانه",
-    "دستیار LignoX AI با تأیید انسانی",
-    "سطح دسترسی نقش‌محور",
-    "رابط فارسی و تقویم شمسی"
-   ],
-   "screenshot": [
-    "https://lignox.ir/assets/p7/dash-overview-2400.webp",
-    "https://lignox.ir/assets/p7/dash-charts-2400.webp",
-    "https://lignox.ir/assets/p7/search-scene-2400.webp",
-    "https://lignox.ir/assets/p7/tt-panel-960.webp"
-   ],
-   "publisher": {
-    "@id": "https://lignox.ir/#organization"
-   },
-   "alternateName": [
-    "لیگنوکس",
-    "لیگنواکس",
-    "لیگنو ایکس",
-    "Lignox"
-   ]
-  },
-  {
-   "@type": "FAQPage",
-   "@id": "https://lignox.ir/#faq",
-   "mainEntity": [
+  "@context": "https://schema.org",
+  "@graph": [
     {
-     "@type": "Question",
-     "name": "LignoX دقیقاً چه کاری انجام می‌دهد؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "LignoX سیستم مدیریت و کنترل تولید برای کارخانه‌های مبلمان است. سفارش‌ها، مسیر تولید هر محصول، برنامه‌ریزی ظرفیت و تاریخ تحویل (APS)، اجرای تولید در ایستگاه‌ها (MES)، نیازمندی مواد و انبار، فرآیندهای سازمانی، داشبورد مدیریتی و دستیار هوش مصنوعی را در یک سیستم واحد به هم وصل می‌کند."
-     }
+      "@type": "Organization",
+      "@id": "https://lignox.ir/#organization",
+      "name": "LignoX",
+      "url": "https://lignox.ir/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://lignox.ir/assets/img/logo.jpg?v=2",
+        "width": 1200,
+        "height": 423
+      },
+      "description": "سیستم‌عامل تولید برای صنعت مبلمان",
+      "founder": {
+        "@id": "https://lignox.ir/#founder"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+98-937-919-6117",
+        "contactType": "sales",
+        "availableLanguage": [
+          "fa"
+        ]
+      },
+      "alternateName": [
+        "لیگنوکس",
+        "لیگنواکس",
+        "لیگنو ایکس",
+        "Lignox"
+      ],
+      "sameAs": [
+        "https://www.youtube.com/@LignoXOfficial"
+      ]
     },
     {
-     "@type": "Question",
-     "name": "LignoX برای چه کارخانه‌هایی مناسب است؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "برای کارخانه‌های مبلمان با تولید سفارش‌محور و چندمرحله‌ای؛ جایی که یک سفارش از برش، اسکلت‌سازی، رنگ، رویه‌کوبی و مونتاژ عبور می‌کند و هماهنگی میان این مراحل، ظرفیت ایستگاه‌ها و تأمین مواد مسئله روزانه است."
-     }
+      "@type": "Person",
+      "@id": "https://lignox.ir/#founder",
+      "name": "محمدجواد حسنی",
+      "alternateName": "Mohammad Javad Hassani",
+      "jobTitle": "Founder & Product Architect",
+      "worksFor": {
+        "@id": "https://lignox.ir/#organization"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/mjhasani12/",
+        "https://instagram.com/mjhasani12"
+      ]
     },
     {
-     "@type": "Question",
-     "name": "LignoX چه تفاوتی با ERP دارد؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "ERPها معمولاً بر حسابداری، مالی و فرآیندهای عمومی سازمان تمرکز دارند. LignoX روی خود عملیات تولید تمرکز دارد: ظرفیت ایستگاه‌ها، تاریخ تحویل محاسبه‌شده، صف و وضعیت هر کار در سالن، وابستگی مراحل، کمبود مواد و گلوگاه‌ها. LignoX ماژول حسابداری یا مالی ندارد."
-     }
+      "@type": "WebSite",
+      "@id": "https://lignox.ir/#website",
+      "url": "https://lignox.ir/",
+      "name": "LignoX",
+      "inLanguage": "fa-IR",
+      "publisher": {
+        "@id": "https://lignox.ir/#organization"
+      },
+      "alternateName": [
+        "لیگنوکس",
+        "لیگنواکس",
+        "لیگنو ایکس",
+        "Lignox"
+      ]
     },
     {
-     "@type": "Question",
-     "name": "آیا LignoX فقط برای برنامه‌ریزی تولید است؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "نه. برنامه‌ریزی ظرفیت (APS) یکی از بخش‌های LignoX است. اجرای تولید در ایستگاه‌ها، مواد و انبار، برون‌سپاری، فرآیندها و فرم‌های سازمانی، پروژه‌ها، اعلان‌ها و داشبورد مدیریتی هم در همان سیستم قرار دارند."
-     }
+      "@type": "WebPage",
+      "@id": "https://lignox.ir/#webpage",
+      "url": "https://lignox.ir/",
+      "name": "LignoX (لیگنوکس) | هوشمندی سازمانی فراتر از ERP؛ نرم‌افزار مدیریت تولید مبلمان",
+      "description": "LignoX (لیگنوکس / لیگنواکس) پلتفرمی در حال توسعه برای هوشمندی سازمانی است؛ با ریشه در مدیریت تولید مبلمان: سفارش، برنامه‌ریزی ظرفیت (APS)، کنترل تولید (MES)، مواد و انبار (MRP)، داشبورد مدیریتی، دستیار هوشمند و عارضه‌یابی رایگان LignoX 360.",
+      "inLanguage": "fa-IR",
+      "isPartOf": {
+        "@id": "https://lignox.ir/#website"
+      },
+      "about": {
+        "@id": "https://lignox.ir/#software"
+      },
+      "primaryImageOfPage": "https://lignox.ir/assets/og-image.jpg?v=2"
     },
     {
-     "@type": "Question",
-     "name": "آیا LignoX شامل MES و کنترل اجرای تولید است؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "بله. هر ایستگاه صف کارهای خودش را می‌بیند؛ اپراتورها می‌توانند از ترمینال لمسی یا با اسکن QR کار را شروع، متوقف (با ثبت دلیل توقف) و تمام کنند. کارهایی که منتظر مرحله قبل هستند قفل می‌مانند و مانیتورهای اختصاصی برای سالن تولید قابل تعریف است."
-     }
+      "@type": "SoftwareApplication",
+      "@id": "https://lignox.ir/#software",
+      "name": "LignoX",
+      "url": "https://lignox.ir/",
+      "applicationCategory": "BusinessApplication",
+      "applicationSubCategory": "Manufacturing Operations: production planning (APS), execution (MES), factory intelligence",
+      "operatingSystem": "Web",
+      "inLanguage": "fa",
+      "description": "سیستم مدیریت و کنترل تولید برای کارخانه‌های مبلمان؛ سفارش، برنامه‌ریزی ظرفیت، اجرای تولید، مواد و انبار، فرآیندها، داشبورد مدیریتی و دستیار هوش مصنوعی در یک سیستم.",
+      "featureList": [
+        "برنامه‌ریزی ظرفیت و تاریخ تحویل محاسبه‌شده (APS)",
+        "اجرای تولید و صف ایستگاه‌ها (MES)",
+        "ترمینال لمسی سالن تولید و اسکن QR",
+        "نیازمندی مواد (MRP) و لیست خرید",
+        "انبار اسکلت و انبار محصول تکمیل‌شده",
+        "طراحی فرآیند بر پایه BPMN",
+        "داشبورد اجرایی و هوش کارخانه",
+        "دستیار LignoX AI با تأیید انسانی",
+        "سطح دسترسی نقش‌محور",
+        "رابط فارسی و تقویم شمسی"
+      ],
+      "screenshot": [
+        "https://lignox.ir/assets/p7/dash-overview-2400.webp",
+        "https://lignox.ir/assets/p7/dash-charts-2400.webp",
+        "https://lignox.ir/assets/p7/search-scene-2400.webp",
+        "https://lignox.ir/assets/p7/tt-panel-960.webp"
+      ],
+      "publisher": {
+        "@id": "https://lignox.ir/#organization"
+      },
+      "alternateName": [
+        "لیگنوکس",
+        "لیگنواکس",
+        "لیگنو ایکس",
+        "Lignox"
+      ]
     },
     {
-     "@type": "Question",
-     "name": "آیا LignoX قابلیت مدیریت انبار و مواد را دارد؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "بله. نیازمندی مواد بر اساس BOM و مسیر تولید محاسبه می‌شود، کسری‌ها مشخص می‌شوند و به لیست خرید اضافه می‌شوند، و انبار اسکلت و انبار محصول تکمیل‌شده، همراه با برچسب QR و حواله تحویل، در سیستم وجود دارند."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "آیا امکان نصب LignoX روی سرور داخلی کارخانه وجود دارد؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "معماری LignoX برای اجرا روی سرور داخل شبکه کارخانه طراحی شده است. کاربران با مرورگر از رایانه، تبلت یا تلفن همراه به آن وصل می‌شوند و در صورت نیاز، دسترسی از بیرون کارخانه از طریق HTTPS پیکربندی می‌شود."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "اطلاعات کارخانه کجا نگهداری می‌شود؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "داده‌ها در پایگاه داده همان سروری نگهداری می‌شوند که LignoX روی آن اجرا می‌شود و مسیر ذخیره فایل‌ها در تنظیمات قابل تعیین است. اگر دستیار هوش مصنوعی فعال شود، پرسش‌ها و داده‌های مرتبط با آن پرسش برای سرویس مدل زبانیِ انتخاب‌شده ارسال می‌شوند."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "آیا LignoX از نقش‌ها و سطح دسترسی کاربران پشتیبانی می‌کند؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "بله. برای هر بخش از سیستم، دسترسی مشاهده، ایجاد، ویرایش و حذف جداگانه تعیین می‌شود و هر کاربر می‌تواند چند نقش داشته باشد. دستیار هوش مصنوعی هم در همین چارچوب دسترسی کار می‌کند."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "آیا LignoX با فرآیندهای کارخانه ما قابل تطبیق است؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "بخش زیادی از LignoX بدون کدنویسی تنظیم می‌شود: ایستگاه‌ها و مراحل تولید، مسیر تولید محصولات، فرآیندهای استاندارد، گروه‌های ظرفیتی و تقویم کاری، گردش‌کارهای سازمانی با طراح BPMN، فرم‌ها، قالب‌های چاپ و قواعد اعلان."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "LignoX چه ارتباطی با هوش مصنوعی دارد؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "LignoX AI یک دستیار عملیاتی است که از ابزارهای خود سیستم استفاده می‌کند: سفارش‌ها و صف تولید را بررسی می‌کند، گلوگاه را تحلیل می‌کند، کمبود مواد را نشان می‌دهد و اثر اضافه‌کاری یا تغییر ظرفیت را شبیه‌سازی می‌کند، بدون اینکه چیزی روی داده واقعی بنویسد. هر اقدام حساس، مثل تغییر اولویت یک سفارش، فقط به‌صورت پیشنهاد ثبت می‌شود و به تأیید انسانی نیاز دارد. LignoX بدون فعال‌کردن AI هم به‌طور کامل کار می‌کند."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "آیا LignoX روی تبلت و تلفن همراه هم کار می‌کند؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "بله. LignoX تحت وب است و با مرورگر روی تبلت و تلفن همراه هم باز می‌شود. ترمینال‌های سالن تولید برای صفحه لمسی طراحی شده‌اند، اسکن QR برای ثبت کار در دسترس است و اعلان‌ها می‌توانند به‌صورت Web Push به دستگاه کاربر برسند."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "آیا رابط LignoX فارسی است و تقویم شمسی دارد؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "بله. رابط کاربری LignoX از ابتدا فارسی و راست‌به‌چپ طراحی شده و تاریخ‌ها با تقویم شمسی نمایش داده می‌شوند. خروجی Excel نیز در بخش‌هایی مانند برنامه‌ریزی تولید در دسترس است."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "آیا امکان مشاهده دموی واقعی نرم‌افزار وجود دارد؟",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "بله. برای هماهنگی جلسه دمو تماس بگیرید؛ در جلسه، خود نرم‌افزار و جریان یک سفارش در آن را می‌بینید و درباره شرایط کارخانه خودتان گفتگو می‌کنید."
-     }
+      "@type": "FAQPage",
+      "@id": "https://lignox.ir/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "LignoX دقیقاً چه کاری انجام می‌دهد؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "LignoX سیستم مدیریت و کنترل تولید برای کارخانه‌های مبلمان است. سفارش‌ها، مسیر تولید هر محصول، برنامه‌ریزی ظرفیت و تاریخ تحویل (APS)، اجرای تولید در ایستگاه‌ها (MES)، نیازمندی مواد و انبار، فرآیندهای سازمانی، داشبورد مدیریتی و دستیار هوش مصنوعی را در یک سیستم واحد به هم وصل می‌کند."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "LignoX برای چه کارخانه‌هایی مناسب است؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "برای کارخانه‌های مبلمان با تولید سفارش‌محور و چندمرحله‌ای؛ جایی که یک سفارش از برش، اسکلت‌سازی، رنگ، رویه‌کوبی و مونتاژ عبور می‌کند و هماهنگی میان این مراحل، ظرفیت ایستگاه‌ها و تأمین مواد مسئله روزانه است."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "LignoX چه تفاوتی با ERP دارد؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ERPها معمولاً بر حسابداری، مالی و فرآیندهای عمومی سازمان تمرکز دارند. LignoX روی خود عملیات تولید تمرکز دارد: ظرفیت ایستگاه‌ها، تاریخ تحویل محاسبه‌شده، صف و وضعیت هر کار در سالن، وابستگی مراحل، کمبود مواد و گلوگاه‌ها. LignoX ماژول حسابداری یا مالی ندارد."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "آیا LignoX فقط برای برنامه‌ریزی تولید است؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "نه. برنامه‌ریزی ظرفیت (APS) یکی از بخش‌های LignoX است. اجرای تولید در ایستگاه‌ها، مواد و انبار، برون‌سپاری، فرآیندها و فرم‌های سازمانی، پروژه‌ها، اعلان‌ها و داشبورد مدیریتی هم در همان سیستم قرار دارند."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "آیا LignoX شامل MES و کنترل اجرای تولید است؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "بله. هر ایستگاه صف کارهای خودش را می‌بیند؛ اپراتورها می‌توانند از ترمینال لمسی یا با اسکن QR کار را شروع، متوقف (با ثبت دلیل توقف) و تمام کنند. کارهایی که منتظر مرحله قبل هستند قفل می‌مانند و مانیتورهای اختصاصی برای سالن تولید قابل تعریف است."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "آیا LignoX قابلیت مدیریت انبار و مواد را دارد؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "بله. نیازمندی مواد بر اساس BOM و مسیر تولید محاسبه می‌شود، کسری‌ها مشخص می‌شوند و به لیست خرید اضافه می‌شوند، و انبار اسکلت و انبار محصول تکمیل‌شده، همراه با برچسب QR و حواله تحویل، در سیستم وجود دارند."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "آیا امکان نصب LignoX روی سرور داخلی کارخانه وجود دارد؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "معماری LignoX برای اجرا روی سرور داخل شبکه کارخانه طراحی شده است. کاربران با مرورگر از رایانه، تبلت یا تلفن همراه به آن وصل می‌شوند و در صورت نیاز، دسترسی از بیرون کارخانه از طریق HTTPS پیکربندی می‌شود."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "اطلاعات کارخانه کجا نگهداری می‌شود؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "داده‌ها در پایگاه داده همان سروری نگهداری می‌شوند که LignoX روی آن اجرا می‌شود و مسیر ذخیره فایل‌ها در تنظیمات قابل تعیین است. اگر دستیار هوش مصنوعی فعال شود، پرسش‌ها و داده‌های مرتبط با آن پرسش برای سرویس مدل زبانیِ انتخاب‌شده ارسال می‌شوند."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "آیا LignoX از نقش‌ها و سطح دسترسی کاربران پشتیبانی می‌کند؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "بله. برای هر بخش از سیستم، دسترسی مشاهده، ایجاد، ویرایش و حذف جداگانه تعیین می‌شود و هر کاربر می‌تواند چند نقش داشته باشد. دستیار هوش مصنوعی هم در همین چارچوب دسترسی کار می‌کند."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "آیا LignoX با فرآیندهای کارخانه ما قابل تطبیق است؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "بخش زیادی از LignoX بدون کدنویسی تنظیم می‌شود: ایستگاه‌ها و مراحل تولید، مسیر تولید محصولات، فرآیندهای استاندارد، گروه‌های ظرفیتی و تقویم کاری، گردش‌کارهای سازمانی با طراح BPMN، فرم‌ها، قالب‌های چاپ و قواعد اعلان."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "LignoX چه ارتباطی با هوش مصنوعی دارد؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "LignoX AI یک دستیار عملیاتی است که از ابزارهای خود سیستم استفاده می‌کند: سفارش‌ها و صف تولید را بررسی می‌کند، گلوگاه را تحلیل می‌کند، کمبود مواد را نشان می‌دهد و اثر اضافه‌کاری یا تغییر ظرفیت را شبیه‌سازی می‌کند، بدون اینکه چیزی روی داده واقعی بنویسد. هر اقدام حساس، مثل تغییر اولویت یک سفارش، فقط به‌صورت پیشنهاد ثبت می‌شود و به تأیید انسانی نیاز دارد. LignoX بدون فعال‌کردن AI هم به‌طور کامل کار می‌کند."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "آیا LignoX روی تبلت و تلفن همراه هم کار می‌کند؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "بله. LignoX تحت وب است و با مرورگر روی تبلت و تلفن همراه هم باز می‌شود. ترمینال‌های سالن تولید برای صفحه لمسی طراحی شده‌اند، اسکن QR برای ثبت کار در دسترس است و اعلان‌ها می‌توانند به‌صورت Web Push به دستگاه کاربر برسند."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "آیا رابط LignoX فارسی است و تقویم شمسی دارد؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "بله. رابط کاربری LignoX از ابتدا فارسی و راست‌به‌چپ طراحی شده و تاریخ‌ها با تقویم شمسی نمایش داده می‌شوند. خروجی Excel نیز در بخش‌هایی مانند برنامه‌ریزی تولید در دسترس است."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "آیا امکان مشاهده دموی واقعی نرم‌افزار وجود دارد؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "بله. برای هماهنگی جلسه دمو تماس بگیرید؛ در جلسه، خود نرم‌افزار و جریان یک سفارش در آن را می‌بینید و درباره شرایط کارخانه خودتان گفتگو می‌کنید."
+          }
+        }
+      ]
     }
-   ]
-  }
- ]
+  ]
 }
 </script>
 
@@ -752,485 +755,105 @@ body{font-size:16px}
 <link rel="stylesheet" href="/assets/v2/nav.css?v=1" />
 <link rel="stylesheet" href="/assets/design-v3/tokens.css" />
 <link rel="stylesheet" href="/assets/design-v3/public.css" />
-<link rel="stylesheet" href="/assets/design-v3/home.css" />
 <script src="/assets/design-v3/theme.js"></script>
-<script src="/assets/design-v3/public.js" defer></script>
-<script src="/assets/design-v3/home.js" defer></script>
+
+
+<link rel="stylesheet" href="/assets/design-v3/final.css?v=1">
+<script src="/assets/design-v3/experience.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
-<header class="site-header">
-<div class="header-inner">
-<a class="brand" href="/" aria-label="LignoX — صفحه اصلی"><img class="logo" src="/assets/p7/logo-white.webp" width="259" height="88" alt="LignoX" /></a>
-<nav class="main-nav v2nav" id="mainNav" aria-label="ناوبری اصلی">
-<div class="nv-item"><button type="button" class="nv-trigger" aria-expanded="false" aria-controls="nv-platform">پلتفرم <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-<div class="nv-panel" id="nv-platform"><div class="nv-cols">
-<div><p class="nv-h mono">LIGNOX CORE</p>
-<a href="/production-control/"><span class="mono">FLOW</span>اجرا و کنترل تولید<small>جریان کار در ایستگاه‌ها و سالن</small></a>
-<a href="/production-planning/"><span class="mono">PLAN</span>برنامه‌ریزی ظرفیت<small>تاریخ تحویل از ظرفیت واقعی</small></a>
-<a href="/manufacturing-dashboard/"><span class="mono">VISION</span>داشبورد مدیریتی<small>تحلیل داده و دید مدیریتی</small></a>
-<a href="/ai/"><span class="mono">AI</span>LignoX AI<small>دستیار هوشمند با تأیید انسانی</small></a>
-</div>
-<div><p class="nv-h mono">TECHNOLOGY · VISION</p>
-<a href="/aeis/">چشم‌انداز AEIS<small>هوشمندی سازمانی مبتنی بر ایجنت</small></a>
-<a href="/design-engine/">موتور طراحی و مهندسی محصول<span class="nv-tag">در حال توسعه</span></a>
-<a href="/design-engine/#drawing">موتور نقشه‌ساز خودکار<span class="nv-tag">در حال توسعه</span></a>
-<a href="/features/">همه قابلیت‌ها</a>
-<a href="/docs/">مستندات</a>
-</div></div></div></div>
-<div class="nv-item"><button type="button" class="nv-trigger" aria-expanded="false" aria-controls="nv-solutions">راهکارها <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-<div class="nv-panel" id="nv-solutions"><div class="nv-cols">
-<div>
-<a href="/production-control/">مدیریت تولید</a>
-<a href="/production-planning/">برنامه‌ریزی و کنترل تولید</a>
-<a href="/sales/">مدیریت فروش</a>
-<a href="/warehouse/">مدیریت انبار</a>
-<a href="/material-planning/">مدیریت خرید و تأمین</a>
-</div><div>
-<a href="/product-engineering/">مهندسی محصول</a>
-<a href="/manufacturing-dashboard/">مدیریت داده و گزارش‌گیری</a>
-<a href="/ai/">هوش مصنوعی سازمانی</a>
-<a href="/consulting/#digital">تحول دیجیتال</a>
-</div></div></div></div>
-<a href="/agents/">ایجنت‌های هوشمند</a>
-<a href="/360/">LignoX 360</a>
-<a href="/consulting/">مشاوره</a>
-<a href="/resources/">منابع</a>
-<a href="/about/">درباره ما</a>
-<a class="nav-demo" href="/contact/">درخواست دمو</a>
+<header class="lx-site-header" data-site-header>
+<div class="lx-shell lx-topbar">
+<a class="lx-logo" href="/" aria-label="لیگنوکس، صفحه اصلی"><img src="/assets/p7/logo-white.webp" width="120" height="41" alt="LignoX"></a>
+<button class="lx-nav-toggle" type="button" aria-controls="lx-primary-nav" aria-expanded="false">منو</button>
+<nav id="lx-primary-nav" aria-label="ناوبری اصلی" class="lx-nav">
+<div class="lx-menu"><button aria-expanded="false" aria-controls="lx-platform-links" type="button">پلتفرم <span aria-hidden="true">⌄</span></button>
+<div class="lx-mega" id="lx-platform-links" hidden><div><b>معماری LignoX</b><a href="/#product">نمای کلی پلتفرم</a><a href="/production-control/">FLOW · اجرای تولید</a><a href="/production-planning/">PLAN · برنامه‌ریزی</a><a href="/manufacturing-dashboard/">VISION · داشبورد</a><a href="/ai/">AI · دستیار سازمانی</a></div><div><b>جریان کارخانه</b><a href="/#lifecycle">مسیر یک سفارش</a><a href="/product-engineering/">مهندسی محصول</a><a href="/3d-ar/#try">نمایشگر سه‌بعدی</a></div></div></div>
+<div class="lx-menu"><button aria-expanded="false" aria-controls="lx-solution-links" type="button">راهکارها <span aria-hidden="true">⌄</span></button>
+<div class="lx-mega" id="lx-solution-links" hidden><div><b>عملیات</b><a href="/sales/">فروش و مشتریان</a><a href="/order-management/">مدیریت سفارش‌ها</a><a href="/warehouse/">انبار و موجودی</a><a href="/material-planning/">خرید و تأمین</a><a href="/outsourcing/">برون‌سپاری</a></div><div><b>تصمیم‌گیری</b><a href="/features/">تمام قابلیت‌ها</a><a href="/#industries">صنایع و تناسب</a><a href="/consulting/">مشاوره و تحول</a><a href="/resources/">دانشنامه و راهنما</a></div></div></div>
+<a href="/agents/">ایجنت‌ها</a><a href="/360/">LignoX 360</a><a href="/resources/">منابع</a><a href="/about/">درباره ما</a>
 </nav>
-<div class="header-cta">
-<a class="btn btn-primary btn-sm" href="/contact/">درخواست دمو</a>
-<button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="باز کردن منو"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg></button>
-</div>
-</div>
-</header>
+<div class="lx-top-actions"><button class="lx-theme" type="button" data-lx-theme-toggle>پوستهٔ روشن</button><a class="lx-account" href="/account/">حساب من</a><a class="lx-button" href="/contact/">درخواست دمو</a></div></div></header>
 <main id="main" tabindex="-1">
-<section class="hero dark" aria-labelledby="hero-title">
-<div class="atmo atmo-hero" aria-hidden="true">
-<i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
-<svg class="ribbon" viewBox="0 0 1600 600" preserveAspectRatio="none"><defs><linearGradient id="rg-hero" x1="0" x2="1"><stop offset="0" stop-color="#d2a65c" stop-opacity="0"/><stop offset=".45" stop-color="#dcb97d" stop-opacity=".55"/><stop offset="1" stop-color="#e1c391" stop-opacity="0"/></linearGradient></defs><path d="M-50 420 C 300 260, 520 520, 860 330 S 1380 200, 1650 300" fill="none" stroke="url(#rg-hero)" stroke-width="70"/><path d="M-50 470 C 320 330, 560 560, 900 390 S 1400 260, 1650 360" fill="none" stroke="url(#rg-hero)" stroke-width="2"/></svg>
-<i class="cube c1"></i><i class="cube c2"></i><i class="sphere s1"></i>
-</div>
-<div class="hero-grid">
-<div class="hero-copy">
-<h1 id="hero-title">هوشمندی سازمانی،<span>فراتر از ERP</span></h1>
-<p class="hero-sub">سفارش، مهندسی محصول، برنامه‌ریزی و اجرای تولید را در یک محیط دنبال کنید. لیگنوکس مسیر هر سفارش را از دفتر فروش تا خط تولید و تحویل قابل ردیابی می‌کند.</p>
-<div class="hero-actions">
-<a class="btn btn-primary" href="#demo">درخواست دمو <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
-<a class="btn btn-ghost" href="#product"><span class="play"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>مشاهده محصول</a>
-<a class="lx-aeis-link" href="/aeis/">چشم‌انداز AEIS</a>
-</div>
-</div>
-<div class="hero-stage" id="stage">
-<div class="lx-preview">
-<div class="lx-orbit" aria-hidden="true">
-<svg viewBox="0 0 760 510" fill="none" focusable="false">
-<path class="lx-orbit-guide" d="M22 164H105L170 99H281L322 58H557L621 122H736M38 351H155L212 408H338L377 447H583L659 371H742M382 28V73M382 433V483"/>
-<path class="lx-orbit-signal" pathLength="100" d="M22 164H105L170 99H281L322 58H557L621 122H736"/>
-<path class="lx-orbit-signal lx-orbit-return" pathLength="100" d="M38 351H155L212 408H338L377 447H583L659 371H742"/>
-<circle cx="105" cy="164" r="4"/><circle cx="322" cy="58" r="4"/><circle cx="621" cy="122" r="4"/>
-<circle cx="155" cy="351" r="4"/><circle cx="377" cy="447" r="4"/><circle cx="659" cy="371" r="4"/>
-</svg>
-</div>
-<div class="lx-preview-top"><span id="lx-hero-caption">تحلیل بهره‌وری تولید</span><span class="lx-preview-label"><i aria-hidden="true"></i>محیط محصول</span></div>
-<div class="device" id="device">
-<picture><img src="/assets/design-v3/vision-current.webp" width="983" height="607" alt="نمای تحلیل بهره‌وری در محیط جدید لیگنوکس" fetchpriority="high" /></picture>
-</div>
-<div class="lx-hero-controls" aria-label="نماهای محصول">
-<button type="button" aria-pressed="true" data-preview="vision">VISION</button>
-<button type="button" aria-pressed="false" data-preview="flow">FLOW</button>
-<button type="button" aria-pressed="false" data-preview="plan">PLAN</button>
-<button type="button" aria-pressed="false" data-preview="ai">AI</button>
-</div>
-<p class="lx-preview-note" id="lx-hero-source">محیط جدید در ویدئوی معرفی LignoX؛ اطلاعات عملیاتی پوشانده شده‌اند.</p>
-</div>
-</div>
-</div>
+<section class="lx-command" aria-labelledby="hero-title">
+  <div class="lx-shell lx-command-grid">
+    <div class="lx-command-copy">
+      <p class="lx-eyebrow" dir="ltr">LIGNOX · INDUSTRIAL SOFTWARE</p>
+      <h1 id="hero-title">کنترل کارخانه،<br><em>از سفارش تا تحویل.</em></h1>
+      <p>فروش، برنامه‌ریزی و سالن تولید را به یک جریان کاری وصل کنید. وضعیت هر سفارش را از لحظهٔ ثبت تا خروج از خط ببینید.</p>
+      <div class="lx-actions"><a class="lx-button" href="/contact/">درخواست دمو <span aria-hidden="true">↖</span></a><a class="lx-button lx-secondary" href="#product">کاوش در پلتفرم <span aria-hidden="true">↓</span></a></div>
+      <a class="lx-inline" href="/360/">عارضه‌یابی رایگان سازمان با LignoX 360 <span aria-hidden="true">←</span></a>
+    </div>
+    <div class="lx-command-stage" data-tilt data-product-panel aria-label="نمایش تعاملی جریان کارخانه">
+      <img class="lx-factory" src="/assets/design-v3/factory-editorial.webp" alt="" width="1672" height="941" fetchpriority="high">
+      <video class="lx-hero-motion" preload="none" muted playsinline loop aria-hidden="true" data-ambient></video>
+      <div class="lx-command-window">
+        <div class="lx-window-head"><span class="lx-signal"></span><b dir="ltr">LIGNOX</b><span>شبیه‌سازی تعاملی</span></div>
+        <div class="lx-window-main">
+          <div class="lx-window-title"><div><small data-visual-code>FLOW / WORK ORDERS</small><h2 data-visual-title>صف تولید</h2></div><b data-visual-value dir="ltr">04</b></div>
+          <div class="lx-stage-bars" data-visual-bars aria-label="پیشرفت نمونه مرحله‌ها">
+            <div><span>برش و قطعه‌سازی</span><meter min="0" max="100" value="100">۱۰۰٪</meter></div>
+            <div><span>مونتاژ</span><meter min="0" max="100" value="64">۶۴٪</meter></div>
+            <div><span>کنترل کیفیت</span><meter min="0" max="100" value="28">۲۸٪</meter></div>
+          </div>
+          <p data-visual-note>سفارش نمونه در مونتاژ است.</p>
+        </div>
+        <div class="lx-tabs" role="group" aria-label="نمایش چهار بخش پلتفرم"><button type="button" aria-pressed="true" data-visual="flow">FLOW</button><button type="button" aria-pressed="false" data-visual="plan">PLAN</button><button type="button" aria-pressed="false" data-visual="vision">VISION</button><button type="button" aria-pressed="false" data-visual="ai">AI</button></div>
+      </div>
+      <span class="lx-stage-caption">فضای صنعتی و دادهٔ نمونه</span>
+    </div>
+  </div>
+  <div class="lx-shell lx-rail"><a href="/production-control/"><b dir="ltr">FLOW</b><span>اجرای تولید</span></a><a href="/production-planning/"><b dir="ltr">PLAN</b><span>ظرفیت و برنامه</span></a><a href="/manufacturing-dashboard/"><b dir="ltr">VISION</b><span>دید مدیریتی</span></a><a href="/agents/"><b dir="ltr">AI</b><span>ایجنت‌های سازمانی</span></a></div>
 </section>
-<section class="hook light" aria-label="ایده">
-<p class="hook-line reveal">وقتی کارخانه را <em>ببینی</em>،<br />می‌توانی آن را مدیریت کنی.</p>
-<p class="formula reveal"><span class="visually-hidden">LignoX برابر است با جریان، برنامه، دید و هوش مصنوعی</span><span class="mono f" aria-hidden="true"><b>LignoX</b><i>=</i>FLOW<i>+</i>PLAN<i>+</i>VISION<i>+</i>AI</span></p>
+<section class="lx-section lx-shell" id="product">
+  <div class="lx-section-head"><p class="lx-eyebrow" dir="ltr">THE PLATFORM</p><h2>چهار لایه، یک مسیر کاری</h2><p>یک رویداد ثبت‌شده در سالن روی برنامهٔ تحویل و دید مدیر اثر می‌گذارد.</p></div>
+  <div class="lx-architecture" data-architecture>
+    <div class="lx-stack" role="group" aria-label="لایه‌های لیگنوکس">
+      <button type="button" data-layer="ai" aria-pressed="false">AI</button><button type="button" data-layer="vision" aria-pressed="false">VISION</button><button type="button" data-layer="plan" aria-pressed="false">PLAN</button><button type="button" data-layer="flow" aria-pressed="true">FLOW</button>
+    </div>
+    <div class="lx-architecture-detail" aria-live="polite"><p class="lx-eyebrow" data-layer-code>FLOW</p><h3 data-layer-title>فرایند اجرا روی زمین کارخانه</h3><p data-layer-copy>سفارش به وظایف ایستگاه تبدیل می‌شود. در هر ایستگاه، اجرای کار و استثناها ثبت می‌شوند.</p><a class="lx-inline" data-layer-link href="/production-control/">جزئیات قابلیت <span aria-hidden="true">←</span></a></div>
+  </div>
 </section>
-<section class="product" id="product" aria-labelledby="product-title">
-<div class="scene scene-dash light">
-<div class="scene-copy reveal">
-<p class="kicker">یک کارخانه، سه نگاه</p>
-<h2 class="h2" id="product-title"><span class="idx mono">01</span>کارخانه را ببین.</h2>
-<p class="lede">تحویل، تولید، ظرفیت و مواد در یک نگاه؛ گلوگاه پیش از آنکه به تأخیر تبدیل شود.</p>
-</div>
-<figure class="dash-float reveal">
-<div class="tilt"><picture><source media="(max-width: 640px)" srcset="assets/p7/dash-charts-m-1000.webp" width="1000" height="700" /><img src="assets/p7/dash-charts-2400.webp" srcset="assets/p7/dash-charts-1200.webp 1200w, assets/p7/dash-charts-2400.webp 2400w" sizes="(max-width: 640px) 100vw, 1100px" width="2400" height="1712" alt="داشبورد LignoX با داده‌های نمایشی: تولید ماهانه، وضعیت سفارش‌ها، روند سفارش‌ها و ظرفیت در برابر بار کاری با گلوگاه رنگ‌کاری" loading="lazy" decoding="async" /></picture></div>
-<figcaption>تصویر واقعی از نرم‌افزار LignoX · داده‌ها نمایشی هستند</figcaption>
-</figure>
-</div>
-
-<div class="scene scene-search dark" id="search">
-<div class="atmo atmo-band" aria-hidden="true">
-<i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
-<svg class="ribbon" viewBox="0 0 1600 600" preserveAspectRatio="none"><defs><linearGradient id="rg-band" x1="0" x2="1"><stop offset="0" stop-color="#d2a65c" stop-opacity="0"/><stop offset=".45" stop-color="#dcb97d" stop-opacity=".55"/><stop offset="1" stop-color="#e1c391" stop-opacity="0"/></linearGradient></defs><path d="M-50 420 C 300 260, 520 520, 860 330 S 1380 200, 1650 300" fill="none" stroke="url(#rg-band)" stroke-width="70"/><path d="M-50 470 C 320 330, 560 560, 900 390 S 1400 260, 1650 360" fill="none" stroke="url(#rg-band)" stroke-width="2"/></svg>
-<i class="cube c3"></i>
-</div>
-<div class="scene-copy center reveal">
-<h3 class="h2"><span class="idx mono">02</span>هر چیزی را پیدا کن.</h3>
-<p class="lede">یک کد بنویسید؛ سفارش، تولید و انبار در یک پنجره.</p>
-<p class="keys"><span class="visually-hidden">میان‌بر: Ctrl + Space</span><kbd aria-hidden="true">Ctrl</kbd><span aria-hidden="true">+</span><kbd class="space" aria-hidden="true">Space</kbd></p>
-</div>
-<figure class="search-shot reveal">
-<picture><source media="(max-width: 640px)" srcset="assets/p7/search-m-1000.webp" width="1000" height="624" /><img src="assets/p7/search-scene-2400.webp" srcset="assets/p7/search-scene-1200.webp 1200w, assets/p7/search-scene-2400.webp 2400w" sizes="(max-width: 1320px) 100vw, 1280px" width="2400" height="1500" alt="جستجوی سراسری LignoX روی داشبورد، با داده‌های نمایشی: نتایج LX-26-1048 در چهار بخش سفارش‌ها، سفارش‌های عقب‌افتاده، انبار و خرید، و تولید" loading="lazy" decoding="async" /></picture>
-<figcaption>تصویر واقعی از نرم‌افزار LignoX · داده‌ها نمایشی هستند</figcaption>
-</figure>
-</div>
-
-<div class="scene scene-tt dark" id="time-tracker">
-<div class="tt-wrap">
-<div class="scene-copy reveal">
-<h3 class="h2"><span class="idx mono">03</span>زمان واقعی کار را ببین.</h3>
-<p class="lede">کار پروژه‌ای، کار روزمره و وقفه‌ها، از نوار بالای LignoX ثبت می‌شوند.</p>
-</div>
-<figure class="tt-stage reveal">
-<span class="tt-glow" aria-hidden="true"></span>
-<img class="tt-pill" src="assets/p7/tt-pill-710.webp" width="710" height="98" alt="نوار Time Tracker با تایمر 01:24:36 — داده نمایشی" loading="lazy" decoding="async" />
-<img class="tt-panel" src="assets/p7/tt-panel-960.webp" srcset="assets/p7/tt-panel-560.webp 560w, assets/p7/tt-panel-960.webp 960w" sizes="(max-width: 640px) 78vw, 380px" width="960" height="1320" alt="پنل Time Tracker در LignoX با داده‌های نمایشی: «خط مبلمان راحتی / بازرسی خط تولید»، توقف، وقفه و پایان، و کار متوقف‌شده «کنترل کیفیت LX-26-1048»" loading="lazy" decoding="async" />
-<figcaption>تصویر واقعی از نرم‌افزار LignoX · داده‌ها نمایشی هستند</figcaption>
-</figure>
-</div>
-</div>
+<section class="lx-section lx-journey" id="lifecycle" data-journey>
+  <div class="lx-shell lx-journey-grid">
+    <div class="lx-journey-stage">
+      <p class="lx-eyebrow" dir="ltr">ORDER LIFECYCLE</p><h2>یک سفارش در حرکت</h2>
+      <div class="lx-journey-board" aria-live="polite"><div class="lx-route" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><b data-journey-label>فروش</b><p data-journey-copy>ثبت مشخصات و موعد در سفارش مشتری.</p><small>سناریوی نمایشی · سفارش #LX-2048</small></div>
+    </div>
+    <ol class="lx-journey-steps">
+      <li><button type="button" aria-pressed="true" data-step>فروش</button><p>ثبت مشخصات و موعد در سفارش مشتری.</p></li>
+      <li><button type="button" aria-pressed="false" data-step>مهندسی محصول</button><p>فهرست مواد و مسیر ساخت برای همان سفارش مشخص می‌شود.</p></li>
+      <li><button type="button" aria-pressed="false" data-step>ظرفیت و مواد</button><p>زمان ایستگاه و موجودی قبل از آزادسازی کنترل می‌شوند.</p></li>
+      <li><button type="button" aria-pressed="false" data-step>سالن و کیفیت</button><p>ایستگاه‌ها پیشرفت و موارد برگشت را ثبت می‌کنند.</p></li>
+      <li><button type="button" aria-pressed="false" data-step>تحویل و دید مدیریتی</button><p>وضعیت تحویل با رویدادهای ثبت‌شده قابل پیگیری است.</p></li>
+    </ol>
+  </div>
 </section>
-<section class="caps dark" id="capabilities" aria-labelledby="cap-title">
-<div class="atmo atmo-band" aria-hidden="true">
-<i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
-<svg class="ribbon" viewBox="0 0 1600 600" preserveAspectRatio="none"><defs><linearGradient id="rg-band" x1="0" x2="1"><stop offset="0" stop-color="#d2a65c" stop-opacity="0"/><stop offset=".45" stop-color="#dcb97d" stop-opacity=".55"/><stop offset="1" stop-color="#e1c391" stop-opacity="0"/></linearGradient></defs><path d="M-50 420 C 300 260, 520 520, 860 330 S 1380 200, 1650 300" fill="none" stroke="url(#rg-band)" stroke-width="70"/><path d="M-50 470 C 320 330, 560 560, 900 390 S 1400 260, 1650 360" fill="none" stroke="url(#rg-band)" stroke-width="2"/></svg>
-<i class="cube c3"></i>
-</div>
-<div class="caps-grid">
-<header class="caps-head reveal">
-<p class="kicker">قابلیت‌ها</p>
-<h2 class="h2" id="cap-title">یک سیستم،<br />با چهار بُعد.</h2>
-<p class="lede">LignoX مجموعه‌ای از نرم‌افزارهای جدا نیست؛ FLOW جریان عملیات، PLAN برنامه‌ریزی و منابع، VISION تحلیل داده و تصمیم، و AI تعامل هوشمند با سیستم را پوشش می‌دهد؛ همه روی یک مدل مشترک.</p>
-<p class="legend">برای دنبال‌کردن جریان اطلاعات، یک لایه را انتخاب کنید.</p>
-<div class="lx-layer-picker" aria-label="لایه‌های لیگنوکس">
-<button type="button" data-layer="0" aria-pressed="true">FLOW</button>
-<button type="button" data-layer="1" aria-pressed="false">PLAN</button>
-<button type="button" data-layer="2" aria-pressed="false">VISION</button>
-<button type="button" data-layer="3" aria-pressed="false">AI</button>
-</div>
-<p id="lx-layer-relation" role="status">وضعیت واقعی تولید از FLOW به PLAN و VISION ارسال می‌شود.</p>
-</header>
-<div class="stack-wrap reveal" role="img" aria-label="چهار لایه یک سیستم: FLOW اجرا، PLAN برنامه، VISION دید و AI هوش مصنوعی">
-<div class="stack" id="stack" data-a="0">
-<div class="slab ai" data-i="3" style="--j:0"><span class="slab-face"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span><b class="mono">AI</b></span></div>
-<div class="slab vision" data-i="2" style="--j:1"><span class="slab-face"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span><b class="mono">VISION</b></span></div>
-<div class="slab plan" data-i="1" style="--j:2"><span class="slab-face"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 17h3"/></svg></span><b class="mono">PLAN</b></span></div>
-<div class="slab flow" data-i="0" style="--j:3"><span class="slab-face"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="19" cy="17" r="2.2"/><path d="M6.5 15.5 10.6 8.8M13.4 8.8l4.1 6.7"/></svg></span><b class="mono">FLOW</b></span></div>
-<span class="core" aria-hidden="true"></span>
-</div>
-</div>
-<ol class="layers" id="layers">
-<li class="layer flow" data-i="0"><p class="l-en mono">FLOW</p><h3>اجرا</h3><p>هر ایستگاه می‌داند الان چه کاری باید انجام دهد.</p><a class="l-more" href="/production-control/">کنترل تولید (MES) <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a></li>
-<li class="layer plan" data-i="1"><p class="l-en mono">PLAN</p><h3>برنامه</h3><p>تاریخ تحویلی که از ظرفیت واقعی می‌آید.</p><a class="l-more" href="/production-planning/">برنامه‌ریزی تولید (APS) <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a></li>
-<li class="layer vision" data-i="2"><p class="l-en mono">VISION</p><h3>دید</h3><p>مدیریت، وضعیت واقعی کارخانه را می‌بیند.</p><a class="l-more" href="/manufacturing-dashboard/">داشبورد مدیریت تولید <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a></li>
-<li class="layer ai" data-i="3"><p class="l-en mono">AI</p><h3>هوش مصنوعی</h3><p>هوشی که داخل منطق کارخانه کار می‌کند.</p><a class="l-more" href="/ai/">هوش مصنوعی (LignoX AI) <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a></li>
-</ol>
-</div>
+<section class="lx-section lx-shell" id="capabilities">
+  <div class="lx-section-head"><h2>راهکارها برای جریان‌های واقعی کارخانه</h2></div>
+  <div class="lx-links-grid"><a href="/sales/"><small>SALES</small><strong>فروش و مشتریان</strong><span>ثبت سفارش، قیمت و سوابق مشتری</span></a><a href="/warehouse/"><small>INVENTORY</small><strong>انبار و تأمین</strong><span>رسید، مصرف و پیگیری مواد</span></a><a href="/product-engineering/" id="design"><small>ENGINEERING</small><strong>مهندسی محصول</strong><span>مدل سه‌بعدی، BOM و مستندات</span></a><a href="/features/" id="modules"><small>CATALOG</small><strong>فهرست قابلیت‌ها</strong><span>بخش‌های نرم‌افزار و وضعیت هر قابلیت</span></a></div>
 </section>
-<section class="light sec" id="challenges" aria-labelledby="chal-title">
-<div class="wrap">
-<div class="sec-head"><p class="kicker">چالش‌های رایج سازمان‌ها</p><h2 class="h2s" id="chal-title">مشکل معمولاً کمبود اطلاعات نیست؛ پراکندگی آن است.</h2></div>
-<ol class="chal">
-<li><span>01</span>اطلاعات پراکنده</li><li><span>02</span>عدم هماهنگی واحدها</li><li><span>03</span>تأخیر در سفارش‌ها</li><li><span>04</span>ضعف برنامه‌ریزی</li><li><span>05</span>کسری موجودی</li>
-<li><span>06</span>وابستگی به افراد</li><li><span>07</span>گزارش‌گیری زمان‌بر</li><li><span>08</span>تصمیم‌گیری بدون داده</li><li><span>09</span>فرایندهای دستی</li><li><span>10</span>دوباره‌کاری</li>
-</ol>
-<div class="answer">
-<div class="card"><span class="mono-k">FLOW</span><h3>یک جریان واحد</h3><p>سفارش، مسیر تولید، ایستگاه‌ها و انبار روی یک داده مشترک؛ اطلاعات یک بار ثبت می‌شود.</p></div>
-<div class="card"><span class="mono-k">PLAN</span><h3>برنامه از ظرفیت واقعی</h3><p>تاریخ تحویل از ظرفیت ایستگاه‌ها و تقویم کاری محاسبه می‌شود، نه از حدس.</p></div>
-<div class="card"><span class="mono-k">VISION</span><h3>دید به‌موقع</h3><p>گلوگاه، کسری مواد و وضعیت سفارش‌ها پیش از آنکه به تأخیر تبدیل شوند دیده می‌شوند.</p></div>
-<div class="card"><span class="mono-k">AI</span><h3>پرسش به زبان فارسی</h3><p>دستیار هوشمند روی داده کارخانه تحلیل می‌کند؛ اقدام حساس فقط با تأیید انسان.</p></div>
-</div>
-<p class="muted mt24">همه مسائل با نرم‌افزار حل نمی‌شوند؛ برای همین <a href="/360/">LignoX 360</a> پیش از هر پیشنهادی، مسئله را تشخیص می‌دهد.</p>
-</div>
+<section class="lx-section lx-shell lx-duo" id="industries">
+  <div><p class="lx-eyebrow" dir="ltr">INDUSTRIES</p><h2>از صنعت مبلمان شروع کرده‌ایم.</h2><p>مسیر ساخت در مبلمان، سفارش‌های متفاوت، مشترکات مواد و ظرفیت متغیر ایستگاه‌ها را کنار هم قرار می‌دهد. تناسب برای صنایع دیگر در دمو ارزیابی می‌شود.</p><a class="lx-inline" href="/contact/">بررسی تناسب با کارخانهٔ شما ←</a></div>
+  <div class="lx-duo-photo" role="img" aria-label="تصویر مفهومی کارخانه چوب و مبلمان"></div>
 </section>
-<section class="life light" id="lifecycle" aria-labelledby="life-title">
-<div class="life-pin" id="lifePin">
-<header class="life-head reveal">
-<p class="kicker">نمایش تعاملی محصول · سفارش نمونه</p>
-<h2 class="h2" id="life-title">مسیر یک سفارش در LignoX</h2>
-</header>
-<div class="timeline" id="timeline" style="--p:0">
-<div class="rail" aria-hidden="true"><span class="rail-fill"></span><span class="order mono">LX-26-1048</span></div>
-<ol class="nodes">
-<li class="node" data-i="0"><button type="button" class="lx-order-step"><span class="n-ico" aria-hidden="true">01</span><b>سفارش</b><span class="n-sub">ثبت نیاز مشتری و شناسهٔ ردیابی</span></button><a class="visually-hidden lx-order-link" href="/sales/" tabindex="-1">بیشتر درباره سفارش</a></li>
-<li class="node" data-i="1"><button type="button" class="lx-order-step"><span class="n-ico" aria-hidden="true">02</span><b>مهندسی محصول</b><span class="n-sub">تعریف قطعه، ابعاد و نسخهٔ طراحی</span></button><a class="visually-hidden lx-order-link" href="/product-engineering/" tabindex="-1">بیشتر درباره مهندسی محصول</a></li>
-<li class="node" data-i="2"><button type="button" class="lx-order-step"><span class="n-ico" aria-hidden="true">03</span><b>BOM و Routing</b><span class="n-sub">تعیین مواد و توالی عملیات</span></button><a class="visually-hidden lx-order-link" href="/product-engineering/" tabindex="-1">بیشتر درباره BOM و Routing</a></li>
-<li class="node" data-i="3"><button type="button" class="lx-order-step"><span class="n-ico" aria-hidden="true">04</span><b>برنامه‌ریزی</b><span class="n-sub">برآورد زمان روی ظرفیت ایستگاه‌ها</span></button><a class="visually-hidden lx-order-link" href="/production-planning/" tabindex="-1">بیشتر درباره برنامه‌ریزی</a></li>
-<li class="node" data-i="4"><button type="button" class="lx-order-step"><span class="n-ico" aria-hidden="true">05</span><b>تأمین مواد</b><span class="n-sub">بازبینی نیاز خرید و کسری احتمالی</span></button><a class="visually-hidden lx-order-link" href="/material-planning/" tabindex="-1">بیشتر درباره تأمین مواد</a></li>
-<li class="node" data-i="5"><button type="button" class="lx-order-step"><span class="n-ico" aria-hidden="true">06</span><b>انبار</b><span class="n-sub">رزرو و ردیابی موجودی مواد</span></button><a class="visually-hidden lx-order-link" href="/warehouse/" tabindex="-1">بیشتر درباره انبار</a></li>
-<li class="node" data-i="6"><button type="button" class="lx-order-step"><span class="n-ico" aria-hidden="true">07</span><b>تولید</b><span class="n-sub">ارسال کار به صف ایستگاه و ثبت پیشرفت</span></button><a class="visually-hidden lx-order-link" href="/production-control/" tabindex="-1">بیشتر درباره تولید</a></li>
-<li class="node" data-i="7"><button type="button" class="lx-order-step"><span class="n-ico" aria-hidden="true">08</span><b>کنترل کیفیت</b><span class="n-sub">بازبینی نتیجه قبل از بسته‌بندی</span></button><a class="visually-hidden lx-order-link" href="/production-control/" tabindex="-1">بیشتر درباره کنترل کیفیت</a></li>
-<li class="node" data-i="8"><button type="button" class="lx-order-step"><span class="n-ico" aria-hidden="true">09</span><b>تحویل</b><span class="n-sub">ثبت تکمیل و مشاهدهٔ وضعیت سفارش</span></button><a class="visually-hidden lx-order-link" href="/order-management/" tabindex="-1">بیشتر درباره تحویل</a></li>
-</ol>
-<div class="now" id="now"><span class="now-bar"><i></i></span><span class="now-n mono">01 / 09</span><b class="now-t">سفارش</b><span class="now-s">ثبت نیاز مشتری و شناسهٔ ردیابی</span><a id="lx-order-detail" href="/sales/" aria-hidden="false">جزئیات</a></div>
-</div>
-<p class="life-end">اطلاعات کارخانه، <em>تبدیل به تصمیم</em> می‌شود.</p>
-</div>
+<section class="lx-section lx-shell lx-duo lx-duo-reverse" id="agents">
+  <div><p class="lx-eyebrow" dir="ltr">AGENT PLAYGROUND</p><h2>یک سفارش، از نگاه چهار ایجنت</h2><p>نمونهٔ پاسخ فروش، تولید، انبار و تأمین را در یک محیط تعاملی ببینید.</p><a class="lx-button lx-secondary" href="/agents/#agent-playground">باز کردن شبیه‌ساز ←</a></div>
+  <div class="lx-mini-console" aria-label="نمونه وضعیت سفارش"><small dir="ltr">ORDER · LX-2048</small><strong>کدام مرحله تحویل را عقب می‌اندازد؟</strong><span>ایستگاه رنگ · نیازمند بازبینی ظرفیت</span><small>دادهٔ نمایشی</small></div>
 </section>
-<section class="ba dark" aria-labelledby="ba-title">
-<div class="ba-bg" aria-hidden="true"></div>
-<header class="ba-head reveal"><p class="kicker">پیش و پس از LignoX</p><h2 class="h2" id="ba-title">از ابزارهای جدا، به یک جریان واحد</h2></header>
-<div class="ba-stage" id="baStage">
-<div class="ba-before"><p class="ba-tag mono">BEFORE · قبل</p>
-<svg class="tangle" viewBox="0 0 400 300" aria-hidden="true"><path d="M40 60 C 160 10, 120 200, 260 120 S 330 40, 360 230 M70 250 C 140 120, 260 280, 330 90 M30 150 C 120 180, 210 30, 380 170"/></svg>
-<ul class="chaos"><li style="--r:-9deg;--x:8%;--y:10%">Excel</li><li style="--r:7deg;--x:58%;--y:4%">کاغذ</li><li style="--r:-5deg;--x:26%;--y:40%">پیام‌ها</li><li style="--r:10deg;--x:52%;--y:52%">اطلاعات پراکنده</li><li style="--r:-12deg;--x:6%;--y:76%">تلفن</li><li style="--r:6deg;--x:48%;--y:84%">حدس</li></ul></div>
-<div class="ba-core" aria-hidden="true"><span class="beam"></span><img class="logo ba-logo" src="assets/p7/logo-white.webp" width="259" height="88" alt="" /><span class="beam"></span></div>
-<div class="ba-after"><p class="ba-tag mono">AFTER · بعد</p>
-<ol class="order-list"><li style="--d:0"><span class="dot"></span>دید</li><li style="--d:1"><span class="dot"></span>برنامه</li><li style="--d:2"><span class="dot"></span>اجرا</li><li style="--d:3"><span class="dot"></span>داده</li><li style="--d:4"><span class="dot"></span>تصمیم</li></ol></div>
-</div>
+<section class="lx-section lx-shell lx-duo lx-assessment" id="lignox-360">
+  <div><p class="lx-eyebrow" dir="ltr">LIGNOX 360</p><h2>پیش از انتخاب نرم‌افزار، مسئله را بسنجید.</h2><p>Scan نمای اولیهٔ شواهد را می‌دهد. Deep شواهد، فرضیه‌ها و برنامهٔ اقدام را با جزئیات بیشتری بررسی می‌کند.</p><div class="lx-actions"><a class="lx-button" href="/account/scan.html">شروع Scan رایگان</a><a class="lx-button lx-secondary" href="/360/">مقایسه Scan و Deep</a></div></div>
+  <div class="lx-assessment-map" aria-hidden="true"><div><b>۳۶۰</b><span>تشخیص سازمانی</span></div></div>
 </section>
-<section class="mods light" id="modules" aria-labelledby="mods-title">
-<div class="mods-in">
-<p class="kicker">قابلیت‌های پلتفرم</p>
-<h2 class="h2" id="mods-title">آنچه امروز کار می‌کند، و آنچه در راه است.</h2>
-<p class="lede" style="max-width:760px">وضعیت هر قابلیت صریح است. «عملیاتی» یعنی در نسخه فعلی نرم‌افزار وجود دارد و در صفحه مربوط توضیح داده شده است؛ میزان پوشش برای هر سازمان در جلسه دمو بررسی می‌شود. LignoX ماژول حسابداری و مالی ندارد.</p>
-<p class="legend"><span class="badge st-available">عملیاتی</span><span class="badge st-beta">نسخه اولیه</span><span class="badge st-partial">پوشش نسبی</span><span class="badge st-dev">در حال توسعه</span><span class="badge st-planned">برنامه‌ریزی‌شده</span></p>
-<div class="feat-grid"><a class="feat-card" href="/manufacturing-dashboard/"><span class="mono">VISION</span><b>داشبورد مدیریتی</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>وضعیت کارخانه با دلیل، شاخص‌ها، رویدادها و هشدارها</span></a><a class="feat-card" href="/sales/"><span class="mono">SALES</span><b>پیش‌فاکتور، مشتری و لیست قیمت</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>از پیش‌فاکتور تا سفارش، با قیمت معتبر</span></a><a class="feat-card" href="/order-management/"><span class="mono">ORDERS</span><b>سفارش‌ها</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>کد رهگیری، نوع، موعد تحویل و همه کارها در یک صفحه</span></a><a class="feat-card" href="/product-engineering/"><span class="mono">ENGINEERING</span><b>محصول، مسیر تولید و BOM</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>مسیر تولید، BOM، واحدهای کاری و تجربه‌های تولید</span></a><a class="feat-card" href="/technical-documents/"><span class="mono">DOCUMENTS</span><b>مستندات فنی</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>هفت دسته فایل، با پیش‌نمایش سریع</span></a><a class="feat-card" href="/3d-ar/"><span class="mono">3D · AR</span><b>مدل سه‌بعدی و نمایش در محیط</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>اندازه‌گیری، انفجاری، سه‌نما، دانلود و AR</span></a><a class="feat-card" href="/production-planning/"><span class="mono">PLAN</span><b>برنامه‌ریزی ظرفیت (APS)</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>تاریخ تحویل از ظرفیت واقعی؛ برنامه تولید و اسکلت</span></a><a class="feat-card" href="/production-control/"><span class="mono">FLOW</span><b>مرکز تولید (MES)</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>صف ایستگاه، اسکن QR، تأییدها و گزارش روزانه</span></a><a class="feat-card" href="/shop-floor-display/"><span class="mono">DISPLAY</span><b>مانیتور سالن تولید</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>هر واحد یک تلویزیون، بدون ورود کاربر</span></a><a class="feat-card" href="/material-planning/"><span class="mono">MATERIAL</span><b>MRP، خرید و قیمت بازار</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>نیاز مواد از BOM و مسیر تولید سفارش‌ها</span></a><a class="feat-card" href="/warehouse/"><span class="mono">WAREHOUSE</span><b>انبار</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>کنترل موجودی، رسید، نیمه‌مونتاژ و محصول تکمیل‌شده</span></a><a class="feat-card" href="/outsourcing/"><span class="mono">OUTSOURCE</span><b>برون‌سپاری</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>ارسال و دریافت، دریافت ناقص و فرم چاپی</span></a><a class="feat-card" href="/projects-time/"><span class="mono">PROJECTS</span><b>پروژه‌ها و ثبت زمان</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>وظایف، چک‌لیست، تایم‌ترکر، کار من و تیم من</span></a><a class="feat-card" href="/communication/"><span class="mono">CHAT</span><b>ارتباطات</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>گفتگو، گروه، کانال، اولویت پیام و پیوست</span></a><a class="feat-card" href="/ai/"><span class="mono">AI</span><b>LignoX AI</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>دستیار هوشمند فارسی؛ اجرا فقط با تأیید انسان</span></a><a class="feat-card" href="/hr/"><span class="mono">PEOPLE</span><b>منابع انسانی و بهره‌وری</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>ساختار سازمانی، پرونده، حضور، مرخصی و بهره‌وری</span></a><a class="feat-card" href="/workflow/"><span class="mono">PROCESS</span><b>فرآیندها و فرم‌ها (BPMN)</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>طراحی فرآیند بدون کدنویسی و کارتابل</span></a><a class="feat-card" href="/print-templates/"><span class="mono">PRINT</span><b>قالب‌های چاپ و چیدمان منو</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>اسناد با هویت سازمان شما</span></a><a class="feat-card" href="/security/"><span class="mono">SECURITY</span><b>دسترسی، استقرار و به‌روزرسانی</b><span class="badge st-available" style="align-self:flex-start">عملیاتی</span><span>ریزدسترسی، سرور داخلی، پشتیبان و به‌روزرسانی</span></a></div>
-<h3 class="h3" style="margin-top:56px">در مسیر توسعه</h3>
-<div class="feat-grid" style="margin-top:20px">
-<a class="feat-card" href="/agents/#sales"><span class="mono">SALES AGENT</span><b>ایجنت فروش</b><span class="badge st-beta" style="align-self:flex-start">نسخه اولیه</span><span>پیگیری وضعیت سفارش و کمک به ثبت سفارش</span></a>
-<a class="feat-card" href="/agents/"><span class="mono">AGENTS</span><b>ایجنت‌های تولید، انبار و تأمین</b><span class="badge st-dev" style="align-self:flex-start">در حال توسعه</span><span>تحلیل تأخیر، کسری و نیاز خرید با تأیید انسانی</span></a>
-<a class="feat-card" href="/design-engine/"><span class="mono">DESIGN</span><b>هسته طراحی و مدل‌سازی سه‌بعدی</b><span class="badge st-dev" style="align-self:flex-start">در حال توسعه</span><span>طراحی محصول متصل به BOM و تولید</span></a>
-<a class="feat-card" href="/design-engine/#drawing"><span class="mono">DRAWING</span><b>موتور نقشه‌ساز خودکار</b><span class="badge st-dev" style="align-self:flex-start">در حال توسعه</span><span>استخراج نقشه‌های ساخت از مدل سه‌بعدی</span></a>
-</div>
-<div class="try-box"><div><b>همین حالا امتحان کنید</b><p>نمایشگر سه‌بعدی LignoX را در مرورگر ببینید: چرخش، اندازه‌گیری، نمای انفجاری، سه‌نما و دانلود.</p></div><a class="btn btn-primary" href="/3d-ar/#try">نمایشگر سه‌بعدی <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a></div>
-</div>
-</section>
-<section class="dark sec" id="agents" aria-labelledby="agents-title">
-<div class="wrap">
-<div class="sec-head"><p class="kicker">Agentic AI</p><h2 class="h2s" id="agents-title">ایجنت‌هایی که داخل منطق سازمان کار می‌کنند.</h2>
-<p class="lede">به‌جای جابه‌جایی مداوم بین ماژول‌ها، با متن یا صدا از سیستم بپرسید. هر اقدام حساس تابع سطح دسترسی، تأیید انسانی و ثبت سوابق است.</p></div>
-<div class="grid g4">
-<a class="card" href="/agents/#sales"><div class="card-top"><span class="mono-k">SALES</span><span class="badge st-beta">نسخه اولیه</span></div><h3>ایجنت فروش</h3><p>وضعیت سفارش مشتری، کمک به ثبت سفارش و ارتباط فروش با تولید.</p></a>
-<a class="card" href="/agents/#production"><div class="card-top"><span class="mono-k">PRODUCTION</span><span class="badge st-dev">در حال توسعه</span></div><h3>ایجنت تولید</h3><p>شناسایی تأخیرها و گلوگاه‌ها و پیشنهاد اقدام اصلاحی.</p></a>
-<a class="card" href="/agents/#warehouse"><div class="card-top"><span class="mono-k">WAREHOUSE</span><span class="badge st-dev">در حال توسعه</span></div><h3>ایجنت انبار</h3><p>کسری‌ها، گردش کالا و هشدارهای مرتبط با موجودی.</p></a>
-<a class="card" href="/agents/#procurement"><div class="card-top"><span class="mono-k">PROCUREMENT</span><span class="badge st-dev">در حال توسعه</span></div><h3>ایجنت تأمین</h3><p>نیازهای خرید، پیگیری تأمین و سوابق تأمین‌کنندگان.</p></a>
-</div>
-<div class="actions"><a class="btn btn-ghost" href="/agents/">آشنایی با ایجنت‌ها <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><a class="btn btn-ghost" href="#agent-playground">آزمودن سناریوها</a></div>
-</div>
-</section>
-<section class="dark sec lx-playground" id="agent-playground" aria-labelledby="play-title">
-<div class="wrap lx-play-grid">
-<div>
-<p class="kicker">نمایش تعاملی</p>
-<h2 class="h2s" id="play-title">از ایجنت چه می‌پرسید؟</h2>
-<p class="lede">یکی از سناریوها را برای سفارش نمونه انتخاب کنید. پاسخ‌های زیر از پیش نوشته شده‌اند و این بخش به ایجنت یا دادهٔ واقعی متصل نیست.</p>
-<div class="lx-agent-picker" aria-label="انتخاب سناریوی نمایشی">
-<button type="button" data-agent="sales" aria-pressed="true">فروش</button>
-<button type="button" data-agent="production" aria-pressed="false">تولید</button>
-<button type="button" data-agent="warehouse" aria-pressed="false">انبار</button>
-<button type="button" data-agent="procurement" aria-pressed="false">تأمین</button>
-</div>
-</div>
-<div class="lx-agent-panel">
-<p class="lx-agent-name" id="lx-agent-name"><span class="mono">SALES AGENT</span></p>
-<div id="lx-agent-example" aria-live="polite">
-<p class="lx-agent-request" id="lx-agent-question">سفارش مشتری در چه مرحله‌ای است؟</p>
-<p id="lx-agent-answer">سفارش نمونه در مرحلهٔ مونتاژ است. قبل از اعلام تاریخ تحویل، زمان ایستگاه رنگ را با برنامهٔ تولید بررسی کنید.</p>
-</div>
-<p class="lx-agent-status">سناریوی پیش‌نویس · اجرا به تأیید کاربر نیاز دارد</p>
-</div>
-</div>
-</section>
-<section class="light sec" id="design" aria-labelledby="design-title">
-<div class="wrap split">
-<div>
-<p class="kicker">طراحی و مهندسی محصول</p>
-<h2 class="h2s" id="design-title">طراحی که به تولید وصل است.</h2>
-<p class="lede">BOM، مسیر تولید، مستندات فنی و نمایشگر سه‌بعدی امروز در LignoX عملیاتی‌اند. هسته مدل‌سازی سه‌بعدی و موتور نقشه‌ساز خودکار در حال توسعه‌اند تا هر تغییر طراحی، اثرش را تا سالن تولید نشان دهد.</p>
-<div class="tchart" style="margin-top:26px" role="img" aria-label="برآورد زمان تهیه نقشه: روش سنتی حدود یک تا دو روز، سناریوی خودکار حدود دوازده دقیقه">
-<div class="tbar"><b>روش سنتی</b><div class="trk"><span class="fill f-trad" style="width:50%"></span><span class="fill" style="inset-inline-start:50%;width:50%;background:repeating-linear-gradient(135deg,rgba(93,104,120,.35) 0 6px,rgba(93,104,120,.15) 6px 12px)"></span></div><span class="v">۱ تا ۲ روز</span></div>
-<div class="tbar"><b>نقشه‌ساز خودکار</b><div class="trk"><span class="fill f-gen" style="width:max(1.25%,14px)"></span></div><span class="v">حدود ۱۲ دقیقه</span></div>
-<p class="muted mt16" style="font-size:12.5px">حدود ۲ دقیقه تولید اولیه + حدود ۱۰ دقیقه بررسی و ویرایش.</p>
-</div>
-<p class="disclaimer">برآورد بنیان‌گذار در یک سناریوی نمونه — نه نتیجه آزمون مستقل و نه تضمین برای همه محصولات. موتور نقشه‌ساز در حال توسعه است.</p>
-<div class="actions"><a class="btn btn-primary" href="/design-engine/">موتور طراحی و نقشه‌ساز <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a></div>
-</div>
-<figure class="shot"><img src="/assets/app/three-view-sofa-800.webp" width="800" height="500" alt="سه‌نمای مدل مبل در نمایشگر سه‌بعدی LignoX" loading="lazy" decoding="async" /><figcaption>تصویر واقعی از نمایشگر سه‌بعدی LignoX (عملیاتی)</figcaption></figure>
-</div>
-</section>
-
-<section class="arx dark" id="ar" aria-labelledby="ar-title">
-<div class="arx-in">
-<div>
-<p class="kicker">3D MODEL · AR</p>
-<h2 class="h2" id="ar-title">مبل را پیش از خرید، در خانه مشتری ببینید.</h2>
-<p class="lede">مدل سه‌بعدی هر محصول را بدون نصب نرم‌افزار در مرورگر ببینید، اندازه بگیرید و سه‌نما کنید؛ و با دکمه «فضای واقعی»، محصول با اندازه واقعی در اتاق دیده می‌شود.</p>
-<div class="gold-note"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><div>با دوربین گوشی یا تبلت<small>اندروید با ARCore، آیفون با AR Quick Look، و دستگاه‌های دیگر با تصویر زنده دوربین.</small></div></div>
-<a class="btn btn-ghost" href="/3d-ar/">مدل سه‌بعدی و نمایش در محیط <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
-</div>
-<figure class="arx-fig"><div class="phone-shot"><img src="/assets/app/m-ar.webp" width="780" height="1688" alt="مبل سه‌بعدی در یک اتاق واقعی روی صفحه گوشی در LignoX" loading="lazy" decoding="async" /></div><figcaption>عکس اتاق: Stafford interior — Aimcotest، CC BY-SA 3.0 · مدل: GlamVelvetSofa — Wayfair / Khronos، CC BY 4.0</figcaption></figure>
-</div>
-</section>
-<section class="dark sec" id="lignox-360" aria-labelledby="l360-title">
-<div class="atmo atmo-band" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
-<div class="wrap split">
-<div>
-<p class="kicker">LignoX 360 · Diagnosis Before Prescription</p>
-<h2 class="h2s" id="l360-title">قبل از انتخاب نرم‌افزار، سازمان خود را بشناسید.</h2>
-<p class="lede">با عارضه‌یابی ۳۶۰ درجه LignoX، وضعیت سازمان خود را بررسی کنید، مشکلات و فرصت‌های بهبود را بشناسید و متوجه شوید آیا واقعاً به ERP یا سایر راهکارهای مدیریتی و فناورانه نیاز دارید.</p>
-<ul class="checks"><li>حدود ۴۰ سؤال در ۲۰ حوزه؛ رایگان و بدون ثبت‌نام</li><li>ضرورت ERP، آمادگی استقرار و تناسب LignoX؛ جدا از هم</li><li>داشبورد تحلیلی و گزارش PDF</li></ul>
-<div class="actions"><a class="btn btn-primary" href="/360/">شروع عارضه‌یابی رایگان <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><a class="btn btn-ghost" href="/360/?demo=1#results">نمونه نمایشی نتایج</a></div>
-</div>
-<figure class="concept" aria-label="نمونه نمایشی داشبورد LignoX 360">
-<span class="tag">نمونه نمایشی</span>
-<svg viewBox="0 0 520 360" role="img" aria-labelledby="c360t"><title id="c360t">نمودار راداری و نقشه حرارتی نمونه، با داده نمایشی</title>
-<g transform="translate(150 185)" fill="none" stroke="rgba(150,180,255,.25)">
-<polygon points="0,-120 104,-60 104,60 0,120 -104,60 -104,-60"/><polygon points="0,-80 69,-40 69,40 0,80 -69,40 -69,-40"/><polygon points="0,-40 35,-20 35,20 0,40 -35,20 -35,-20"/>
-<polygon points="0,-72 83,-48 52,30 0,96 -62,36 -90,-52" fill="rgba(47,123,255,.25)" stroke="#5b9bff" stroke-width="2"/>
-<polygon points="0,-96 83,-48 83,48 0,96 -83,48 -83,-48" stroke="#e2bd85" stroke-dasharray="5 5" stroke-width="1.5"/>
-</g>
-<g transform="translate(320 70)" font-family="Vazirmatn" font-size="11" fill="#a5b2c6">
-<rect x="0" y="0" width="40" height="26" rx="5" fill="#2f7bff"/><rect x="44" y="0" width="40" height="26" rx="5" fill="#9fc2ff"/><rect x="88" y="0" width="40" height="26" rx="5" fill="#e2bd85"/><rect x="132" y="0" width="40" height="26" rx="5" fill="#9fc2ff"/><rect x="0" y="30" width="40" height="26" rx="5" fill="#bd9055"/><rect x="44" y="30" width="40" height="26" rx="5" fill="#e2bd85"/><rect x="88" y="30" width="40" height="26" rx="5" fill="#8a6130"/><rect x="132" y="30" width="40" height="26" rx="5" fill="#e2bd85"/><rect x="0" y="60" width="40" height="26" rx="5" fill="#9fc2ff"/><rect x="44" y="60" width="40" height="26" rx="5" fill="#2f7bff"/><rect x="88" y="60" width="40" height="26" rx="5" fill="#9fc2ff"/><rect x="132" y="60" width="40" height="26" rx="5" fill="#e2bd85"/><rect x="0" y="90" width="40" height="26" rx="5" fill="#e2bd85"/><rect x="44" y="90" width="40" height="26" rx="5" fill="#bd9055"/><rect x="88" y="90" width="40" height="26" rx="5" fill="#e2bd85"/><rect x="132" y="90" width="40" height="26" rx="5" fill="#9fc2ff"/><rect x="0" y="120" width="40" height="26" rx="5" fill="#9fc2ff"/><rect x="44" y="120" width="40" height="26" rx="5" fill="#e2bd85"/><rect x="88" y="120" width="40" height="26" rx="5" fill="#bd9055"/><rect x="132" y="120" width="40" height="26" rx="5" fill="#8a6130"/><rect x="0" y="150" width="40" height="26" rx="5" fill="#2f7bff"/><rect x="44" y="150" width="40" height="26" rx="5" fill="#9fc2ff"/><rect x="88" y="150" width="40" height="26" rx="5" fill="#9fc2ff"/><rect x="132" y="150" width="40" height="26" rx="5" fill="#e2bd85"/><rect x="0" y="180" width="40" height="26" rx="5" fill="#e2bd85"/><rect x="44" y="180" width="40" height="26" rx="5" fill="#e2bd85"/><rect x="88" y="180" width="40" height="26" rx="5" fill="#bd9055"/><rect x="132" y="180" width="40" height="26" rx="5" fill="#9fc2ff"/><rect x="0" y="210" width="40" height="26" rx="5" fill="#9fc2ff"/><rect x="44" y="210" width="40" height="26" rx="5" fill="#2f7bff"/><rect x="88" y="210" width="40" height="26" rx="5" fill="#e2bd85"/><rect x="132" y="210" width="40" height="26" rx="5" fill="#bd9055"/>
-</g>
-</svg>
-</figure>
-</div>
-</section>
-<section class="light sec" id="consulting" aria-labelledby="cons-title">
-<div class="wrap">
-<div class="sec-head"><p class="kicker">خدمات مشاوره</p><h2 class="h2s" id="cons-title">گاهی راه‌حل، نرم‌افزار نیست.</h2>
-<p class="lede">مشاوره مدیریت، بهبود فرایندها، مدیریت تولید و تحول دیجیتال؛ مستقل از فروش نرم‌افزار و با تکیه بر تجربه عملی در صنعت.</p></div>
-<div class="grid g4">
-<div class="card"><h3>مدیریت و برنامه‌ریزی تولید</h3><p>ظرفیت‌سنجی، زمان‌سنجی، گلوگاه و کنترل تولید.</p></div>
-<div class="card"><h3>بهبود فرایندها و بهره‌وری</h3><p>مستندسازی، حذف دوباره‌کاری و طراحی KPI.</p></div>
-<div class="card"><h3>تحول دیجیتال و ERP</h3><p>آماده‌سازی استقرار و انتخاب راهکار مستقل از برند.</p></div>
-<div class="card"><h3>هوش مصنوعی سازمانی</h3><p>آمادگی AI و طراحی کاربرد ایجنت با نظارت انسانی.</p></div>
-</div>
-<div class="actions"><a class="btn btn-primary" href="/consulting/">درخواست جلسه مشاوره <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a></div>
-</div>
-</section>
-<section class="dark sec" id="industries" aria-labelledby="ind-title">
-<div class="wrap">
-<div class="sec-head"><p class="kicker">صنایع</p><h2 class="h2s" id="ind-title">صنایع، بر اساس آمادگی واقعی محصول</h2>
-<p class="lede">LignoX ریشه تخصصی در صنعت تولید و مبلمان دارد. پوشش صنایع دیگر فقط پس از بررسی و دمو تأیید می‌شود.</p></div>
-<div class="tiers">
-<div class="tier"><span class="badge st-available">پوشش تأییدشده</span><h3>صنعت مبلمان</h3><p>کارخانه‌های مبلمان با تولید سفارش‌محور و چندمرحله‌ای.</p><ul><li>برش، اسکلت‌سازی، رنگ، رویه‌کوبی و مونتاژ</li><li>هماهنگی ظرفیت ایستگاه‌ها و تأمین مواد</li></ul></div>
-<div class="tier"><span class="badge st-partial">قابل بررسی</span><h3>سایر تولیدهای سفارشی و چندمرحله‌ای</h3><p>سازمان‌های تولیدی با مسیر تولید و BOM مشخص؛ تناسب باید در دمو و آزمایش محدود سنجیده شود.</p><ul><li>محصولات چوبی و دکوراسیون</li><li>تولیدهای مونتاژی سفارش‌محور</li></ul></div>
-<div class="tier"><span class="badge st-planned">هدف توسعه آینده</span><h3>فراتر از یک صنعت</h3><p>در چشم‌انداز AEIS، سایر صنایع تولیدی و سازمان‌های غیرتولیدی؛ بدون ادعای پوشش فعلی.</p><ul><li>نیازمند توسعه و اعتبارسنجی</li></ul></div>
-</div>
-</div>
-</section>
-<section class="light sec" id="roadmap" aria-labelledby="road-title">
-<div class="wrap">
-<div class="sec-head"><p class="kicker">مسیر توسعه</p><h2 class="h2s" id="road-title">از هسته عملیاتی تا هوشمندی سازمانی</h2>
-<p class="lede">مسیر توسعه مرحله‌ای است و بدون تعهد زمانی اعلام می‌شود.</p></div>
-<ol class="road">
-<li><span class="badge st-available">امروز</span><b>هسته عملیاتی</b><ul><li>FLOW، PLAN و VISION</li><li>مواد، انبار و فرایندها</li><li>LignoX AI با تأیید انسانی</li><li>نمایشگر سه‌بعدی و AR</li></ul></li>
-<li><span class="badge st-beta">در جریان</span><b>ایجنت‌ها</b><ul><li>ایجنت فروش (نسخه اولیه)</li><li>ایجنت‌های تولید، انبار و تأمین</li></ul></li>
-<li><span class="badge st-dev">در جریان</span><b>مهندسی محصول</b><ul><li>هسته مدل‌سازی سه‌بعدی</li><li>موتور نقشه‌ساز خودکار</li></ul></li>
-<li><span class="badge st-vision">چشم‌انداز</span><b>AEIS</b><ul><li>درک وضعیت سازمان و پیشنهاد تصمیم</li><li>تعامل متنی و صوتی با سیستم</li><li>اقدام کنترل‌شده با تأیید انسانی</li></ul></li>
-</ol>
-</div>
-</section>
-<section class="light sec-s" id="resources" aria-labelledby="res-title" style="padding-top:0">
-<div class="wrap">
-<div class="sec-head"><p class="kicker">منابع و دانشنامه</p><h2 class="h2s" id="res-title">پیش از تصمیم، بخوانید.</h2></div>
-<div class="grid g3">
-<a class="card" href="/resources/do-i-need-erp/"><span class="mono-k">ERP</span><h3>آیا سازمان من به ERP نیاز دارد؟</h3><p>ضرورت و آمادگی، دو سؤال جدا.</p></a>
-<a class="card" href="/resources/erp-mes-aps-bi/"><span class="mono-k">ERP · MES · APS · BI</span><h3>تفاوت ERP، MES، APS و BI</h3><p>هر سیستم به کدام پرسش پاسخ می‌دهد.</p></a>
-<a class="card" href="/resources/organizational-diagnosis/"><span class="mono-k">DIAGNOSIS</span><h3>عارضه‌یابی سازمانی چیست؟</h3><p>نشانه، علت احتمالی و شواهد.</p></a>
-</div>
-<div class="actions"><a class="btn btn-ghost" href="/resources/">همه منابع</a></div>
-</div>
-</section>
-<section class="story light" id="founder" aria-labelledby="founder-title">
-<div class="story-grid" style="grid-template-columns:1fr">
-<div class="story-copy">
-<p class="kicker">داستان LignoX</p>
-<h2 class="h2" id="founder-title">LignoX از دل کارخانه آمده است، نه از یک ایده نرم‌افزاری.</h2>
-<ol class="story-path"><li style="--d:0"><span class="s-n mono">01</span><b>کارگاه</b><p>شروع با طراحی و ساخت مبلمان؛ کنار قطعه، دستگاه و سفارش.</p></li><li style="--d:1"><span class="s-n mono">02</span><b>کارخانه</b><p>کنترل کیفیت، طراحی فرآیند، برنامه‌ریزی تولید و مدیریت عملیات.</p></li><li style="--d:2"><span class="s-n mono">03</span><b>مسئله</b><p>دلیل تأخیر یک سفارش، معمولاً جای دیگری از کارخانه بود.</p></li><li style="--d:3"><span class="s-n mono">04</span><b>ایده</b><p>کارخانه، نه مجموعه‌ای از ابزارها؛ یک سیستم به‌هم‌پیوسته.</p></li><li style="--d:4"><span class="s-n mono">05</span><b>ساختن</b><p>ساخته‌شده با کمک ابزارهای توسعه مبتنی بر هوش مصنوعی.</p></li></ol>
-<p class="credo">«نرم‌افزار باید از منطق کارخانه پیروی کند، نه کارخانه از منطق نرم‌افزار.»</p>
-<div class="story-more"><a class="btn btn-primary" href="/about/">داستان کامل و درباره ما <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a></div>
-</div>
-</div>
-</section>
-<section class="trust dark" id="security" aria-labelledby="sec-title">
-<h2 id="sec-title">امنیت و استقرار</h2>
-<ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v5H3zM3 13h18v5H3zM7 8.5h.01M7 15.5h.01"/></svg>اجرا روی سرور داخل شبکه کارخانه</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM9 12l2 2 4-4"/></svg>سطح دسترسی برای هر صفحه و هر نقش</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-3-6.7M21 4v4h-4"/></svg>سابقه فعالیت برای عملیات مهم</li></ul>
-</section>
-<section class="faq-sec light" id="faq" aria-labelledby="faq-title">
-<header><p class="kicker">پرسش‌های متداول</p><h2 class="h3" id="faq-title">پرسش‌هایی که پیش از دمو مطرح می‌شوند</h2></header>
-<div class="faq">
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q1" aria-expanded="true" aria-controls="faq-a1"><span>LignoX دقیقاً چه کاری انجام می‌دهد؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1"><p>LignoX سیستم مدیریت و کنترل تولید برای کارخانه‌های مبلمان است. سفارش‌ها، مسیر تولید هر محصول، برنامه‌ریزی ظرفیت و تاریخ تحویل (APS)، اجرای تولید در ایستگاه‌ها (MES)، نیازمندی مواد و انبار، فرآیندهای سازمانی، داشبورد مدیریتی و دستیار هوش مصنوعی را در یک سیستم واحد به هم وصل می‌کند.</p></div>
-</div>
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q2" aria-expanded="true" aria-controls="faq-a2"><span>LignoX برای چه کارخانه‌هایی مناسب است؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2"><p>برای کارخانه‌های مبلمان با تولید سفارش‌محور و چندمرحله‌ای؛ جایی که یک سفارش از برش، اسکلت‌سازی، رنگ، رویه‌کوبی و مونتاژ عبور می‌کند و هماهنگی میان این مراحل، ظرفیت ایستگاه‌ها و تأمین مواد مسئله روزانه است.</p></div>
-</div>
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q3" aria-expanded="true" aria-controls="faq-a3"><span>LignoX چه تفاوتی با ERP دارد؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3"><p>ERPها معمولاً بر حسابداری، مالی و فرآیندهای عمومی سازمان تمرکز دارند. LignoX روی خود عملیات تولید تمرکز دارد: ظرفیت ایستگاه‌ها، تاریخ تحویل محاسبه‌شده، صف و وضعیت هر کار در سالن، وابستگی مراحل، کمبود مواد و گلوگاه‌ها. LignoX ماژول حسابداری یا مالی ندارد.</p></div>
-</div>
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q4" aria-expanded="true" aria-controls="faq-a4"><span>آیا LignoX فقط برای برنامه‌ریزی تولید است؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4"><p>نه. برنامه‌ریزی ظرفیت (APS) یکی از بخش‌های LignoX است. اجرای تولید در ایستگاه‌ها، مواد و انبار، برون‌سپاری، فرآیندها و فرم‌های سازمانی، پروژه‌ها، اعلان‌ها و داشبورد مدیریتی هم در همان سیستم قرار دارند.</p></div>
-</div>
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q5" aria-expanded="true" aria-controls="faq-a5"><span>آیا LignoX شامل MES و کنترل اجرای تولید است؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><p>بله. هر ایستگاه صف کارهای خودش را می‌بیند؛ اپراتورها می‌توانند از ترمینال لمسی یا با اسکن QR کار را شروع، متوقف (با ثبت دلیل توقف) و تمام کنند. کارهایی که منتظر مرحله قبل هستند قفل می‌مانند و مانیتورهای اختصاصی برای سالن تولید قابل تعریف است.</p></div>
-</div>
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q6" aria-expanded="true" aria-controls="faq-a6"><span>آیا LignoX قابلیت مدیریت انبار و مواد را دارد؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a6" role="region" aria-labelledby="faq-q6"><p>بله. نیازمندی مواد بر اساس BOM و مسیر تولید محاسبه می‌شود، کسری‌ها مشخص می‌شوند و به لیست خرید اضافه می‌شوند، و انبار اسکلت و انبار محصول تکمیل‌شده، همراه با برچسب QR و حواله تحویل، در سیستم وجود دارند.</p></div>
-</div>
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q7" aria-expanded="true" aria-controls="faq-a7"><span>آیا امکان نصب LignoX روی سرور داخلی کارخانه وجود دارد؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a7" role="region" aria-labelledby="faq-q7"><p>معماری LignoX برای اجرا روی سرور داخل شبکه کارخانه طراحی شده است. کاربران با مرورگر از رایانه، تبلت یا تلفن همراه به آن وصل می‌شوند و در صورت نیاز، دسترسی از بیرون کارخانه از طریق HTTPS پیکربندی می‌شود.</p></div>
-</div>
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q8" aria-expanded="true" aria-controls="faq-a8"><span>اطلاعات کارخانه کجا نگهداری می‌شود؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a8" role="region" aria-labelledby="faq-q8"><p>داده‌ها در پایگاه داده همان سروری نگهداری می‌شوند که LignoX روی آن اجرا می‌شود و مسیر ذخیره فایل‌ها در تنظیمات قابل تعیین است. اگر دستیار هوش مصنوعی فعال شود، پرسش‌ها و داده‌های مرتبط با آن پرسش برای سرویس مدل زبانیِ انتخاب‌شده ارسال می‌شوند.</p></div>
-</div>
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q9" aria-expanded="true" aria-controls="faq-a9"><span>آیا LignoX از نقش‌ها و سطح دسترسی کاربران پشتیبانی می‌کند؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a9" role="region" aria-labelledby="faq-q9"><p>بله. برای هر بخش از سیستم، دسترسی مشاهده، ایجاد، ویرایش و حذف جداگانه تعیین می‌شود و هر کاربر می‌تواند چند نقش داشته باشد. دستیار هوش مصنوعی هم در همین چارچوب دسترسی کار می‌کند.</p></div>
-</div>
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q10" aria-expanded="true" aria-controls="faq-a10"><span>آیا LignoX با فرآیندهای کارخانه ما قابل تطبیق است؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a10" role="region" aria-labelledby="faq-q10"><p>بخش زیادی از LignoX بدون کدنویسی تنظیم می‌شود: ایستگاه‌ها و مراحل تولید، مسیر تولید محصولات، فرآیندهای استاندارد، گروه‌های ظرفیتی و تقویم کاری، گردش‌کارهای سازمانی با طراح BPMN، فرم‌ها، قالب‌های چاپ و قواعد اعلان.</p></div>
-</div>
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q11" aria-expanded="true" aria-controls="faq-a11"><span>LignoX چه ارتباطی با هوش مصنوعی دارد؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a11" role="region" aria-labelledby="faq-q11"><p>LignoX AI یک دستیار عملیاتی است که از ابزارهای خود سیستم استفاده می‌کند: سفارش‌ها و صف تولید را بررسی می‌کند، گلوگاه را تحلیل می‌کند، کمبود مواد را نشان می‌دهد و اثر اضافه‌کاری یا تغییر ظرفیت را شبیه‌سازی می‌کند، بدون اینکه چیزی روی داده واقعی بنویسد. هر اقدام حساس، مثل تغییر اولویت یک سفارش، فقط به‌صورت پیشنهاد ثبت می‌شود و به تأیید انسانی نیاز دارد. LignoX بدون فعال‌کردن AI هم به‌طور کامل کار می‌کند.</p></div>
-</div>
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q12" aria-expanded="true" aria-controls="faq-a12"><span>آیا LignoX روی تبلت و تلفن همراه هم کار می‌کند؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a12" role="region" aria-labelledby="faq-q12"><p>بله. LignoX تحت وب است و با مرورگر روی تبلت و تلفن همراه هم باز می‌شود. ترمینال‌های سالن تولید برای صفحه لمسی طراحی شده‌اند، اسکن QR برای ثبت کار در دسترس است و اعلان‌ها می‌توانند به‌صورت Web Push به دستگاه کاربر برسند.</p></div>
-</div>
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q13" aria-expanded="true" aria-controls="faq-a13"><span>آیا رابط LignoX فارسی است و تقویم شمسی دارد؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a13" role="region" aria-labelledby="faq-q13"><p>بله. رابط کاربری LignoX از ابتدا فارسی و راست‌به‌چپ طراحی شده و تاریخ‌ها با تقویم شمسی نمایش داده می‌شوند. خروجی Excel نیز در بخش‌هایی مانند برنامه‌ریزی تولید در دسترس است.</p></div>
-</div>
-<div class="faq-item">
-<h3 class="faq-q"><button type="button" class="faq-btn" id="faq-q14" aria-expanded="true" aria-controls="faq-a14"><span>آیا امکان مشاهده دموی واقعی نرم‌افزار وجود دارد؟</span><span class="faq-icon" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button></h3>
-<div class="faq-a" id="faq-a14" role="region" aria-labelledby="faq-q14"><p>بله. برای هماهنگی جلسه دمو تماس بگیرید؛ در جلسه، خود نرم‌افزار و جریان یک سفارش در آن را می‌بینید و درباره شرایط کارخانه خودتان گفتگو می‌کنید.</p></div>
-</div>
-</div>
-</section>
-<section class="cta dark" id="demo" aria-labelledby="demo-title">
-<div class="atmo atmo-cta" aria-hidden="true">
-<i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
-<svg class="ribbon" viewBox="0 0 1600 600" preserveAspectRatio="none"><defs><linearGradient id="rg-cta" x1="0" x2="1"><stop offset="0" stop-color="#2f7bff" stop-opacity="0"/><stop offset=".45" stop-color="#5ab8ff" stop-opacity=".55"/><stop offset="1" stop-color="#8b7cf6" stop-opacity="0"/></linearGradient></defs><path d="M-50 420 C 300 260, 520 520, 860 330 S 1380 200, 1650 300" fill="none" stroke="url(#rg-cta)" stroke-width="70"/><path d="M-50 470 C 320 330, 560 560, 900 390 S 1400 260, 1650 360" fill="none" stroke="url(#rg-cta)" stroke-width="2"/></svg>
-<i class="cube c1"></i><i class="cube c2"></i><i class="sphere s1"></i>
-</div>
-<div class="cta-inner">
-<h2 class="reveal" id="demo-title">آینده سازمان خود را هوشمندانه‌تر بسازید.</h2>
-<p class="reveal">در جلسه دمو، LignoX را با منطق سازمان خودتان می‌بینید؛ یا ابتدا با عارضه‌یابی رایگان، مسئله را دقیق‌تر بشناسید.</p>
-<div class="cta-actions reveal"><a class="btn btn-primary btn-lg" href="tel:+989379196117">درخواست دمو <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><a class="btn btn-ghost btn-lg" href="/360/">عارضه‌یابی رایگان</a><a class="btn btn-ghost btn-lg" href="/consulting/">درخواست مشاوره</a></div>
-<p class="cta-phone reveal">یا تماس مستقیم: <a href="tel:+989379196117"><span class="ltr">۰۹۳۷ ۹۱۹ ۶۱۱۷</span></a></p>
-</div>
-<div class="cta-device" aria-hidden="true"><img src="assets/p7/dash-hero-1200.webp" width="1200" height="454" alt="" loading="lazy" decoding="async" /></div>
-</section>
+<section class="lx-section lx-shell lx-duo" id="consulting"><div><p class="lx-eyebrow" dir="ltr">CONSULTING</p><h2>از تشخیص تا برنامهٔ تحول</h2><p>در جلسهٔ مشاوره، مسئله را با اطلاعات فرایند بررسی می‌کنیم و مسیر اقدام و معیار پیگیری را روشن می‌کنیم.</p><a class="lx-inline" href="/consulting/">مسیرهای مشاوره ←</a></div><div class="lx-links-grid"><a href="/resources/"><strong>منابع و آموزش</strong></a><a href="/3d-ar/#try" id="ar"><strong>نمایشگر سه‌بعدی</strong></a></div></section>
+<section class="lx-section lx-shell lx-video-section" id="videos" aria-labelledby="lx-video-title">
+<div class="lx-video-frame" data-overview>
+<img src="/assets/design-v3/overview-poster.webp" alt="نمایی از ویدیوی رسمی معرفی لیگنوکس" width="1280" height="720" loading="lazy">
+<button class="lx-play" type="button" aria-label="پخش ویدیوی معرفی لیگنوکس" data-overview-play><span aria-hidden="true">▶</span></button>
+<p data-video-status role="status"></p></div>
+<div><p class="lx-eyebrow" dir="ltr">LIGNOX VIDEO</p><h2 id="lx-video-title">ویدیوها و معرفی لیگنوکس</h2><p>معرفی کامل محصول و گردش کار کارخانه با روایت بنیان‌گذار.</p>
+<div class="lx-actions"><a class="lx-button lx-secondary" href="https://www.youtube.com/@LignoXOfficial" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M21.58 7.19a2.76 2.76 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.76 2.76 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.76 2.76 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.76 2.76 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.18V8.82L15.5 12 10 15.18Z"/></svg> مشاهدهٔ کانال رسمی</a><a class="lx-inline" href="https://www.youtube.com/watch?v=DyhJRpUXa50" target="_blank" rel="noopener noreferrer">ویدیوی کانال در یوتیوب ↗</a></div><a class="lx-inline" href="https://www.youtube.com/@LignoXOfficial/videos" target="_blank" rel="noopener noreferrer">ویدیوهای معرفی، دمو و آموزش در کانال ↗</a></div></section>
 </main>
 <footer class="site-footer dark">
 <div class="foot">
@@ -1238,70 +861,11 @@ body{font-size:16px}
 <p>LignoX (لیگنوکس / لیگنواکس) — هوشمندی سازمانی، فراتر از ERP</p>
 <nav class="foot-caps" aria-label="قابلیت‌ها"><a href="/manufacturing-dashboard/">داشبورد مدیریتی</a><a href="/sales/">پیش‌فاکتور، مشتری و لیست قیمت</a><a href="/order-management/">سفارش‌ها</a><a href="/product-engineering/">محصول، مسیر تولید و BOM</a><a href="/technical-documents/">مستندات فنی</a><a href="/3d-ar/">مدل سه‌بعدی و نمایش در محیط</a><a href="/production-planning/">برنامه‌ریزی ظرفیت (APS)</a><a href="/production-control/">مرکز تولید (MES)</a><a href="/shop-floor-display/">مانیتور سالن تولید</a><a href="/material-planning/">MRP، خرید و قیمت بازار</a><a href="/warehouse/">انبار</a><a href="/outsourcing/">برون‌سپاری</a><a href="/projects-time/">پروژه‌ها و ثبت زمان</a><a href="/communication/">ارتباطات</a><a href="/ai/">LignoX AI</a><a href="/hr/">منابع انسانی و بهره‌وری</a><a href="/workflow/">فرآیندها و فرم‌ها (BPMN)</a><a href="/print-templates/">قالب‌های چاپ و چیدمان منو</a><a href="/security/">دسترسی، استقرار و به‌روزرسانی</a></nav>
 <nav class="foot-caps" aria-label="صفحه‌ها"><a href="/features/">همه قابلیت‌ها</a><a href="/aeis/">چشم‌انداز AEIS</a><a href="/agents/">ایجنت‌های هوشمند</a><a href="/design-engine/">موتور طراحی و نقشه‌ساز</a><a href="/360/">LignoX 360</a><a href="/consulting/">خدمات مشاوره</a><a href="/resources/">منابع و دانشنامه</a><a href="/docs/">مستندات</a><a href="/3d-ar/#try">نمایشگر سه‌بعدی</a><a href="/about/">درباره ما</a><a href="/contact/">تماس و درخواست دمو</a></nav><nav class="foot-legal" aria-label="حقوقی"><a href="/privacy/">حریم خصوصی</a><a href="/privacy/#terms">شرایط استفاده</a></nav>
-<nav aria-label="پیوندهای پایانی"><a href="tel:+989379196117">تماس</a><a href="https://www.linkedin.com/in/mjhasani12/" target="_blank" rel="noopener noreferrer">LinkedIn <span class="visually-hidden">(در پنجره جدید)</span></a><a href="https://instagram.com/mjhasani12" target="_blank" rel="noopener noreferrer">Instagram <span class="visually-hidden">(در پنجره جدید)</span></a></nav>
+<nav aria-label="پیوندهای پایانی"><a class="lx-social" href="https://www.youtube.com/@LignoXOfficial" target="_blank" rel="noopener noreferrer" aria-label="کانال رسمی یوتیوب لیگنوکس (تب جدید)"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M21.58 7.19a2.76 2.76 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.76 2.76 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.76 2.76 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.76 2.76 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.18V8.82L15.5 12 10 15.18Z"/></svg><span>یوتیوب</span></a><a href="tel:+989379196117">تماس</a><a href="https://www.linkedin.com/in/mjhasani12/" target="_blank" rel="noopener noreferrer">LinkedIn <span class="visually-hidden">(در پنجره جدید)</span></a><a href="https://instagram.com/mjhasani12" target="_blank" rel="noopener noreferrer">Instagram <span class="visually-hidden">(در پنجره جدید)</span></a></nav>
 </div>
 <p class="foot-note">© LignoX · تصاویر محصول از نسخه نمایشی LignoX با یک پایگاه داده کاملاً ساختگی گرفته شده‌اند.</p>
 </footer>
-<script>
-(() => {
-"use strict";
-const root = document.documentElement; root.classList.add("js");
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const io = "IntersectionObserver" in window;
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const nav = $("#mainNav"), toggle = $("#menuToggle"), header = $(".site-header");
-const setMenu = o => { nav.classList.toggle("is-open", o); toggle.setAttribute("aria-expanded", String(o)); toggle.setAttribute("aria-label", o ? "بستن منو" : "باز کردن منو"); document.body.classList.toggle("menu-open", o); };
-toggle.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
-nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
-document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("is-open")) { setMenu(false); toggle.focus(); } });
-$$(".faq-btn").forEach(btn => { const p = document.getElementById(btn.getAttribute("aria-controls")); const set = o => { btn.setAttribute("aria-expanded", String(o)); p.hidden = !o; }; set(false); btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true")); });
-/* reveal */
-const rev = $$(".reveal");
-if (!io) rev.forEach(e => e.classList.add("in"));
-else { const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); o.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px", threshold: .06 }); rev.forEach(e => o.observe(e)); }
-/* layers */
-const stack = $("#stack"), items = $$(".layer");
-const layerButtons = $$("[data-layer]");
-const relation = $("#lx-layer-relation");
-const connections = ["وضعیت واقعی تولید از FLOW به PLAN و VISION ارسال می‌شود.","PLAN پیشرفت واقعی FLOW را می‌خواند و برنامهٔ به‌روز را به صف ایستگاه‌ها می‌فرستد.","VISION داده‌های FLOW و PLAN را کنار هم قرار می‌دهد تا انحراف برنامه دیده شود.","در چشم‌انداز AEIS، هوش مصنوعی از داده‌های سه لایه استفاده می‌کند و پیش از اقدام حساس تأیید می‌گیرد."];
-const setLayer = i => { stack.dataset.a = i; stack.querySelectorAll(".slab").forEach(s => s.classList.toggle("on", +s.dataset.i <= i)); stack.querySelectorAll(".slab").forEach(s => s.classList.toggle("cur", +s.dataset.i === i)); items.forEach(l => l.classList.toggle("on", +l.dataset.i === i)); layerButtons.forEach(btn => btn.setAttribute("aria-pressed", String(+btn.dataset.layer === i))); relation.textContent = connections[i]; };
-setLayer(0);
-layerButtons.forEach(btn => btn.addEventListener("click", () => setLayer(Number(btn.dataset.layer))));
-/* before → after */
-const ba = $("#baStage");
-if (!io) ba.classList.add("settled");
-else { const bo = new IntersectionObserver(es => { if (es[0].isIntersecting) { setTimeout(() => ba.classList.add("settled"), 300); bo.disconnect(); } }, { threshold: .4 }); bo.observe(ba); }
-/* scroll-linked: header, hero device, lifecycle progress, parallax */
-const life = $("#lifecycle"), tl = $("#timeline"), nodes = $$(".node"), device = $("#device");
-const wide = matchMedia("(min-width: 861px)");
-const orderDetail = $("#lx-order-detail"); let selectedStep = null;
-const now = $("#now"), nowN = now.querySelector(".now-n"), nowT = now.querySelector(".now-t"), nowS = now.querySelector(".now-s"); let lastK = -1;
-const setNodes = p => { const k = selectedStep ?? Math.min(nodes.length - 1, Math.floor(p * nodes.length + .0001)); nodes.forEach((n, i) => { n.classList.toggle("on", i <= k); n.classList.toggle("cur", i === k); n.querySelector("button").setAttribute("aria-pressed", String(i === k)); });
-  if (k !== lastK) { lastK = k; nowN.textContent = `0${k + 1} / 09`; orderDetail.href = nodes[k].querySelector("a").href; nowT.textContent = nodes[k].querySelector("b").textContent; nowS.textContent = nodes[k].querySelector(".n-sub").textContent; now.classList.remove("flip"); void now.offsetWidth; now.classList.add("flip"); now.classList.toggle("last", k === nodes.length - 1); } tl.style.setProperty("--p", (selectedStep === null ? p : k / (nodes.length - 1)).toFixed(4)); tl.classList.toggle("done", p > .97); };
-nodes.forEach((node, i) => node.querySelector("button").addEventListener("click", () => { selectedStep = i; setNodes(i / (nodes.length - 1)); }));
-let tick = false;
-const frame = () => {
-  tick = false; const y = scrollY, H = innerHeight;
-  header.classList.toggle("scrolled", y > 10);
-  const lifeRect = life.getBoundingClientRect();
-  if (lifeRect.bottom < 0 || lifeRect.top > H) selectedStep = null;
-  if (reduced) { const r = life.getBoundingClientRect(); setNodes(Math.min(1, Math.max(0, (H * .55 - r.top) / Math.max(1, r.height - H * .3)))); return; }
-  if (wide.matches) {
-    const p = Math.min(1, y / (H * .7));
-    device.style.transform = `translate3d(0, ${-p * 3}px, 0)`;
-    const r = life.getBoundingClientRect(), span = life.offsetHeight - H;
-    setNodes(Math.min(1, Math.max(0, -r.top / Math.max(1, span))));
-  } else {
-    device.style.transform = "";
-    const r = life.getBoundingClientRect();
-    setNodes(Math.min(1, Math.max(0, (H * .55 - r.top) / Math.max(1, r.height - H * .3))));
-  }
-  document.querySelectorAll(".atmo").forEach(a => { const r = a.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) a.style.setProperty("--py", ((r.top + r.height / 2 - H / 2) * -.06).toFixed(1) + "px"); });
-};
-addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(frame); } }, { passive: true });
-addEventListener("resize", frame); frame();
-})();
-</script>
-<script src="/assets/v2/nav.js?v=1" defer></script>
+
+
 </body>
 </html>

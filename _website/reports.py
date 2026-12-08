@@ -233,6 +233,36 @@ def deep_priority_matrix(pdf, findings, ensure, top, margin):
     return top
 
 
+def dependency_plate(pdf, graph, ensure, top, margin):
+    """Render the stored hypothesis edges; scoring and graph discovery stay in Deep."""
+    labels = {item["id"]: item["label"] for item in graph["nodes"]}
+    edges = [edge for edge in graph["edges"] if edge["source"] in labels and edge["target"] in labels]
+    right = A4[0]-margin
+    center = A4[0]/2
+    for start in range(0, len(edges), 5):
+        block = edges[start:start+5]
+        top = ensure(44 + 43*len(block), top)
+        rtl(pdf, right-12, top-14, "پیش‌نیاز پیشنهادی", 9, GOLD, FONT_BOLD)
+        rtl(pdf, center-20, top-14, "مسئله وابسته", 9, GOLD, FONT_BOLD)
+        for index, edge in enumerate(block):
+            y = top-31-index*43
+            for left, end, node in ((center+18,right,edge["source"]),(margin,center-18,edge["target"])):
+                pdf.setStrokeColor(BORDER)
+                pdf.setFillColor(PALE if index % 2 == 0 else colors.white)
+                pdf.roundRect(left,y-31,end-left,34,4,fill=1,stroke=1)
+                for line_number, line in enumerate(wrapped(labels[node], 10, end-left-20, FONT_BOLD)):
+                    rtl(pdf, end-10, y-12-line_number*12, line, 10, INK, FONT_BOLD)
+            pdf.setStrokeColor(GOLD)
+            pdf.saveState()
+            pdf.setDash(2, 2)
+            pdf.line(center+13, y-13, center-12, y-13)
+            pdf.restoreState()
+            pdf.line(center-12,y-13,center-7,y-9)
+            pdf.line(center-12,y-13,center-7,y-17)
+        top -= 39 + 43*len(block)
+    return top
+
+
 CAPABILITY_ASSESSMENT = {
     "registry_verified": "تأییدشده در رجیستری برای صنعت",
     "limited": "پوشش محدود یا آزمایشی",
@@ -658,8 +688,12 @@ def deep_report(row, *, sample=False):
             text("برای تحلیل شکاف تا هدف، امتیاز مبنا و هدف اعلام‌شده لازم است.")
         if result["links"]:
             section("وابستگی‌های بین مسائل · فرضیه", fresh=True)
-            for link in result["links"]:
-                text(link["text"])
+            if result.get("dependencyGraph"):
+                y = dependency_plate(pdf, result["dependencyGraph"], ensure, y, margin)
+                text("جهت پیکان از پیش‌نیاز پیشنهادی به مسئلهٔ وابسته است. پیوندها فرضیه‌اند و باید بررسی شوند.", 9)
+            else:
+                for link in result["links"]:
+                    text(link["text"])
     section("یافته‌ها، پیامدها و فرضیه‌های قابل آزمون", fresh=True)
     if not findings:
         text("یافته‌ای که از آستانه مدل عبور کند در پاسخ‌های فعلی ثبت نشده است.")

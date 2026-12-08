@@ -594,58 +594,26 @@ body{font-size:16px}
 <link rel="stylesheet" href="/assets/design-v3/tokens.css">
 <link rel="stylesheet" href="/assets/design-v3/public.css">
 <script src="/assets/design-v3/theme.js"></script>
-<script src="/assets/design-v3/public.js" defer></script>
+
+<link rel="stylesheet" href="/assets/design-v3/final.css?v=1">
+<script src="/assets/design-v3/experience.js?v=1" defer></script>
 </head>
-<body>
+<body data-lx-route="warehouse" class="lx-route-page">
 <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
-<header class="site-header">
-<div class="header-inner">
-<a class="brand" href="/" aria-label="LignoX — صفحه اصلی"><img class="logo" src="/assets/p7/logo-white.webp" width="259" height="88" alt="LignoX" /></a>
-<nav class="main-nav v2nav" id="mainNav" aria-label="ناوبری اصلی">
-<div class="nv-item"><button type="button" class="nv-trigger" aria-expanded="false" aria-controls="nv-platform">پلتفرم <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-<div class="nv-panel" id="nv-platform"><div class="nv-cols">
-<div><p class="nv-h mono">LIGNOX CORE</p>
-<a href="/production-control/"><span class="mono">FLOW</span>اجرا و کنترل تولید<small>جریان کار در ایستگاه‌ها و سالن</small></a>
-<a href="/production-planning/"><span class="mono">PLAN</span>برنامه‌ریزی ظرفیت<small>تاریخ تحویل از ظرفیت واقعی</small></a>
-<a href="/manufacturing-dashboard/"><span class="mono">VISION</span>داشبورد مدیریتی<small>تحلیل داده و دید مدیریتی</small></a>
-<a href="/ai/"><span class="mono">AI</span>LignoX AI<small>دستیار هوشمند با تأیید انسانی</small></a>
-</div>
-<div><p class="nv-h mono">TECHNOLOGY · VISION</p>
-<a href="/aeis/">چشم‌انداز AEIS<small>هوشمندی سازمانی مبتنی بر ایجنت</small></a>
-<a href="/design-engine/">موتور طراحی و مهندسی محصول<span class="nv-tag">در حال توسعه</span></a>
-<a href="/design-engine/#drawing">موتور نقشه‌ساز خودکار<span class="nv-tag">در حال توسعه</span></a>
-<a href="/features/">همه قابلیت‌ها</a>
-<a href="/docs/">مستندات</a>
-</div></div></div></div>
-<div class="nv-item"><button type="button" class="nv-trigger" aria-expanded="false" aria-controls="nv-solutions">راهکارها <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-<div class="nv-panel" id="nv-solutions"><div class="nv-cols">
-<div>
-<a href="/production-control/">مدیریت تولید</a>
-<a href="/production-planning/">برنامه‌ریزی و کنترل تولید</a>
-<a href="/sales/">مدیریت فروش</a>
-<a href="/warehouse/">مدیریت انبار</a>
-<a href="/material-planning/">مدیریت خرید و تأمین</a>
-</div><div>
-<a href="/product-engineering/">مهندسی محصول</a>
-<a href="/manufacturing-dashboard/">مدیریت داده و گزارش‌گیری</a>
-<a href="/ai/">هوش مصنوعی سازمانی</a>
-<a href="/consulting/#digital">تحول دیجیتال</a>
-</div></div></div></div>
-<a href="/agents/">ایجنت‌های هوشمند</a>
-<a href="/360/">LignoX 360</a>
-<a href="/consulting/">مشاوره</a>
-<a href="/resources/">منابع</a>
-<a href="/about/">درباره ما</a>
-<a class="nav-demo" href="/contact/">درخواست دمو</a>
+<header class="lx-site-header" data-site-header>
+<div class="lx-shell lx-topbar">
+<a class="lx-logo" href="/" aria-label="لیگنوکس، صفحه اصلی"><img src="/assets/p7/logo-white.webp" width="120" height="41" alt="LignoX"></a>
+<button class="lx-nav-toggle" type="button" aria-controls="lx-primary-nav" aria-expanded="false">منو</button>
+<nav id="lx-primary-nav" aria-label="ناوبری اصلی" class="lx-nav">
+<div class="lx-menu"><button aria-expanded="false" aria-controls="lx-platform-links" type="button">پلتفرم <span aria-hidden="true">⌄</span></button>
+<div class="lx-mega" id="lx-platform-links" hidden><div><b>معماری LignoX</b><a href="/#product">نمای کلی پلتفرم</a><a href="/production-control/">FLOW · اجرای تولید</a><a href="/production-planning/">PLAN · برنامه‌ریزی</a><a href="/manufacturing-dashboard/">VISION · داشبورد</a><a href="/ai/">AI · دستیار سازمانی</a></div><div><b>جریان کارخانه</b><a href="/#lifecycle">مسیر یک سفارش</a><a href="/product-engineering/">مهندسی محصول</a><a href="/3d-ar/#try">نمایشگر سه‌بعدی</a></div></div></div>
+<div class="lx-menu"><button aria-expanded="false" aria-controls="lx-solution-links" type="button">راهکارها <span aria-hidden="true">⌄</span></button>
+<div class="lx-mega" id="lx-solution-links" hidden><div><b>عملیات</b><a href="/sales/">فروش و مشتریان</a><a href="/order-management/">مدیریت سفارش‌ها</a><a href="/warehouse/">انبار و موجودی</a><a href="/material-planning/">خرید و تأمین</a><a href="/outsourcing/">برون‌سپاری</a></div><div><b>تصمیم‌گیری</b><a href="/features/">تمام قابلیت‌ها</a><a href="/#industries">صنایع و تناسب</a><a href="/consulting/">مشاوره و تحول</a><a href="/resources/">دانشنامه و راهنما</a></div></div></div>
+<a href="/agents/">ایجنت‌ها</a><a href="/360/">LignoX 360</a><a href="/resources/">منابع</a><a href="/about/">درباره ما</a>
 </nav>
-<div class="header-cta">
-<a class="btn btn-primary btn-sm" href="/contact/">درخواست دمو</a>
-<button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="باز کردن منو"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg></button>
-</div>
-</div>
-</header>
+<div class="lx-top-actions"><button class="lx-theme" type="button" data-lx-theme-toggle>پوستهٔ روشن</button><a class="lx-account" href="/account/">حساب من</a><a class="lx-button" href="/contact/">درخواست دمو</a></div></div></header>
 <main id="main" tabindex="-1">
-<section class="sp-hero dark" aria-labelledby="page-title">
+<section class="sp-hero dark" aria-labelledby="page-title"><div class="lx-shell lx-split-hero"><div>
 <div class="sp-wrap">
 <nav class="crumbs" aria-label="مسیر صفحه"><a href="/">LignoX</a><span>›</span><a href="/features/">قابلیت‌ها</a><span>›</span>انبار</nav>
 <p class="tagline mono">WAREHOUSE</p>
@@ -653,7 +621,7 @@ body{font-size:16px}
 <p class="lede">همه با سند و قابل رهگیری.</p>
 <div class="hero-actions"><a class="btn btn-primary" href="/contact/">درخواست دمو <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><a class="btn btn-ghost" href="/3d-ar/#try">امتحان نمایشگر سه‌بعدی</a></div>
 </div>
-</section>
+</div><aside class="lx-route-plate" aria-label="گام‌های مرتبط"><div class="lx-window-head"><span class="lx-signal"></span><b dir="ltr">WAREHOUSE</b></div><a href="/material-planning/"><span>تأمین و خرید</span><b aria-hidden="true">↖</b></a><a href="/production-control/"><span>مصرف تولید</span><b aria-hidden="true">↖</b></a><a href="/agents/#warehouse"><span>ایجنت انبار</span><b aria-hidden="true">↖</b></a></aside></div></section><nav class="lx-route-jump" aria-label="ادامه مسیر"><span dir="ltr">WAREHOUSE</span><a href="/material-planning/">تأمین و خرید<span aria-hidden="true">↖</span></a><a href="/production-control/">مصرف تولید<span aria-hidden="true">↖</span></a><a href="/agents/#warehouse">ایجنت انبار<span aria-hidden="true">↖</span></a></nav>
 <section class="sp-body light">
 <div class="sp-wrap">
 <h2>مسئله</h2>
@@ -682,11 +650,11 @@ body{font-size:16px}
 <p>LignoX (لیگنوکس / لیگنواکس) — نرم‌افزار مدیریت تولید برای صنعت مبلمان</p>
 <nav class="foot-caps" aria-label="قابلیت‌ها"><a href="/manufacturing-dashboard/">داشبورد مدیریتی</a><a href="/sales/">پیش‌فاکتور، مشتری و لیست قیمت</a><a href="/order-management/">سفارش‌ها</a><a href="/product-engineering/">محصول، مسیر تولید و BOM</a><a href="/technical-documents/">مستندات فنی</a><a href="/3d-ar/">مدل سه‌بعدی و نمایش در محیط</a><a href="/production-planning/">برنامه‌ریزی ظرفیت (APS)</a><a href="/production-control/">مرکز تولید (MES)</a><a href="/shop-floor-display/">مانیتور سالن تولید</a><a href="/material-planning/">MRP، خرید و قیمت بازار</a><a href="/warehouse/">انبار</a><a href="/outsourcing/">برون‌سپاری</a><a href="/projects-time/">پروژه‌ها و ثبت زمان</a><a href="/communication/">ارتباطات</a><a href="/ai/">LignoX AI</a><a href="/hr/">منابع انسانی و بهره‌وری</a><a href="/workflow/">فرآیندها و فرم‌ها (BPMN)</a><a href="/print-templates/">قالب‌های چاپ و چیدمان منو</a><a href="/security/">دسترسی، استقرار و به‌روزرسانی</a></nav>
 <nav class="foot-caps" aria-label="صفحه‌ها"><a href="/features/">همه قابلیت‌ها</a><a href="/aeis/">چشم‌انداز AEIS</a><a href="/agents/">ایجنت‌های هوشمند</a><a href="/design-engine/">موتور طراحی و نقشه‌ساز</a><a href="/360/">LignoX 360</a><a href="/consulting/">خدمات مشاوره</a><a href="/resources/">منابع و دانشنامه</a><a href="/docs/">مستندات</a><a href="/3d-ar/#try">نمایشگر سه‌بعدی</a><a href="/about/">درباره ما</a><a href="/contact/">تماس و درخواست دمو</a></nav><nav class="foot-legal" aria-label="حقوقی"><a href="/privacy/">حریم خصوصی</a><a href="/privacy/#terms">شرایط استفاده</a></nav>
-<nav aria-label="پیوندهای پایانی"><a href="tel:+989379196117">تماس</a><a href="https://www.linkedin.com/in/mjhasani12/" target="_blank" rel="noopener noreferrer">LinkedIn <span class="visually-hidden">(در پنجره جدید)</span></a><a href="https://instagram.com/mjhasani12" target="_blank" rel="noopener noreferrer">Instagram <span class="visually-hidden">(در پنجره جدید)</span></a></nav>
+<nav aria-label="پیوندهای پایانی"><a class="lx-social" href="https://www.youtube.com/@LignoXOfficial" target="_blank" rel="noopener noreferrer" aria-label="کانال رسمی یوتیوب لیگنوکس (تب جدید)"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M21.58 7.19a2.76 2.76 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.76 2.76 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.76 2.76 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.76 2.76 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.18V8.82L15.5 12 10 15.18Z"/></svg><span>یوتیوب</span></a><a href="tel:+989379196117">تماس</a><a href="https://www.linkedin.com/in/mjhasani12/" target="_blank" rel="noopener noreferrer">LinkedIn <span class="visually-hidden">(در پنجره جدید)</span></a><a href="https://instagram.com/mjhasani12" target="_blank" rel="noopener noreferrer">Instagram <span class="visually-hidden">(در پنجره جدید)</span></a></nav>
 </div>
 <p class="foot-note">© LignoX · تصاویر محصول از نسخه نمایشی LignoX با یک پایگاه داده کاملاً ساختگی گرفته شده‌اند.</p>
 </footer>
-<script>(()=>{"use strict";document.documentElement.classList.add("js");const nav=document.getElementById("mainNav"),t=document.getElementById("menuToggle");const set=o=>{nav.classList.toggle("is-open",o);t.setAttribute("aria-expanded",String(o));t.setAttribute("aria-label",o?"بستن منو":"باز کردن منو");document.body.classList.toggle("menu-open",o)};t.addEventListener("click",()=>set(!nav.classList.contains("is-open")));nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>set(false)));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("is-open")){set(false);t.focus()}});addEventListener("scroll",()=>document.querySelector(".site-header").classList.toggle("scrolled",scrollY>10),{passive:true})})();</script>
-<script src="/assets/v2/nav.js?v=1" defer></script>
+
+
 </body>
 </html>

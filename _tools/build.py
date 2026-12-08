@@ -210,7 +210,11 @@ def patch_legacy():
 
 
 if __name__ == "__main__":
+    from finish_site import apply
+
     b = build_pages()
     print("built:", ", ".join(b))
     if "--pages" not in sys.argv:
         print("patched legacy:", ", ".join(sorted(patch_legacy())))
+
+    apply()
