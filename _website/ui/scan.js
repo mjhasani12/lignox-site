@@ -114,6 +114,8 @@ function render() {
       element(summary, 'h3', 'تناسب عملکردی');
       element(summary, 'p', report.lignoxCompatibility.displayTitle);
       element(summary, 'p', report.lignoxCompatibility.interpretation);
+      element(summary, 'p', 'نسخه مدل ' + report.metadata.modelVersion);
+      window.showScoreReliability(resultView, report.indices, element);
       const scores = element(resultView, 'div', '');
       scores.className = 'metric-grid';
       for (const metric of report.indices) {
@@ -134,6 +136,7 @@ function render() {
       }
       const evidence = report.evidenceCoverage;
       element(resultView, 'p', 'پوشش پاسخ‌های معتبر: ' + evidence.completeness + '٪');
+      element(resultView, 'p', 'اطمینان مدل: ' + evidence.value + ' از ۱۰۰ (' + evidence.level + ')');
       for (const limit of report.limitations) element(resultView, 'p', limit);
       const chartContainer = element(resultView, 'section', '');
       chartContainer.className = 'chart-grid';

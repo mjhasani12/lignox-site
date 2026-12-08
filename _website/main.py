@@ -433,7 +433,7 @@ def scan_state(row, snapshot=None):
              "guest": row["account_id"] is None, "questions": []}
     if row["result"] is None:
         snapshot = snapshot or evaluate(row["intake"], row["answers"])
-        if snapshot["model"] != row["fingerprint"]:
+        if row["fingerprint"] not in (snapshot["model"], snapshot.get("previousModel")):
             raise HTTPException(409, "model_version_unavailable")
         state["questions"] = snapshot["questions"]
     return state
@@ -544,9 +544,9 @@ def complete_scan(assessment_id: UUID, payload: ScanRevision, request: Request):
             raise HTTPException(422, "assessment_incomplete")
         snapshot = evaluate(row["intake"], row["answers"])
         updated = db.execute("""
-            UPDATE scan_assessments SET completed_at=now(), result=%s, revision=revision+1
+            UPDATE scan_assessments SET completed_at=now(), result=%s, fingerprint=%s, revision=revision+1
             WHERE id=%s RETURNING *
-        """, (Jsonb(snapshot["result"]), assessment_id)).fetchone()
+        """, (Jsonb(snapshot["result"]), snapshot["model"], assessment_id)).fetchone()
         return scan_state(updated)
 
 

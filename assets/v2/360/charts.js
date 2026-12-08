@@ -65,7 +65,7 @@
       });
     },
     erpMatrix(r) {
-      const n = r.indices.ENI.value, e = r.indices.ERI.value; if (n == null || e == null) return null;
+      const n = r.indices.ENI.value, e = r.indices.ERI.value; if (n == null || e == null || ["conditional", "insufficient"].includes(r.erp.status)) return null;
       return Object.assign(base(), {
         grid: { left: 56, right: 20, top: 26, bottom: 50 },
         xAxis: { name: "آمادگی استقرار ERP (ERI)", nameLocation: "middle", nameGap: 30, min: 0, max: 100, nameTextStyle: { fontFamily: FONT }, axisLabel: { formatter: v => fa(v) }, splitLine: { show: false } },
@@ -175,5 +175,13 @@
     }
   };
 
-  root.LX360Charts = { opts, tables, fa, esc, bandColor, C, FONT };
+  function reliability(result) {
+    const metrics = Object.values(result.indices).filter(metric => metric.reliability);
+    if (!metrics.length) return "";
+    const status = {observed: "مشاهده‌شده", conditional: "مشروط", insufficient: "اطلاعات ناکافی"};
+    const missing = {dk: "نمی‌دانم", missing: "بی‌پاسخ", na: "نامرتبط اعلام‌شده", conflict: "ناسازگار"};
+    return `<section class="x-card"><h3>اعتبار شاخص‌های تصمیم</h3><p>بازه‌ها دامنهٔ پاسخ‌های ممکن‌اند. اطمینان مدل ${fa(result.confidence.value)} و پوشش کلی ${fa(result.confidence.completeness)}٪ است. ارزیابی تک‌نفره و خوداظهاری است.</p><p>${esc(result.erp.title)}</p><ul>${metrics.map(({name, reliability: a}) =>
+      `<li><b>${esc(name)}</b> · ${status[a.status]} · ${fa(a.evidence.valid)} از ${fa(a.evidence.applicable)} پاسخ معتبر${a.range ? ` · بازه ${fa(a.range.min)} تا ${fa(a.range.max)}` : ""}${a.unresolved.length ? `<ul>${a.unresolved.map(factor => `<li>${esc(factor.id)} · ${missing[factor.status]} · ${esc(factor.question)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul></section>`;
+  }
+  root.LX360Charts = { opts, tables, fa, esc, reliability, bandColor, C, FONT };
 })(typeof self !== "undefined" ? self : this);

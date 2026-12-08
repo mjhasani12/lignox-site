@@ -78,6 +78,30 @@
   const IMPACT_W = { production: 1, sales: 1, finance: 1, inventory: 0.95, procurement: 0.9, quality: 0.9, leadership: 0.9, bpm: 0.9, data: 0.85 };
   const HORIZONS = ["فوری", "۳۰ روزه", "۹۰ روزه", "۱۸۰ روزه", "۳۶۵ روزه"];
 
+  // Bounds describe admissible completions of the current route, not a statistical interval.
+  function weightedEvidence(byId, weights, critical, contradictions, inverse = false) {
+    const ids = Object.keys(weights).filter(id => byId[id] && byId[id].status !== "na");
+    const valid = ids.filter(id => byId[id].status === "valid");
+    const unknown = ids.filter(id => byId[id].status !== "valid");
+    const disputed = new Set(contradictions.filter(pair => critical.includes(pair.a) || critical.includes(pair.b))
+      .flatMap(pair => [pair.a, pair.b]));
+    const uncertain = new Set([...unknown, ...ids.filter(id => disputed.has(id))]);
+    const total = ids.reduce((sum, id) => sum + weights[id], 0);
+    const validWeight = valid.reduce((sum, id) => sum + weights[id], 0);
+    const score = id => inverse ? 100 - byId[id].score : byId[id].score;
+    const endpoint = bound => wmean(ids.map(id => [uncertain.has(id) ? bound : score(id), weights[id]]));
+    const unresolved = critical.filter(id => byId[id] && (uncertain.has(id) || byId[id].status === "na"))
+      .map(id => ({id, question: byId[id].text, status: disputed.has(id) ? "conflict" : byId[id].status}));
+    return {
+      evidence: {valid: valid.length, applicable: ids.length, unknown: unknown.filter(id => byId[id].status === "dk").length,
+        missing: unknown.filter(id => byId[id].status === "missing").length,
+        notApplicable: Object.keys(weights).filter(id => byId[id]?.status === "na").length,
+        notRouted: Object.keys(weights).filter(id => !byId[id]).length,
+        weightedCoverage: total ? r0(validWeight * 100 / total) : null},
+      unresolved, uncertain, bounds: total ? [endpoint(0), endpoint(100)] : null
+    };
+  }
+
   function computeAll(bank, registry, config, intake, answers, opts) {
     opts = opts || {};
     intake = intake || {}; answers = answers || {};
@@ -129,7 +153,9 @@
     const reasons = [];
     let dci = completeness;
     const dkN = applicableRows.filter(r => r.status === "dk").length;
-    if (dkN) reasons.push(`${faN(dkN)} پاسخ «نمی‌دانم» (امتیاز را کم نمی‌کند، اطمینان را کاهش می‌دهد)`);
+    if (dkN) reasons.push(config.reliability
+      ? `${faN(dkN)} پاسخ «نمی‌دانم» از میانگین مشاهده‌شده کنار گذاشته شد و در پوشش معتبر حساب نشد.`
+      : `${faN(dkN)} پاسخ «نمی‌دانم» (امتیاز را کم نمی‌کند، اطمینان را کاهش می‌دهد)`);
     const missN = applicableRows.filter(r => r.status === "missing").length;
     if (missN) reasons.push(`${faN(missN)} سؤال بی‌پاسخ`);
     if (contradictions.length) { dci -= Math.min(32, contradictions.length * config.indices.DCI.contradictionPenalty); reasons.push(`${faN(contradictions.length)} ناسازگاری احتمالی در پاسخ‌ها`); }
@@ -181,6 +207,52 @@
       const pain = val.length >= config.indexMinValidQuestions ? wmean(val.map(id => [100 - byId[id].score, E.painWeights[id]])) : null;
       if (complexity != null && pain != null) mk("ENI", E.complexityWeight * complexity + E.painWeight * pain, "ok", { complexity: r0(complexity), pain: r0(pain), n: val.length });
       else mk("ENI", null, "insufficient", { complexity: r0(complexity), pain: r0(pain), n: val.length });
+    }
+    if (config.reliability) {
+      for (const key of ["DMI", "ARI", "ERI", "ENI"]) {
+        const spec = config.indices[key];
+        const critical = key === "ERI" ? spec.blockers.map(blocker => blocker.q) : config.reliability.critical[key];
+        const audit = weightedEvidence(byId, spec.weights || spec.painWeights, critical, contradictions, key === "ENI");
+        let bounds = audit.bounds;
+        if (bounds && key === "ERI") {
+          if (blockers.length || spec.blockers.some(blocker => audit.uncertain.has(blocker.q))) {
+            bounds[0] = Math.min(bounds[0], spec.blockerCap);
+            // Keep the cap at the upper end only if a blocker is known and uncontested.
+            if (blockers.some(blocker => !audit.uncertain.has(blocker.q))) bounds[1] = Math.min(bounds[1], spec.blockerCap);
+          }
+        }
+        if (bounds && key === "ENI") {
+          const possible = Object.entries(spec.complexity).map(([field, options]) =>
+            Object.hasOwn(options, intake[field]) ? [options[intake[field]], options[intake[field]]] :
+              [Math.min(...Object.values(options)), Math.max(...Object.values(options))]);
+          bounds = bounds.map((pain, i) => spec.complexityWeight * mean(possible.map(pair => pair[i])) + spec.painWeight * pain);
+        }
+        const metric = idx[key];
+        const weights = spec.weights || spec.painWeights;
+        const sensitivity = metric.value == null ? [] : audit.unresolved
+          .filter(factor => factor.status !== "na").map(factor => {
+            const estimate = substitute => {
+              const score = id => id === factor.id ? substitute : S(id);
+              const average = wmean(Object.entries(weights).filter(([id]) => score(id) != null)
+                .map(([id, weight]) => [key === "ENI" ? 100 - score(id) : score(id), weight]));
+              if (key === "ERI" && spec.blockers.some(blocker => score(blocker.q) != null && score(blocker.q) <= blocker.max)) {
+                return r0(Math.min(average, spec.blockerCap));
+              }
+              if (key === "ENI") {
+                const terms = Object.entries(spec.complexity).flatMap(([field, options]) =>
+                  Object.hasOwn(options, intake[field]) ? [options[intake[field]]] : []);
+                return r0(spec.complexityWeight * mean(terms) + spec.painWeight * average);
+              }
+              return r0(average);
+            };
+            return {id: factor.id, atNormalizedMinimum: estimate(0), atNormalizedMaximum: estimate(100)};
+          });
+        metric.reliability = {
+          status: metric.value == null ? "insufficient" : audit.unresolved.length ? "conditional" : "observed",
+          evidence: audit.evidence, unresolved: audit.unresolved, sensitivity,
+          range: metric.value == null || !bounds ? null : {min: r0(bounds[0]), max: r0(bounds[1])}
+        };
+      }
     }
     mk("EGI", null, "multi-respondent-only");
 
@@ -244,6 +316,7 @@
       quality: "QMS (مدیریت کیفیت)", maintenance: "CMMS (نگهداری و تعمیرات)", data: "BI / داشبورد", rnd: "PDM/PLM (مدیریت اطلاعات محصول)" };
     const ERP_T = {
       INSUFFICIENT: "اطلاعات ناکافی برای تصمیم درباره ERP",
+      CONDITIONAL: "تصمیم ERP مشروط است؛ شواهد تکمیلی لازم است",
       KEEP_ERP: "نیاز به تعویض ERP دیده نمی‌شود؛ بهره‌برداری از ERP فعلی و اصلاح مدیریت و فرایندها اولویت دارد",
       ERP_FIX_FIRST: "پیش از هر تصمیم به تعویض، استقرار و بهره‌برداری از ERP فعلی بازبینی شود",
       NOT_NEEDED: "ERP فعلاً ضروری نیست",
@@ -255,15 +328,27 @@
       ERP_BI: "ERP همراه با BI و اتوماسیون مناسب است",
       AGENTIC: "سازمان می‌تواند راهکارهای پیشرفته Agentic را بررسی کند"
     };
+    const unreliable = key => idx[key].reliability && idx[key].reliability.status !== "observed";
+    const necessityRange = idx.ENI.reliability?.range;
+    const necessityUnstable = necessityRange && [25, E.necessityLow, E.necessityHigh].some(
+      t => necessityRange.min < t && necessityRange.max >= t
+    );
+    const readinessRange = idx.ERI.reliability?.range;
+    const readinessUnstable = readinessRange && [E.readinessLow, E.readinessGood].some(
+      t => readinessRange.min < t && readinessRange.max >= t
+    );
+    const useUnresolved = config.reliability && hasERP && ["ERP-01", "ERP-02", "ERP-03"]
+      .some(id => byId[id] && !["valid", "na"].includes(byId[id].status));
     let code;
     if (!decisionOK || ENI == null) code = "INSUFFICIENT";
+    else if (unreliable("ENI") || unreliable("ERI") || necessityUnstable || (ENI >= E.necessityLow && readinessUnstable) || useUnresolved) code = "CONDITIONAL";
     else if (hasERP) code = (erpUse == null || erpUse >= E.currentErpOk) ? "KEEP_ERP" : "ERP_FIX_FIRST";
     else if (ENI < E.necessityLow) code = ENI < 25 ? "NOT_NEEDED" : "SIMPLE_TOOLS";
     else if (ERI == null || ERI < E.readinessLow || blockers.length) code = "PREPARE_FIRST";
     else if (ENI < E.necessityHigh) code = (problemSw.length && problemSw.length <= 2 && (integrationPain == null || integrationPain < 50)) ? "SPECIALIZED" : "MODULAR";
     else if (ERI < E.readinessGood) code = "MODULAR";
-    else if (ERI >= E.agenticERI && DMI != null && DMI >= E.agenticDMI && ARI != null && ARI >= E.agenticARI) code = "AGENTIC";
-    else if (DMI != null && DMI >= 50 && dscore("data") != null && dscore("data") < config.needThreshold) code = "ERP_BI";
+    else if (ERI >= E.agenticERI && !unreliable("DMI") && !unreliable("ARI") && DMI != null && DMI >= E.agenticDMI && ARI != null && ARI >= E.agenticARI) code = "AGENTIC";
+    else if (!unreliable("DMI") && DMI != null && DMI >= 50 && dscore("data") != null && dscore("data") < config.needThreshold) code = "ERP_BI";
     else code = "INTEGRATED";
     const f = faN;
     const why = [];
@@ -278,7 +363,9 @@
     if (!intake.monthlyOrders || intake.monthlyOrders === "unknown") missing.push("حجم تراکنش‌ها و سفارش‌های ماهانه");
     missing.push("هزینه خطاها و دوباره‌کاری به ریال", "بودجه و زمان‌بندی قابل تخصیص", "هزینه تغییر سیستم و توجیه اقتصادی");
     rows.filter(r => r.status === "dk").slice(0, 4).forEach(r => missing.push(r.text));
+    if (code === "CONDITIONAL") why.push("دامنه نتایج ممکن از آستانه تصمیم عبور می‌کند یا عامل تصمیم‌ساز هنوز روشن نیست.");
     const nextStep = {
+      CONDITIONAL: "پاسخ‌های حیاتی و ناسازگار را با مسئولان فرایند و مستندات بررسی کنید؛ تصمیم خرید یا استقرار را تا آن زمان باز بگذارید.",
       INSUFFICIENT: "تکمیل پاسخ‌های «نمی‌دانم» با کمک مسئولان واحدها یا انجام ارزیابی تخصصی",
       KEEP_ERP: "بازبینی نحوه استفاده از ERP فعلی، آموزش کاربران و اصلاح فرایندهایی که بیرون از سیستم انجام می‌شوند",
       ERP_FIX_FIRST: "عارضه‌یابی استقرار ERP فعلی (پوشش فرایند، کیفیت داده، آموزش) پیش از بررسی جایگزین",
@@ -292,6 +379,7 @@
       AGENTIC: "شروع با یک کاربرد کنترل‌شده ایجنت روی داده معتبر، همراه با نظارت انسانی"
     }[code];
     const alternativesText = {
+      CONDITIONAL: ["تکمیل شواهد و بازبینی تصمیم"],
       INSUFFICIENT: ["تکمیل اطلاعات و تکرار ارزیابی"], KEEP_ERP: ["بهبود فرایند بدون تغییر نرم‌افزار", "ماژول یا ابزار مکمل برای شکاف‌های مشخص"],
       ERP_FIX_FIRST: ["بازاستقرار ERP فعلی", "ابزار مکمل", "در صورت شکست بازاستقرار: ارزیابی جایگزین"],
       NOT_NEEDED: ["ابزارهای فعلی با نظم بیشتر", "نرم‌افزار حسابداری یا فروش ساده"], SIMPLE_TOOLS: ["Excel استاندارد", "نرم‌افزار تخصصی سبک", "اصلاح فرایند"],
@@ -300,20 +388,20 @@
       ERP_BI: ["ERP یکپارچه بدون BI پیشرفته", "BI روی سیستم‌های فعلی"], AGENTIC: ["ERP همراه با BI", "اتوماسیون فرایند بدون ایجنت"]
     }[code];
     const erp = { code, title: ERP_T[code], why, evidence: evidence.slice(0, 6), alternatives: alternativesText, missing: missing.slice(0, 7), next: nextStep,
-      necessity: ENI, readiness: ERI, hasERP, mgmtAvg: r0(mgmtAvg), opsAvg: r0(opsAvg) };
+      necessity: ENI, readiness: ERI, ...(config.reliability ? {status: code === "INSUFFICIENT" ? "insufficient" : code === "CONDITIONAL" ? "conditional" : "preliminary"} : {}), hasERP, mgmtAvg: r0(mgmtAvg), opsAvg: r0(opsAvg) };
 
     /* technology alternatives (12) */
     const SU = { "مناسب": 85, "قابل بررسی": 60, "پس از آماده‌سازی": 35, "فعلاً نامناسب": 15, "اطلاعات ناکافی": 0 };
     const alt = (name, s, reason) => ({ name, suitability: s, value: SU[s], reason });
     const isC = (...c) => c.includes(code);
-    const alternatives = code === "INSUFFICIENT" ? [] : [
+    const alternatives = ["INSUFFICIENT", "CONDITIONAL"].includes(code) ? [] : [
       alt("ابزارهای فعلی", isC("NOT_NEEDED", "SIMPLE_TOOLS", "KEEP_ERP") ? "مناسب" : isC("SPECIALIZED", "PREPARE_FIRST") ? "قابل بررسی" : "فعلاً نامناسب", "بر اساس ضرورت ERP و وضعیت ابزارهای فعلی"),
       alt("اصلاح فرایندها", (mgmtAvg != null && mgmtAvg < 60) || (dscore("bpm") != null && dscore("bpm") < 60) ? "مناسب" : "قابل بررسی", "پیش‌نیاز هر راهکار نرم‌افزاری"),
       alt("نرم‌افزارهای تخصصی", isC("SPECIALIZED") ? "مناسب" : isC("SIMPLE_TOOLS", "MODULAR", "KEEP_ERP", "ERP_FIX_FIRST") ? "قابل بررسی" : isC("PREPARE_FIRST") ? "پس از آماده‌سازی" : "فعلاً نامناسب", "برای مشکلات متمرکز در یک یا دو حوزه"),
       alt("ERP ماژولار", isC("MODULAR") ? "مناسب" : isC("INTEGRATED", "ERP_BI", "SPECIALIZED") ? "قابل بررسی" : isC("PREPARE_FIRST") ? "پس از آماده‌سازی" : "فعلاً نامناسب", "استقرار مرحله‌ای با ریسک کمتر"),
       alt("ERP یکپارچه", isC("INTEGRATED", "ERP_BI", "AGENTIC") ? "مناسب" : isC("MODULAR") ? "قابل بررسی" : isC("PREPARE_FIRST") ? "پس از آماده‌سازی" : "فعلاً نامناسب", "برای پیچیدگی و پراکندگی بالا با آمادگی کافی"),
       alt("ERP همراه با BI", isC("ERP_BI", "AGENTIC") ? "مناسب" : isC("INTEGRATED") ? "قابل بررسی" : "فعلاً نامناسب", "وقتی نیاز تحلیلی و کیفیت داده هر دو مطرح است"),
-      alt("اتوماسیون", ARI != null && ARI >= 65 ? "مناسب" : ARI != null && ARI >= 45 ? "قابل بررسی" : "پس از آماده‌سازی", "وابسته به کیفیت داده و قواعد کنترل"),
+      alt("اتوماسیون", !unreliable("ARI") && ARI != null && ARI >= 65 ? "مناسب" : ARI != null && ARI >= 45 ? "قابل بررسی" : "پس از آماده‌سازی", "وابسته به کیفیت داده و قواعد کنترل"),
       alt("سیستم‌های Agentic", isC("AGENTIC") ? "قابل بررسی" : ARI != null && ARI >= 50 ? "پس از آماده‌سازی" : "فعلاً نامناسب", "فقط با داده معتبر، حدود دسترسی و تأیید انسانی")
     ];
 
@@ -342,6 +430,7 @@
     const uncovered = needs.filter(n => n.coverage === 0);
     const industry = intake.industry;
     const FIT_T = { REVIEW: "مناسب برای بررسی استقرار", PHASED: "مناسب برای استقرار مرحله‌ای", LIMITED: "مناسب برای استقرار محدود", COMPLEMENT: "نیازمند راهکار مکمل",
+      CONDITIONAL: "پوشش عملکردی ثبت شد؛ تصمیم استقرار مشروط است",
       PREPARE: "نیازمند آماده‌سازی سازمان", NO_FIT: "عدم تناسب فعلی", INSUFFICIENT: "اطلاعات ناکافی" };
     let fitCode, fitNA = false; const fitNotes = [];
     const noSoftwareNeed = isC("NOT_NEEDED", "SIMPLE_TOOLS");
@@ -362,7 +451,11 @@
     if (uncovered.length && !uncoveredCritical.length && fitCode !== "NO_FIT") fitNotes.push(`برای این نیازها راهکار مکمل لازم است: ${uncovered.map(n => n.name).join("، ")}.`);
     if (code === "KEEP_ERP" && fitCode !== "NO_FIT" && fitCode !== "INSUFFICIENT") fitNotes.push("چون ERP فعلی کار می‌کند، LignoX در بهترین حالت به‌عنوان مکمل برای شکاف‌های مشخص قابل بررسی است، نه جایگزین.");
     fitNotes.push("توصیه می‌شود سایر تأمین‌کنندگان ERP و نرم‌افزارهای تخصصی را نیز بررسی کنید.");
-    const LFI = fitCode === "INSUFFICIENT" || fitNA || coverage == null ? null : coverage * 100;
+    if (config.reliability && ["CONDITIONAL", "INSUFFICIENT"].includes(code) && ["REVIEW", "PHASED", "LIMITED", "PREPARE"].includes(fitCode)) {
+      fitCode = "CONDITIONAL";
+      fitNotes.push("پوشش عملکردی نیازهای ثبت‌شده قابل گزارش است؛ آمادگی استقرار هنوز مشخص نیست.");
+    }
+    const LFI = config.reliability ? (coverage == null ? null : coverage * 100) : fitCode === "INSUFFICIENT" || fitNA || coverage == null ? null : coverage * 100;
     mk("LFI", LFI, LFI == null ? (fitCode === "INSUFFICIENT" ? "insufficient" : "not-applicable") : "ok");
     const fit = { code: fitCode, notApplicable: fitNA, title: FIT_T[fitCode], coverage: LFI == null ? null : r0(LFI), needs, uncoveredCritical: uncoveredCritical.map(n => n.name), notes: fitNotes, recommendOthers: true };
 
@@ -381,11 +474,13 @@
     const solutionsDistribution = {}; findings.forEach(fd => fd.solutions.forEach(s => (solutionsDistribution[s.type] = (solutionsDistribution[s.type] || 0) + 1)));
 
     /* roadmap */
+    const requiresEvidence = config.reliability && ["CONDITIONAL", "INSUFFICIENT"].includes(code);
     const roadmap = [];
-    if (dci < 75) roadmap.push({ title: "اعتبارسنجی یافته‌ها", desc: "بررسی داده‌های واقعی و گفت‌وگو با مسئولان واحدها برای تأیید یا رد فرضیه‌ها", finding: "—", priority: "P0", horizon: "فوری", type: "management", owner: "مدیرعامل", kpi: "درصد یافته‌های اعتبارسنجی‌شده" });
+    if (dci < 75 || requiresEvidence) roadmap.push({ title: "اعتبارسنجی یافته‌ها", desc: "بررسی داده‌های واقعی و گفت‌وگو با مسئولان واحدها برای تأیید یا رد فرضیه‌ها", finding: "—", priority: "P0", horizon: "فوری", type: "management", owner: "مدیرعامل", kpi: "درصد یافته‌های اعتبارسنجی‌شده" });
     findings.forEach(fd => {
       const pr = fd.severity >= 75 && fd.critical ? "P0" : fd.severity >= 50 ? "P1" : fd.severity >= 30 ? "P2" : "P3";
       fd.solutions.forEach((s, i) => {
+        if (requiresEvidence && s.type === "software") return;
         let h;
         if (["management", "structure"].includes(s.type)) h = fd.severity >= 75 && i === 0 ? 0 : 1;
         else if (s.type === "process") h = fd.severity >= 75 && i === 0 ? 1 : 2;
@@ -402,7 +497,7 @@
     const statements = [];
     if (code === "NOT_NEEDED") statements.push("سازمان در حال حاضر به ERP نیاز ندارد.");
     if (code === "SIMPLE_TOOLS") statements.push("ابزارهای ساده‌تر از ERP برای وضعیت فعلی مناسب‌ترند.");
-    if (!hasERP && ENI != null && ENI >= E.necessityLow && (ERI == null || ERI < E.readinessLow || blockers.length)) statements.push("سازمان برای استقرار ERP آماده نیست؛ ابتدا آماده‌سازی لازم است.");
+    if (!requiresEvidence && !hasERP && ENI != null && ENI >= E.necessityLow && (ERI == null || ERI < E.readinessLow || blockers.length)) statements.push("سازمان برای استقرار ERP آماده نیست؛ ابتدا آماده‌سازی لازم است.");
     if (mgmtAvg != null && mgmtAvg < 50 && (opsAvg == null || mgmtAvg <= opsAvg + 5)) statements.push("بخش مهمی از مشکلات سازمان مدیریتی است و با نرم‌افزار حل نمی‌شود.");
     if (dscore("bpm") != null && dscore("bpm") < 50) statements.push("بخشی از مشکلات با اصلاح و مستندسازی فرایندها قابل بررسی است.");
     if (code === "SPECIALIZED") statements.push("سازمان به نرم‌افزار تخصصی برای حوزه‌های مشخص نیاز دارد: " + problemSw.map(k => SPECIAL[k]).join("، ") + ".");
@@ -411,7 +506,8 @@
     if (coverage != null && coverage >= 0.35 && coverage < 0.75 && !["NO_FIT", "INSUFFICIENT"].includes(fitCode)) statements.push("LignoX می‌تواند بخشی از مسائل سازمان را پوشش دهد.");
     if (fitCode === "PHASED") statements.push("LignoX می‌تواند گزینه‌ای برای استقرار مرحله‌ای باشد.");
     if (code === "KEEP_ERP") statements.push("تعویض ERP فعلی ضروری به نظر نمی‌رسد؛ اصلاح مدیریت و فرایندها اولویت دارد.");
-    if (!decisionOK) statements.push("اطلاعات برای نتیجه‌گیری کافی نیست؛ بررسی تکمیلی پیشنهاد می‌شود.");
+    if (requiresEvidence) statements.push(ERP_T[code]);
+    else if (!decisionOK) statements.push("اطلاعات برای نتیجه‌گیری کافی نیست؛ بررسی تکمیلی پیشنهاد می‌شود.");
 
     /* internal opportunity scoring — never shown to the respondent; not mixed into any diagnostic index */
     const avgSev = findings.length ? mean(findings.map(x => x.severity)) : 0;
@@ -428,7 +524,7 @@
     if (code === "KEEP_ERP") sos = Math.min(sos, 40);
     const T = config.opportunity.leadThreshold;
     let leadClass;
-    if (!decisionOK) leadClass = "Insufficient Information";
+    if (!decisionOK || code === "CONDITIONAL") leadClass = "Insufficient Information";
     else if (sos >= T && cos >= T) leadClass = "Hybrid Lead";
     else if (sos >= T) leadClass = "Software Lead";
     else if (fitCode === "PREPARE" && ENI != null && ENI >= 50 && cos < T) leadClass = "ERP Readiness Lead";
@@ -438,7 +534,7 @@
     const internal = { SOS: r0(sos), COS: r0(cos), leadClass };
 
     return {
-      engineVersion: ENGINE_VERSION, modelVersion: config.version, modelId: config.modelId, bankVersion: bank.version, registryVersion: registry.version,
+      engineVersion: config.reliability ? "0.2.0" : ENGINE_VERSION, modelVersion: config.version, modelId: config.modelId, bankVersion: bank.version, registryVersion: registry.version,
       label: config.label, rows, domains, indices: idx, maturity, target, confidence, findings, strengths, criticalIssues, erp, alternatives, fit,
       consulting, referrals, solutionsDistribution, roadmap, statements, internal, asked: rows.length
     };

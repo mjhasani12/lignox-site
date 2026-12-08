@@ -25,7 +25,7 @@ def calculate(row):
         snapshot = score_deep(row["intake"], row.get("answers", {}), row["baseline"], row.get("patches"))
     except ScanUnavailable:
         raise HTTPException(503, "scoring_unavailable") from None
-    if row.get("question_model") and snapshot["model"] != row["question_model"]:
+    if row.get("question_model") and row["question_model"] not in (snapshot["model"], snapshot.get("previousModel")):
         raise HTTPException(409, "model_version_unavailable")
     return snapshot
 
@@ -129,9 +129,9 @@ def build_router(current_account, audit, rate_limit):
             if not snapshot["questions"] or any(not q["answered"] for q in snapshot["questions"]):
                 raise HTTPException(422, "assessment_incomplete")
             updated = db.execute("""
-                UPDATE deep_assessments SET result=%s,completed_at=now(),revision=revision+1
+                UPDATE deep_assessments SET result=%s,question_model=%s,completed_at=now(),revision=revision+1
                 WHERE order_id=%s RETURNING *
-            """, (Jsonb(snapshot["result"]), order_id)).fetchone()
+            """, (Jsonb(snapshot["result"]), snapshot["model"], order_id)).fetchone()
             audit(db, "deep_completed", account["id"])
         return view({**row, **updated})
 

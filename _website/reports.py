@@ -126,20 +126,22 @@ def analysis_card(pdf, top, margin, title, rows, badge, ensure):
     return top-height-12
 
 
-def domain_dashboard(pdf, domains, top, margin):
+def domain_dashboard(pdf, domains, top, margin, *, show_radar=True):
     right = A4[0]-margin
     measured = [item for item in domains if item["value"] is not None]
-    if len(measured) >= 3:
+    if show_radar and len(measured) >= 3:
         focus = measured[:8]
         mini_radar(pdf, focus, margin+105, top-109, 77, FONT)
         rtl(pdf, margin+210, top, "رادار · ۸ حوزهٔ نخست در ترتیب مدل" if len(measured)>8 else "رادار حوزه‌های سنجیده‌شده", 10, INK, FONT_BOLD)
         for idx, item in enumerate(focus, 1):
             rtl(pdf, margin+199, top-216-idx*14, f"{idx}. {item['name']}", 8)
-    else:
+    elif show_radar:
         rtl(pdf, margin+202, top-24, "برای رادار دست‌کم سه حوزه لازم است.", 8.5)
     rtl(pdf, right, top, "نقشهٔ حرارتی حوزه‌ها · از ۱۰۰", 10, INK, FONT_BOLD)
     for idx, item in enumerate(domains):
-        y = top-24-idx*15
+        column = idx // 10 if not show_radar else 0
+        right = A4[0]-margin-column*245
+        y = top-24-(idx % 10 if not show_radar else idx)*15
         value = item["value"]
         pdf.setFillColor(colors.HexColor("#eeeeee") if value is None else
                          colors.linearlyInterpolatedColor(colors.HexColor("#f5eee2"),
@@ -147,7 +149,88 @@ def domain_dashboard(pdf, domains, top, margin):
         pdf.roundRect(right-48, y-3, 48, 12, 3, fill=1, stroke=0)
         rtl(pdf, right-6, y, "—" if value is None else value, 8, INK, FONT_BOLD)
         rtl(pdf, right-57, y, item["name"], 8.5)
-    return top-max(348 if len(measured)>=3 else 52, len(domains)*15+35)
+    return top-max(348 if show_radar and len(measured)>=3 else 52,
+                   min(10, len(domains))*15+35 if not show_radar else len(domains)*15+35)
+
+
+RADAR_GROUPS = (
+    ("حاکمیت و افراد", ("strategy", "leadership", "structure", "culture", "hr")),
+    ("مالی و بازار", ("finance", "sales", "marketing", "customer")),
+    ("عملیات و زنجیره تأمین", ("production", "quality", "inventory", "procurement", "maintenance", "rnd")),
+    ("فرایند، فناوری و ریسک", ("bpm", "it", "data", "ai", "risk")),
+)
+
+
+def deep_radars(pdf, domains, ensure, top, margin):
+    measured = {item["id"]: item for item in domains if item["value"] is not None}
+    groups = [(title, [measured[key] for key in members if key in measured])
+              for title, members in RADAR_GROUPS]
+    # Sparse groups remain visible in the heatmap; fewer than three values cannot form a radar.
+    groups = [(title, items) for title, items in groups if len(items) >= 3]
+    if not groups:
+        return top
+    right = A4[0]-margin
+    for start in range(0, len(groups), 2):
+        top = ensure(192, top)
+        for column, (title, items) in enumerate(groups[start:start+2]):
+            edge = right-245*column
+            rtl(pdf, edge, top, title, 11, INK, FONT_BOLD)
+            mini_radar(pdf, items, edge-54, top-88, 52, FONT)
+            for i, item in enumerate(items, 1):
+                rtl(pdf, edge-116, top-39-15*i, f"{i}. {item['name']}", 8)
+        top -= 170
+    return top
+
+
+def reliability_lines(metrics, format_text):
+    labels = {"conditional": "مشروط", "observed": "مشاهده‌شده", "insufficient": "اطلاعات ناکافی"}
+    states = {"dk": "نمی‌دانم", "missing": "بی‌پاسخ", "na": "نامرتبط اعلام‌شده", "conflict": "ناسازگار"}
+    for metric in metrics:
+        audit = metric.get("reliability")
+        if not audit:
+            continue
+        evidence = audit["evidence"]
+        bounds = audit["range"]
+        value = metric["value"] if metric["value"] is not None else "داده ناکافی"
+        coverage = evidence["weightedCoverage"] if evidence["weightedCoverage"] is not None else "—"
+        format_text(f"{metric['name']} | امتیاز {value} | {labels[audit['status']]} | "
+                    f"پوشش وزنی {coverage}٪ | {evidence['valid']} از {evidence['applicable']} پاسخ معتبر", 10)
+        if bounds:
+            format_text(f"بازهٔ پاسخ‌های ممکن: {bounds['min']} تا {bounds['max']}", 10)
+        if evidence["unknown"] or evidence["missing"] or evidence["notApplicable"]:
+            format_text(f"نامعلوم {evidence['unknown']}، بی‌پاسخ {evidence['missing']}، نامرتبط {evidence['notApplicable']}", 9)
+        sensitivity = {item["id"]: item for item in audit.get("sensitivity", [])}
+        for factor in audit["unresolved"]:
+            format_text(f"{factor['id']} | {states[factor['status']]} | {factor['question']}", 9)
+            if factor["id"] in sensitivity:
+                item = sensitivity[factor["id"]]
+                format_text(f"حساسیت تک‌عامل | پاسخ حداقل: {item['atNormalizedMinimum']} | پاسخ حداکثر: {item['atNormalizedMaximum']}", 9)
+
+
+def deep_priority_matrix(pdf, findings, ensure, top, margin):
+    categories = (
+        ("P0", "بررسی فوری کنترل حیاتی"), ("P1", "شکاف حیاتی"),
+        ("P2", "اقدام محدود و سریع"), ("P3", "اقدام ساختاری"),
+    )
+    width = (A4[0] - 2*margin - 12) / 2
+    for start in range(0, len(categories), 2):
+        cards = []
+        for priority, label in categories[start:start+2]:
+            names = [item["title"] for item in findings if item["priority"] == priority]
+            lines = [line for name in names for line in wrapped(name, 10, width-26)]
+            cards.append((priority, label, lines or ["موردی ثبت نشده است."]))
+        height = 40 + 16 * max(len(card[2]) for card in cards)
+        top = ensure(height + 8, top)
+        for column, (priority, label, lines) in enumerate(cards):
+            left = A4[0]-margin-width-column*(width+12)
+            pdf.setFillColor(PALE if priority in {"P0", "P1"} else colors.white)
+            pdf.setStrokeColor(BORDER)
+            pdf.roundRect(left, top-height, width, height, 5, fill=1, stroke=1)
+            rtl(pdf, left+width-12, top-19, f"{priority} | {label}", 11, INK, FONT_BOLD)
+            for i, line in enumerate(lines):
+                rtl(pdf, left+width-12, top-40-i*16, line, 10)
+        top -= height+12
+    return top
 
 
 ERP_ZONES = (
@@ -312,7 +395,7 @@ def scan_report(row, *, sample=False):
     for keys in (("DMI", "ARI", "ERI"), ("ENI", "OMI", "OHI")):
         y = metric_cards(pdf, [(item["name"], item["value"]) for key in keys
                                 for item in report["indices"] if item["key"] == key], y, margin)
-    text(f"پوشش پاسخ معتبر: {evidence['completeness']}٪ | کفایت مدل: {evidence['value']} از ۱۰۰", 10)
+    text(f"پوشش پاسخ معتبر: {evidence['completeness']}٪ | اطمینان مدل: {evidence['value']} از ۱۰۰", 10)
     text("امتیازهای آمادگی و بلوغ بر خوداظهاری‌اند و تأیید مستقل نشده‌اند.", 9)
     y = domain_dashboard(pdf, report["charts"]["domainScores"], y-8, margin)
     text("خانهٔ بدون عدد: دادهٔ ناکافی یا حوزهٔ نامرتبط در مدل.", 9)
@@ -333,6 +416,9 @@ def scan_report(row, *, sample=False):
 
     section("۴. ERP، تناسب محصول و تحول دیجیتال", minimum=270)
     y = erp_panel(pdf, report["charts"]["erpMatrix"], report["charts"]["erpThresholds"], y, margin)
+    if any(metric.get("reliability") for metric in report["indices"]):
+        text("اعتبار شاخص‌های تصمیم | بازهٔ پاسخ‌های ممکن", 13, INK, FONT_BOLD)
+        reliability_lines(report["indices"], text)
     if report["gapAnalysis"]:
         gap = report["gapAnalysis"]
         text(f"شکاف بلوغ نسبت به هدف اعلام‌شده: فعلی {gap['actual']}، هدف {gap['target']}، فاصله {gap['remaining']}.")
@@ -427,6 +513,13 @@ def deep_report(row, *, sample=False):
     indexed = {item["id"]: item for item in result["evidence"]}
     measured = [item for item in result["domainScores"] if item["status"] == "ok"]
     findings = result["findings"]
+    if result.get("organization"):
+        section("گزارش مدیریتی LignoX 360 Deep", fresh=True)
+        for key, label in (("industry", "صنعت"), ("employees", "اندازه سازمان"), ("productionType", "نوع فعالیت"),
+                           ("software", "ابزار فعلی"), ("branches", "شعب"), ("role", "نقش پاسخ‌دهنده")):
+            if key in result["organization"]:
+                text(f"{label}: {result['organization'][key]}")
+        text(f"نسخه مدل تخصصی: {result['modelVersion']}")
     section("خلاصه عارضه‌یابی تخصصی", fresh=True)
     text(f"شناسه گزارش: \u202a{reference}\u202c")
     text(f"تاریخ ارزیابی: \u202a{date:%Y/%m/%d}\u202c | \u202a{solar:%Y/%m/%d}\u202c")
@@ -436,10 +529,19 @@ def deep_report(row, *, sample=False):
                            ("شواهد معتبر از Scan", len(result["scanBaseline"]["carriedEvidence"]))],
                      y, margin)
     text(f"نشانه‌های بحرانی: {sum(item['critical'] for item in findings)}")
+    if result.get("decisionReview"):
+        text(result["decisionReview"]["recommendation"], 13, INK, FONT_BOLD)
     for item in findings[:5]:
-        text(f"{item['title']} | شدت مدل: {item['severity']}")
+        priority = item.get("priority")
+        text(f"{item['title']} | شکاف پاسخ {item['severity']}" + (f" | {priority}" if priority else ""))
     if not findings:
         text("بر اساس پاسخ‌های موجود، یافته تخصصی قابل طبقه‌بندی ثبت نشده است.")
+    if result.get("evidenceSummary"):
+        summary = result["evidenceSummary"]
+        counts = summary["counts"]
+        coverage = summary["weightedCoverage"] if summary["weightedCoverage"] is not None else "—"
+        text(f"پوشش وزنی Deep: {coverage}٪ | معتبر {counts['valid']} | نامعلوم {counts['dk']} | نامرتبط {counts['na']}")
+        text("سطح اتکا: خوداظهاری تک‌نفره و بدون شواهد مستقل.")
     for item in result["limitations"]:
         text(item)
 
@@ -450,9 +552,21 @@ def deep_report(row, *, sample=False):
             return y - 25
         return top
 
-    section("نمای ظرفیت و پوشش حوزه‌ها", fresh=True, minimum=475)
-    y = domain_dashboard(pdf, result["domainScores"], ensure(370, y), margin)
-    text("خانهٔ بدون عدد: دادهٔ ناکافی یا حوزهٔ نامرتبط در مدل.", 9)
+    if result.get("decisionReview"):
+        section("داشبورد حوزه‌ها", fresh=True, minimum=325)
+        if measured:
+            y = domain_dashboard(pdf, result["domainScores"], ensure(190, y), margin, show_radar=False)
+            text("خانهٔ بدون عدد: دادهٔ ناکافی یا حوزهٔ نامرتبط در مدل.", 9)
+            if any(sum(item["id"] in members for item in measured) >= 3 for _, members in RADAR_GROUPS):
+                section("رادار گروه‌های سازمانی", fresh=True, minimum=310)
+                y = deep_radars(pdf, result["domainScores"], ensure, y, margin)
+                text("گروه‌های کم‌شاهد در نقشهٔ حرارتی و تحلیل تفصیلی می‌آیند.", 9)
+        else:
+            text("برای تولید نمودار حوزه‌ها هنوز شواهد معتبر کافی ثبت نشده است.")
+    else:
+        section("نمای ظرفیت و پوشش حوزه‌ها", fresh=True, minimum=475)
+        y = domain_dashboard(pdf, result["domainScores"], ensure(370, y), margin)
+        text("خانهٔ بدون عدد: دادهٔ ناکافی یا حوزهٔ نامرتبط در مدل.", 9)
 
     section("تحلیل تفصیلی حوزه‌های سازمانی", fresh=True)
     for domain in result["domainScores"]:
@@ -468,24 +582,78 @@ def deep_report(row, *, sample=False):
             item = indexed[weakness]
             text(f"نقطه ضعف: {item['subdomain']} | شاهد {weakness}: {item['answer']}")
 
+    if result.get("decisionReview"):
+        section("اولویت، ریسک و شکاف بلوغ", fresh=True)
+        if findings:
+            y = deep_priority_matrix(pdf, findings, ensure, y, margin)
+        else:
+            text("شواهد موجود موردی برای اولویت‌بندی نشان نداد.")
+        text("شکاف پاسخ از ۱۰۰ محاسبه می‌شود. طبقه ریسک و تقدم اقدام، شدت عددی یا برآورد مالی نیست.", 10)
+        text("اطلاعات کافی برای محاسبه اثر اقتصادی ارائه نشده است.", 10)
+        gap = result.get("maturityGap")
+        if gap:
+            text(f"شکاف بلوغ از خط مبنای Scan | فعلی {gap['actual']}، هدف اعلام‌شده {gap['target']}، فاصله {gap['remaining']}")
+        else:
+            text("برای تحلیل شکاف تا هدف، امتیاز مبنا و هدف اعلام‌شده لازم است.")
+        if result["links"]:
+            section("وابستگی‌های بین مسائل · فرضیه", fresh=True)
+            for link in result["links"]:
+                text(link["text"])
     section("یافته‌ها، پیامدها و فرضیه‌های قابل آزمون", fresh=True)
     if not findings:
         text("یافته‌ای که از آستانه مدل عبور کند در پاسخ‌های فعلی ثبت نشده است.")
     actions_by_finding = {action["findingId"]: action for action in result["roadmap"]}
     for item in findings:
         action = actions_by_finding.get(item["id"], {})
+        supports = item.get("supportingEvidence")
+        support_lines = [(row["id"], f"{row['observation']} | پاسخ: {row['response']}") for row in supports] if supports else [
+            ("شواهد", f"{item['id']}: {item['observed']['question']} | {item['observed']['response']}")]
         y = analysis_card(pdf, y, margin, item["title"], [
-            ("شواهد", f"{item['id']}: {item['observed']['question']} | {item['observed']['response']}"),
+            *support_lines,
             ("پیامد", "، ".join(item["potentialEffects"])),
             ("فرضیه", "، ".join(item["hypotheses"])),
             ("اعتبارسنجی", "، ".join(item["validation"])),
+            ("ریسک", item.get("risk", "")),
             ("اقدام اصلاحی", action.get("title", "")),
-        ], f"شدت {item['severity']}" + (" | بحرانی" if item["critical"] else ""), ensure)
+            ("شاخص", action.get("kpi", "")),
+        ], f"{item.get('priority', '')} | شکاف {item['severity']}" if supports else
+            f"شدت {item['severity']}" + (" | بحرانی" if item["critical"] else ""), ensure)
 
     section("تصمیم ERP و دامنه پوشش محصول", fresh=True, minimum=320)
     baseline = result["scanBaseline"]
     erp = baseline["erp"]
-    if erp:
+    review = result.get("decisionReview")
+    if review:
+        text(review["recommendation"], 12, INK, FONT_BOLD)
+        if baseline["modelVersion"]:
+            text(f"نسخه خط مبنای Scan: {baseline['modelVersion']}")
+        if baseline.get("confidence"):
+            audit = baseline["confidence"]
+            text(f"پوشش Scan {audit['completeness']}٪ | اطمینان مدل {audit['value']} از ۱۰۰")
+        for key, label in (("necessity", "ضرورت ERP"), ("readiness", "آمادگی ERP")):
+            entry = review[key]
+            value = entry["baseline"] if entry["baseline"] is not None else "داده ناکافی"
+            text(f"{label} | امتیاز خط مبنا {value}", 12, INK, FONT_BOLD)
+            text(entry["interpretation"])
+            for row in entry["evidence"]:
+                text(f"{row['id']} | {row['question']} | {row['response']}", 9)
+            for row in entry["unresolved"]:
+                text(f"شواهد تکمیلی لازم | {row['id']} | {row['question']}", 9)
+        if any(metric.get("reliability") for metric in (baseline["indices"] or {}).values()):
+            section("اعتبار امتیازهای خط مبنای Scan", fresh=True)
+            reliability_lines(baseline["indices"].values(), text)
+        section("تناسب عملکردی و گزینه‌های بررسی", fresh=True)
+        text(review["compatibility"]["interpretation"])
+        for area in review["compatibility"]["areas"]:
+            text(f"{area['name']} | پوشش رجیستری {area['coverage']}٪ | شواهد Deep: " +
+                 ("، ".join(area["evidence"]) if area["evidence"] else "از خط مبنای Scan"), 10)
+            for limit in area["limitations"]:
+                text(limit, 9)
+        if not review["compatibility"]["areas"]:
+            text("نیاز قابل نگاشت برای مقایسه با قابلیت‌های محصول ثبت نشده است.")
+        for alternative in review["alternatives"]:
+            text("گزینه قابل بررسی | " + alternative)
+    elif erp:
         y = erp_panel(pdf, {"necessity": erp["necessity"], "readiness": erp["readiness"]},
                       {"necessity": [MODEL["erp"]["necessityLow"]],
                        "readiness": [MODEL["erp"]["readinessLow"]]}, ensure(196, y), margin)
@@ -505,6 +673,10 @@ def deep_report(row, *, sample=False):
     section("نقشه راه و پیگیری اقدام", fresh=True)
     if not result["roadmap"]:
         text("پیش از برنامه‌گذاری، شواهد تکمیل و با مسئولان بررسی شود.")
+    if result.get("capacity"):
+        text(result["capacity"]["note"])
+        if any(action["priority"] == "P0" for action in result["roadmap"]):
+            text("موارد P0 را اکنون اعتبارسنجی کنید. زمان گانت مربوط به اجرای اقدام اصلاحی است.")
     timeline = [action for action in result["roadmap"] if action.get("window")]
     last_day = max((action["window"][1] for action in timeline), default=90)
     for i in range(0, len(timeline), 3):
@@ -517,11 +689,18 @@ def deep_report(row, *, sample=False):
             text("پیش‌نیاز: " + action["dependsOn"])
         if action["kpi"]:
             text("شاخص: " + action["kpi"])
+        if action.get("deliverable"):
+            text("خروجی قابل تحویل: " + action["deliverable"])
+            text("فرمول: " + action["formula"])
+            text("خط مبنا پس از اندازه‌گیری ثبت شود | هدف پیشنهادی: " + action["direction"])
+            text(action["measurement"])
         text(action["successCriterion"])
 
     section("پیوست شواهد و روش امتیازدهی", fresh=True)
     text("امتیاز حوزه از میانگین وزنی پاسخ‌های معتبر، با حداقل دو شاهد و پوشش وزنی ۵۰٪ به دست می‌آید.")
     text("«نامرتبط» از مخرج حذف می‌شود. «نمی‌دانم» پوشش را کاهش می‌دهد.")
+    if result.get("unrated"):
+        text("پاسخ‌های پایین بدون قاعدهٔ اختصاصی فعال در پیوست باقی می‌مانند: " + "، ".join(result["unrated"]), 9)
     text(f"نسخه بانک: {result['bankVersion']}")
     text(f"اثر انگشت روش: \u202a{result['model']}\u202c", 9)
     table_left = margin
@@ -539,11 +718,13 @@ def deep_report(row, *, sample=False):
         rtl(pdf, answer_right, y, "پاسخ", 9, INK, FONT_BOLD)
         y -= 25
 
+    line_height = 13 if result.get("decisionReview") else 14
+    row_padding = 6 if result.get("decisionReview") else 8
     evidence_header()
     for item in indexed.values():
         question = list(wrapped(item["text"], 9, question_right - answer_right - 14))
         answers = list(wrapped(item["answer"] or "—", 9, answer_right - table_left - 10))
-        row_height = max(len(question), len(answers), 1)*14 + 8
+        row_height = max(len(question), len(answers), 1)*line_height + row_padding
         if y - row_height < 60:
             new_page()
             text(section_title, 13, INK, FONT_BOLD)
@@ -552,9 +733,9 @@ def deep_report(row, *, sample=False):
         pdf.line(table_left, y - row_height + 12, table_right, y - row_height + 12)
         rtl(pdf, code_right, y, item["id"], 9, GOLD, FONT_BOLD)
         for index, line in enumerate(question):
-            rtl(pdf, question_right, y - index*14, line, 9)
+            rtl(pdf, question_right, y - index*line_height, line, 9)
         for index, line in enumerate(answers):
-            rtl(pdf, answer_right, y - index*14, line, 9)
+            rtl(pdf, answer_right, y - index*line_height, line, 9)
         y -= row_height
     pdf.save()
     return data.getvalue()

@@ -32,7 +32,7 @@ INDEX_DEFINITIONS = {
 def decision(result):
     erp = result["erp"]
     fit = result["fit"]
-    if erp["code"] == "INSUFFICIENT":
+    if erp["code"] in {"INSUFFICIENT", "CONDITIONAL"}:
         return {"code": "gather_evidence", "title": "پیش از تصمیم خرید، شواهد را تکمیل کنید.",
                 "next": erp["next"]}
     if fit.get("uncoveredCritical") or any(
@@ -131,7 +131,7 @@ def build_scan_readout(row):
             "domainScores": [{"id": item["id"], "name": item["name"], "value": item["score"],
                               "status": item["status"]} for item in domains],
             "erpMatrix": {"necessity": result["erp"]["necessity"],
-                          "readiness": result["erp"]["readiness"]},
+                          "readiness": result["erp"]["readiness"] if result["erp"].get("status") not in {"conditional", "insufficient"} else None},
             "erpThresholds": {"necessity": [MODEL["erp"]["necessityLow"], MODEL["erp"]["necessityHigh"]],
                               "readiness": [MODEL["erp"]["readinessLow"], MODEL["erp"]["readinessGood"]]},
             "timeline": [{"id": item["id"], "name": item["title"], "window": item["window"]}

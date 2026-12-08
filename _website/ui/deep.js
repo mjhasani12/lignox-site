@@ -51,6 +51,37 @@ function action(parent, title, handler) {
 
 function resultView(result) {
   element(workspace, 'h2', 'گزارش تخصصی');
+  const review = result.decisionReview;
+  const baseline = result.scanBaseline;
+  if (result.modelVersion) element(workspace, 'p', 'نسخه مدل Deep ' + result.modelVersion);
+  if (result.organization) element(workspace, 'p', Object.values(result.organization).join(' · '));
+  if (baseline.modelVersion) element(workspace, 'p', 'نسخه خط مبنای Scan ' + baseline.modelVersion);
+  if (baseline.confidence) element(workspace, 'p', 'پوشش پاسخ Scan ' + baseline.confidence.completeness
+    + '٪ | اطمینان مدل Scan ' + baseline.confidence.value + ' از ۱۰۰');
+  window.showScoreReliability(workspace, Object.values(baseline.indices || {}), element);
+  if (review) {
+    element(workspace, 'h3', 'بازبینی تصمیم ERP');
+    element(workspace, 'p', review.recommendation);
+    for (const [label, entry] of [['ضرورت', review.necessity], ['آمادگی', review.readiness]]) {
+      element(workspace, 'h4', label + ' ERP · خط مبنا ' + (entry.baseline ?? 'داده ناکافی'));
+      element(workspace, 'p', entry.interpretation);
+      for (const item of entry.evidence) element(workspace, 'p', item.id + ' · ' + item.question + ' · ' + item.response);
+      for (const item of entry.unresolved) element(workspace, 'p', 'شواهد تکمیلی لازم · ' + item.id + ' · ' + item.question);
+    }
+    element(workspace, 'h3', 'تناسب عملکردی');
+    element(workspace, 'p', review.compatibility.interpretation);
+    for (const item of review.compatibility.areas) {
+      element(workspace, 'p', [item.name, 'پوشش رجیستری ' + item.coverage + '٪',
+        ...item.evidence, ...item.limitations].join(' · '));
+    }
+    if (review.alternatives.length) element(workspace, 'p', 'گزینه‌های بررسی: ' + review.alternatives.join('، '));
+  }
+  if (result.maturityGap) element(workspace, 'p', 'شکاف تا هدف اعلام‌شده: ' + result.maturityGap.remaining);
+  if (result.evidenceSummary) {
+    const {counts, weightedCoverage} = result.evidenceSummary;
+    element(workspace, 'p', 'پوشش وزنی Deep ' + (weightedCoverage ?? '—') + '٪ | معتبر ' + counts.valid
+      + ' | نامعلوم ' + counts.dk + ' | نامرتبط ' + counts.na + ' | سطح اتکا: خوداظهاری تک‌نفره');
+  }
   const facts = element(workspace, 'ul');
   for (const label of result.limitations) element(facts, 'li', label);
   element(workspace, 'p', 'شواهد معتبر منتقل‌شده از Scan: ' + result.scanBaseline.carriedEvidence.length);
@@ -73,17 +104,29 @@ function resultView(result) {
   const findings = element(workspace, 'div');
   findings.className = 'finding-grid';
   if (!result.findings.length) element(findings, 'p', 'یافته‌ای در گزارش ثبت نشده است.');
-  for (const finding of result.findings.slice(0, 10)) {
+  for (const finding of result.findings) {
     const card = element(findings, 'article');
     element(card, 'h3', finding.title);
-    element(card, 'p', finding.observed.question + ' · ' + finding.observed.response);
+    if (finding.priority) element(card, 'p', [finding.priority, 'شکاف ' + finding.severity, finding.risk, finding.urgency].join(' · '));
+    if (finding.supportingEvidence) {
+      for (const item of finding.supportingEvidence) {
+        element(card, 'p', [item.id, item.question, item.response, item.observation].join(' · '));
+      }
+    } else element(card, 'p', finding.observed.question + ' · ' + finding.observed.response);
+    if (finding.potentialEffects.length) element(card, 'p', 'پیامد احتمالی: ' + finding.potentialEffects.join('، '));
+    if (finding.recommendation) element(card, 'p', finding.recommendation);
     element(card, 'p', 'فرضیه‌ها: ' + finding.hypotheses.join('، '));
   }
+  if (result.links?.length) {
+    element(workspace, 'h3', 'وابستگی‌های احتمالی');
+    for (const link of result.links) element(workspace, 'p', link.text);
+  }
   element(workspace, 'h3', 'اقدامات پیشنهادی');
+  if (result.capacity) element(workspace, 'p', result.capacity.note);
   const plan = element(workspace, 'ul');
   for (const item of result.roadmap) {
     element(plan, 'li', [item.horizon, item.title, item.suggestedOwner, item.kpi,
-      item.successCriterion].filter(Boolean).join(' · '));
+      item.priority, item.deliverable, item.dependsOn, item.formula, item.direction, item.measurement, item.successCriterion].filter(Boolean).join(' · '));
   }
   const pdf = element(workspace, 'a', 'دانلود PDF تخصصی');
   pdf.href = path + '/report.pdf';

@@ -6,14 +6,14 @@
   const DATA = "/assets/v2/360/data/";
   const view = document.getElementById("view");
   const SEC_PER_Q = 15;
-  let bank, registry, config, state, charts = [];
+  let bank, registry, config, legacyConfig, state, charts = [];
 
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
   const save = () => { try { if (state && state.demo) sessionStorage.setItem("lx360.demo", JSON.stringify(state)); else localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ } };
   const fresh = () => ({ v: 1, assessmentId: LX.newAssessmentId(), createdAt: new Date().toISOString(), intake: {}, answers: {}, current: null, completedAt: null, lead: {} });
 
-  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", "model-config.v1.json"].map(f => fetch(DATA + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
-    .then(([b, r, c]) => { bank = b; registry = r; config = c; init(); })
+  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", "model-config.v2.json", "model-config.v1.json"].map(f => fetch(DATA + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
+    .then(([b, r, c, legacy]) => { bank = b; registry = r; config = c; legacyConfig = legacy; init(); })
     .catch(() => { view.innerHTML = `<div class="x-card"><p>بارگذاری مدل ارزیابی ممکن نشد. اتصال اینترنت را بررسی کنید و صفحه را دوباره باز کنید.</p></div>`; });
 
   function init() {
@@ -138,11 +138,11 @@
     const qs = list();
     const missing = qs.filter(q => !state.answers[q.id]);
     if (missing.length) { state.current = missing[0].id; save(); renderQuestion(); return; }
-    state.completedAt = new Date().toISOString(); save(); go("results");
+    state.completedAt = new Date().toISOString(); state.modelVersion = config.version; save(); go("results");
   }
 
   /* ---------------- results ---------------- */
-  function compute() { return LX.computeAll(bank, registry, config, state.intake, state.answers, { contactConsent: !!(state.lead && state.lead.contact) }); }
+  function compute() { return LX.computeAll(bank, registry, state.completedAt && !state.modelVersion ? legacyConfig : config, state.intake, state.answers, { contactConsent: !!(state.lead && state.lead.contact) }); }
   const STLABEL = { ok: "", insufficient: "اطلاعات ناکافی", "not-applicable": "موضوعیت ندارد", "multi-respondent-only": "فقط در ارزیابی چندپاسخ‌دهنده" };
   function tile(i, sub) {
     const v = i.value;
@@ -167,6 +167,7 @@
       <div class="actions"><a class="btn btn-primary" href="/360/report/${isDemo ? "?demo=1" : ""}" id="btnReport">مشاهده و دانلود گزارش PDF</a><button class="btn btn-ghost" id="btnEdit">ویرایش پاسخ‌ها</button><button class="btn btn-ghost" data-go="intake">ارزیابی جدید</button></div>
     </div>
     <div class="x-tiles">${tile(I.OHI)}${tile(I.OMI, r.maturity.level ? `سطح ${fa(r.maturity.level)}: ${esc(r.maturity.name)}` : "")}${tile(I.DMI)}${tile(I.ENI, "ضرورت، جدا از آمادگی")}${tile(I.ERI, I.ERI.blockers && I.ERI.blockers.length ? "دارای مانع حیاتی" : "")}${tile(I.ARI)}${tile(I.LFI, esc(r.fit.title))}${tile({ key: "DCI", name: "شاخص اطمینان تشخیص", value: r.confidence.value, status: "ok" }, "اطمینان: " + r.confidence.level)}</div>
+    ${CH.reliability(r)}
     <p class="x-note">شاخص‌ها مستقل از هم محاسبه می‌شوند؛ امتیاز سلامت سازمان به تناسب LignoX وابسته نیست و ضرورت ERP با آمادگی استقرار یکسان نیست. EGI (شکاف ادراک) فقط در ارزیابی چندپاسخ‌دهنده محاسبه می‌شود. دقت این اعداد در حد یک برآورد اولیه است.</p>
     <div class="x-card x-sum"><h3>جمع‌بندی صریح</h3><ul>${r.statements.map(s => `<li>${esc(s)}</li>`).join("") || "<li>نتیجه‌گیری صریحی از این پاسخ‌ها به دست نیامد.</li>"}</ul>
       ${r.criticalIssues.length ? `<div class="x-crit"><b>عارضه‌های بحرانی (فارغ از میانگین‌ها):</b><ul>${r.criticalIssues.map(c => `<li>${esc(c.domainName)}: ${esc(c.text)} — <i>${esc(c.answer)}</i></li>`).join("")}</ul></div>` : ""}</div>
@@ -176,7 +177,7 @@
       ${chartBox("c-heat", "نقشه حرارتی سلامت سازمان", "حوزه‌ها × ابعاد (تعریف، اندازه‌گیری، اجرا، بهبود)؛ «—» یعنی سؤالی در این بعد پرسیده نشده", CH.tables.heatmap(r), true)}
       ${chartBox("c-gap", "تحلیل شکاف", `فاصله هر حوزه تا هدف ${fa(r.target.score)}`, null, true)}
       ${chartBox("c-mat", "سطح بلوغ سازمانی", r.maturity.level ? `سطح فعلی: ${fa(r.maturity.level)} — ${esc(r.maturity.name)}` : "اطلاعات ناکافی")}
-      ${chartBox("c-erp", "ضرورت در برابر آمادگی ERP", "دو شاخص مستقل؛ ضرورت بالا به معنای آمادگی نیست")}
+      ${CH.opts.erpMatrix(r) ? chartBox("c-erp", "ضرورت در برابر آمادگی ERP", "دو شاخص مستقل؛ ضرورت بالا به معنای آمادگی نیست") : ""}
       ${chartBox("c-conf", "اطمینان به تحلیل", esc(r.confidence.reasons.join(" · ")))}
       ${r.findings.length >= 2 ? chartBox("c-pareto", "پارتو عارضه‌ها", "اولویت بر اساس شدت؛ فراوانی واقعی در ارزیابی تخصصی سنجیده می‌شود", CH.tables.findings(r)) : ""}
       ${r.findings.length ? chartBox("c-iu", "ماتریس اثر و فوریت", "برآورد مدل بر پایه شدت و بحرانی‌بودن پاسخ‌ها") : ""}
@@ -294,7 +295,7 @@
 
   /* ---------------- demo (clearly labelled) ---------------- */
   function demoState() {
-    const s = fresh(); s.demo = true; s.assessmentId = "DEMO-0000"; s.completedAt = new Date().toISOString();
+    const s = fresh(); s.demo = true; s.modelVersion = config.version; s.assessmentId = "DEMO-0000"; s.completedAt = new Date().toISOString();
     s.intake = { orgName: "سازمان نمایشی", industry: "furniture", businessType: "b2b", employees: "50-199", branches: "1", units: "4-7", productionType: "mto", monthlyOrders: "300-2000", role: "ceo", software: "excel", targetLevel: "3", criticalNeeds: ["production_planning"] };
     const spec = { production: 2, inventory: 2, procurement: 2, bpm: 2, sales: 3, data: 2, leadership: 3, strategy: 3, quality: 3, it: 3 };
     for (let g = 0; g < 200; g++) { const q = LX.scanQuestions(bank, s.intake, s.answers).find(x => !s.answers[x.id]); if (!q) break; const h = spec[q.category] || 4; const raw = q.reverseScoring ? 6 - h : h; s.answers[q.id] = { v: q.answerType === "choice" ? raw - 1 : raw }; }

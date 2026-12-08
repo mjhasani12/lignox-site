@@ -83,3 +83,10 @@ Seven new synthetic industry routing scenarios and the original Scan parity chec
 - STARTTLS transport was exercised against the loopback SMTP test mailbox. External SMTP delivery is pending.
 
 Freeze regression rerun: 36 JavaScript tests and 23 Python tests passed. Link check found zero broken references across 37 pages and 3283 references. Python dependency audit reported no known vulnerabilities after the upgrades.
+
+## Scan 0.2.0 and Deep diagnostic QA
+
+- The final local regression run passed 42 JavaScript and 23 Python tests. The static check found zero broken references across 37 pages and 3,437 references. The Python suite reported the existing Starlette TestClient deprecation warning.
+- Synthetic cases cover complete answers, missing answers, Unknown and N/A, contradictory evidence, the ERP readiness blocker, and different organization sizes. Deep cases verify question-level evidence, grouped findings, dependency ordering, versioned baseline, and readout of rewritten bank items.
+- The HTTPS local Staging browser smoke preserved a completed 0.1.0 report, completed a new conditional Scan, activated a synthetic Deep order, and verified the signed-in reports, private PDF downloads, and public Scan online and print views.
+- Four labeled synthetic PDFs were rendered and reviewed. Scan pages were 5 and 6. Deep pages were 12 and 17. The smaller organization produced three findings and the larger organization produced ten. Local display widths were checked at 390 px.

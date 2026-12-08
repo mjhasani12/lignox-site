@@ -11,7 +11,7 @@ const engine = require(enginePath);
 const files = [
     "question-bank.v1.json",
     "capability-registry.v1.json",
-    "model-config.v1.json"
+    "model-config.v2.json"
 ].map(name => fs.readFileSync(path.join(source, "data", name)));
 const [baselineBank, registry, config] = files.map(file => JSON.parse(file));
 const snapshot = crypto.createHash("sha256");
@@ -30,6 +30,7 @@ function evaluate({ intake, answers }) {
     delete result.internal;
     return {
         model: routing.fingerprint(model, intake.productionType),
+        previousModel: routing.fingerprint("2db7d0933374ca2ac3753a680bcc3a608775b0220779867fcc8374bbe19ba48d", intake.productionType),
         fields: routing.fields(baselineBank.intake),
         questions: questions.map(q => ({
             id: q.id,

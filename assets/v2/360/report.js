@@ -11,7 +11,7 @@
     btn.textContent = "گزارشی وجود ندارد"; return;
   }
   const D = "/assets/v2/360/data/";
-  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", "model-config.v1.json"].map(f => fetch(D + f).then(r => r.json())))
+  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", state.modelVersion === "0.2.0" ? "model-config.v2.json" : "model-config.v1.json"].map(f => fetch(D + f).then(r => r.json())))
     .then(([bank, registry, config]) => build(bank, registry, config))
     .catch(() => { root.innerHTML = `<section class="pg"><h2>بارگذاری مدل ممکن نشد</h2><p>اتصال را بررسی کنید و صفحه را دوباره باز کنید.</p></section>`; });
 
@@ -68,6 +68,7 @@
 
 <section class="pg">
   <h2>۲. شاخص‌ها و سطح بلوغ</h2>
+  ${CH.reliability(r)}
   <table class="rt"><thead><tr><th>کد</th><th>شاخص</th><th>مقدار (۰ تا ۱۰۰)</th></tr></thead><tbody>${["OHI", "OMI", "DMI", "ENI", "ERI", "ARI", "LFI", "EGI"].map(k => idxRow(I[k])).join("")}<tr><td class="mono">DCI</td><td>شاخص اطمینان تشخیص</td><td>${fa(r.confidence.value)}</td></tr></tbody></table>
   <p class="note">شاخص‌ها مستقل محاسبه می‌شوند: سلامت سازمان به تناسب LignoX وابسته نیست و ضرورت ERP با آمادگی استقرار یکی نیست. «اطلاعات ناکافی» یعنی پاسخ معتبر کافی برای عدد وجود نداشت. ${I.ERI.blockers && I.ERI.blockers.length ? "موانع حیاتی آمادگی: " + I.ERI.blockers.map(esc).join(" ") : ""}</p>
   <h3>سطح بلوغ سازمانی</h3><div dir="ltr" class="ch sm" id="r-mat"></div>

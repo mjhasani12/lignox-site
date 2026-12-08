@@ -5,7 +5,7 @@ const test = require("node:test");
 const engine = require("../../assets/v2/360/engine.js");
 const bank = require("../../assets/v2/360/data/question-bank.v1.json");
 const registry = require("../../assets/v2/360/data/capability-registry.v1.json");
-const config = require("../../assets/v2/360/data/model-config.v1.json");
+const config = require("../../assets/v2/360/data/model-config.v2.json");
 const { scenarios, answerFor } = require("../../_tests/360/fixtures.js");
 const { evaluate } = require("../scan.cjs");
 
