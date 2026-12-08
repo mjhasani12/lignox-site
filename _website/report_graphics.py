@@ -41,43 +41,29 @@ def mini_radar(pdf, rows, cx, cy, radius, font):
 
 
 def decision_matrix(pdf, data, thresholds, x, y, width, height, font):
-    if data["necessity"] is None or data["readiness"] is None:
-        return False
+    has_marker = data["necessity"] is not None and data["readiness"] is not None
     pdf.saveState()
-    pdf.setStrokeColor(BORDER)
-    pdf.rect(x, y, width, height)
-    for value in thresholds["necessity"]:
-        end = x + value * width / 100
-        pdf.line(end, y, end, y + height)
-    for value in thresholds["readiness"]:
-        end = y + value * height / 100
-        pdf.line(x, end, x + width, end)
-    pdf.setFillColor(GOLD)
-    pdf.circle(x + data["necessity"] * width / 100, y + data["readiness"] * height / 100,
-               4, stroke=0, fill=1)
+    split_x = x + thresholds["necessity"][0] * width / 100
+    split_y = y + thresholds["readiness"][0] * height / 100
+    for index, (left,bottom,w,h) in enumerate((
+        (x,y,split_x-x,split_y-y), (split_x,y,x+width-split_x,split_y-y),
+        (x,split_y,split_x-x,y+height-split_y), (split_x,split_y,x+width-split_x,y+height-split_y),
+    ), 1):
+        pdf.setFillColor(colors.HexColor(("#f2f2f2","#f6ead7","#faf6ed","#ead7ba")[index-1]))
+        pdf.setStrokeColor(BORDER)
+        pdf.rect(left,bottom,w,h,fill=1,stroke=1)
+        pdf.setFillColor(INK)
+        pdf.setFont(font,8)
+        pdf.drawString(left+5,bottom+h-13,str(index))
+    if has_marker:
+        pdf.setFillColor(INK)
+        pdf.setStrokeColor(colors.white)
+        pdf.circle(x + data["necessity"] * width / 100, y + data["readiness"] * height / 100,
+                   4, stroke=1, fill=1)
     pdf.setFont(font, 8)
     pdf.setFillColor(INK)
     pdf.drawString(x, y-12, "0")
     pdf.drawRightString(x+width, y-12, "100")
     pdf.drawRightString(x-4, y+height-2, "100")
     pdf.restoreState()
-    return True
-
-
-def roadmap_windows(pdf, actions, x, y, width, font):
-    pdf.saveState()
-    pdf.setFont(font, 8)
-    for day in (0, 30, 60, 90):
-        tick = x + day * width / 90
-        pdf.setFillColor(INK)
-        pdf.drawCentredString(tick, y + 9, str(day))
-        pdf.setStrokeColor(BORDER)
-        pdf.line(tick, y, tick, y - len(actions)*14)
-    for index, action in enumerate(actions, 1):
-        start, end = action["window"]
-        position = y - index*14
-        pdf.setFillColor(GOLD)
-        pdf.rect(x + start*width/90, position+2, (end-start)*width/90, 8, fill=1, stroke=0)
-        pdf.setFillColor(INK)
-        pdf.drawRightString(x-8, position+2, action["id"])
-    pdf.restoreState()
+    return has_marker

@@ -16,8 +16,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
-from diagnostics import build_scan_readout
-from report_graphics import INK, GOLD, BORDER, PALE, decision_matrix, mini_radar, roadmap_windows
+from diagnostics import MODEL, build_scan_readout
+from report_graphics import INK, GOLD, BORDER, PALE, decision_matrix, mini_radar
 
 FONT = "LignoXReport"
 FONT_BOLD = "LignoXReportBold"
@@ -101,6 +101,106 @@ def metric_cards(pdf, rows, y, margin):
     return y - 79
 
 
+def analysis_card(pdf, top, margin, title, rows, badge, ensure):
+    width = A4[0] - 2*margin
+    inner = width - 113
+    prepared = [(label, list(wrapped(content, 9.5, inner))) for label, content in rows if content]
+    height = 50 + sum(max(1, len(lines))*14 + 4 for _, lines in prepared)
+    top = ensure(height, top)
+    right = A4[0] - margin
+    pdf.setStrokeColor(BORDER)
+    pdf.setFillColor(colors.white)
+    pdf.roundRect(margin, top-height, width, height, 7, fill=1, stroke=1)
+    pdf.setFillColor(PALE)
+    pdf.roundRect(margin+9, top-31, 108, 20, 4, fill=1, stroke=0)
+    rtl(pdf, margin+109, top-24, badge, 8.5, GOLD, FONT_BOLD)
+    title_lines = list(wrapped(title, 12, width-134, FONT_BOLD))
+    for index, line in enumerate(title_lines[:2]):
+        rtl(pdf, right-14, top-19-index*13, line, 12, INK, FONT_BOLD)
+    y = top - 48
+    for label, lines in prepared:
+        rtl(pdf, right-14, y, label, 8.5, GOLD, FONT_BOLD)
+        for index, line in enumerate(lines):
+            rtl(pdf, right-94, y-index*14, line, 9.5)
+        y -= max(1, len(lines))*14 + 4
+    return top-height-12
+
+
+def domain_dashboard(pdf, domains, top, margin):
+    right = A4[0]-margin
+    measured = [item for item in domains if item["value"] is not None]
+    if len(measured) >= 3:
+        focus = measured[:8]
+        mini_radar(pdf, focus, margin+105, top-109, 77, FONT)
+        rtl(pdf, margin+210, top, "رادار · ۸ حوزهٔ نخست در ترتیب مدل" if len(measured)>8 else "رادار حوزه‌های سنجیده‌شده", 10, INK, FONT_BOLD)
+        for idx, item in enumerate(focus, 1):
+            rtl(pdf, margin+199, top-216-idx*14, f"{idx}. {item['name']}", 8)
+    else:
+        rtl(pdf, margin+202, top-24, "برای رادار دست‌کم سه حوزه لازم است.", 8.5)
+    rtl(pdf, right, top, "نقشهٔ حرارتی حوزه‌ها · از ۱۰۰", 10, INK, FONT_BOLD)
+    for idx, item in enumerate(domains):
+        y = top-24-idx*15
+        value = item["value"]
+        pdf.setFillColor(colors.HexColor("#eeeeee") if value is None else
+                         colors.linearlyInterpolatedColor(colors.HexColor("#f5eee2"),
+                                                         colors.HexColor("#c79346"), 0, 100, value))
+        pdf.roundRect(right-48, y-3, 48, 12, 3, fill=1, stroke=0)
+        rtl(pdf, right-6, y, "—" if value is None else value, 8, INK, FONT_BOLD)
+        rtl(pdf, right-57, y, item["name"], 8.5)
+    return top-max(348 if len(measured)>=3 else 52, len(domains)*15+35)
+
+
+ERP_ZONES = (
+    "هر دو زیر آستانه: ابتدا نظم فرایندها و داده‌ها.",
+    "فقط ضرورت از آستانه می‌گذرد: پیش‌نیازهای استقرار را برطرف کنید.",
+    "فقط آمادگی از آستانه می‌گذرد: ابزار فعلی و گزینه‌های ساده را بسنجید.",
+    "هر دو از آستانه می‌گذرند: راهکارها را با نیازمندی‌های واقعی مقایسه کنید.",
+)
+
+
+def erp_panel(pdf, chart, thresholds, top, margin):
+    right = A4[0]-margin
+    x, y, width, height = margin+22, top-156, 207, 142
+    has_marker = decision_matrix(pdf, chart, thresholds, x, y, width, height, FONT)
+    rtl(pdf, x+width, y-28, "محور افقی: ضرورت | عمودی: آمادگی", 9)
+    for idx, description in enumerate(ERP_ZONES, 1):
+        for line_num, line in enumerate(wrapped(f"{idx}. {description}", 9, 225)):
+            rtl(pdf, right, top-22-(idx-1)*35-line_num*13, line, 9)
+    if has_marker:
+        necessity, readiness = chart["necessity"], chart["readiness"]
+        rtl(pdf, right, top-160, f"ضرورت {necessity} از ۱۰۰ | آمادگی {readiness} از ۱۰۰", 9, INK, FONT_BOLD)
+    else:
+        rtl(pdf, right, top-160, "موقعیت با دادهٔ موجود قابل تعیین نیست.", 9)
+    return top-195
+
+
+def roadmap_panel(pdf, actions, top, margin, last_day):
+    right = A4[0]-margin
+    plot_left, plot_width = margin+12, 190
+    ticks = (0, 10, 20, 30) if last_day == 30 else (0, 30, 60, 90, 180, 365)
+    for value in ticks:
+        if value > last_day:
+            break
+        x = plot_left + value*plot_width/last_day
+        pdf.setStrokeColor(BORDER)
+        pdf.line(x, top-19, x, top-25-len(actions)*42)
+        pdf.setFillColor(INK)
+        pdf.setFont(FONT, 8)
+        pdf.drawCentredString(x, top-12, str(value))
+    for idx, action in enumerate(actions):
+        y = top-30-idx*42
+        start, end = action["window"]
+        pdf.setFillColor(GOLD)
+        pdf.roundRect(plot_left+start*plot_width/last_day, y-18,
+                      max(1,(end-start)*plot_width/last_day), 8, 3, fill=1, stroke=0)
+        for line_num, line in enumerate(list(wrapped(f"{action['id']}  {action['title']}", 9, 266))[:2]):
+            rtl(pdf, right, y-line_num*12, line, 9, INK, FONT_BOLD)
+        owner = action.get("owner") or action.get("suggestedOwner") or "تعیین نشده"
+        priority = f"اولویت {action['priority']}" if action.get("priority") else action["horizon"]
+        rtl(pdf, right, y-26, f"{owner} | {priority} | روز {start} تا {end}", 8)
+    return top-38-len(actions)*42
+
+
 def scan_report(row, *, sample=False):
     with FONT_LOCK:
         register_font()
@@ -139,10 +239,20 @@ def scan_report(row, *, sample=False):
             rtl(pdf, width - margin, y, line, size, color, font)
             y -= size + 5
 
-    def section(title):
+    def ensure(size, top):
+        if top - size < 69:
+            page_header()
+            rtl(pdf, width-margin, y, heading, 10, GOLD, FONT_BOLD)
+            return y - 25
+        return top
+
+    def section(title, minimum=150):
         nonlocal heading, y
         heading = title
-        page_header()
+        if not page or y < 70 + minimum:
+            page_header()
+        else:
+            y -= 18
         text(heading, 21, INK, FONT_BOLD)
         y -= 14
 
@@ -192,50 +302,37 @@ def scan_report(row, *, sample=False):
     if not findings:
         text("مسئله قابل طبقه‌بندی با شواهد کافی ثبت نشده است.")
 
-    section("۲. نمای سلامت و پوشش شواهد")
-    for metric in report["indices"]:
-        bar(metric["name"], metric["value"])
-    text(f"کفایت شواهد: {evidence['value']} از ۱۰۰ | پوشش پاسخ معتبر: {evidence['completeness']}٪")
-    text("امتیاز حوزه‌ها", 13)
-    measured = [domain for domain in report["domainScores"] if domain["status"] == "ok"]
-    measured_chart = [item for item in report["charts"]["domainScores"] if item["value"] is not None]
-    mini_radar(pdf, measured_chart, margin + 112, y - 100, 84, FONT)
-    for index, domain in enumerate(measured, 1):
-        value = domain["score"]
-        shade = "#ffe5d9" if value < 40 else "#fff3cc" if value < 60 else "#e2f0e9"
-        pdf.setFillColor(colors.HexColor(shade))
-        pdf.rect(width-margin-48, y-3, 48, 12, fill=1, stroke=0)
-        pdf.setFillColor(colors.black)
-        pdf.setFont(FONT, 9)
-        pdf.drawCentredString(width-margin-24, y, str(value))
-        rtl(pdf, width-margin-58, y, f"{index}. {domain['name']}", 9)
-        y -= 14
+    text("داده‌های تکمیلی و حدود تفسیر", 13)
+    for missing in erp["missing"][:3]:
+        text(missing)
+    for limit in report["limitations"][:5]:
+        text(limit)
+
+    section("۲. نمای سلامت و پوشش شواهد", minimum=535)
+    for keys in (("DMI", "ARI", "ERI"), ("ENI", "OMI", "OHI")):
+        y = metric_cards(pdf, [(item["name"], item["value"]) for key in keys
+                                for item in report["indices"] if item["key"] == key], y, margin)
+    text(f"پوشش پاسخ معتبر: {evidence['completeness']}٪ | کفایت مدل: {evidence['value']} از ۱۰۰", 10)
+    text("امتیازهای آمادگی و بلوغ بر خوداظهاری‌اند و تأیید مستقل نشده‌اند.", 9)
+    y = domain_dashboard(pdf, report["charts"]["domainScores"], y-8, margin)
+    text("خانهٔ بدون عدد: دادهٔ ناکافی یا حوزهٔ نامرتبط در مدل.", 9)
 
     section("۳. یافته‌های اولویت‌دار")
     if len(findings) < 5:
         text(f"{len(findings)} یافته دارای شواهد قابل ارائه است.")
     for finding in findings:
-        text(finding["title"], 13, INK)
-        text(finding["description"], 10)
-        text(f"شدت: {finding['severity']} | پیامد احتمالی: {finding['impact']}", 10)
-        for item in finding["evidence"][:1]:
-            text(f"شاهد {item['q']}: {item['text']} | پاسخ: {item['answer']}", 9)
-        if finding["hypotheses"]:
-            text(f"فرضیه نیازمند بررسی: {finding['hypotheses'][0]}", 10)
-        action = next((item for item in report["roadmap"] if item["finding"] == finding["id"]), None)
-        if action:
-            text(f"اقدام پیشنهادی: {action['title']}", 10)
-        pdf.setStrokeColor(BORDER)
-        pdf.line(margin, y + 3, width - margin, y + 3)
-        y -= 10
+        action = next((item for item in report["roadmap"] if item["finding"] == finding["id"]), {})
+        evidence_rows = [f"{item['q']}: {item['text']} | {item['answer']}" for item in finding["evidence"][:2]]
+        y = analysis_card(pdf, y, margin, finding["title"], [
+            ("یافته", finding["description"]),
+            ("شواهد", " / ".join(evidence_rows)),
+            ("پیامد", finding["impact"]),
+            ("فرضیه", next(iter(finding["hypotheses"]), "")),
+            ("اقدام اصلاحی", action.get("title", "")),
+        ], f"شدت {finding['severity']} | {action.get('priority') or 'بی‌اولویت'}", ensure)
 
-    section("۴. ERP، تناسب محصول و تحول دیجیتال")
-    bar("ضرورت ERP", erp["necessity"])
-    bar("آمادگی ERP", erp["readiness"])
-    if decision_matrix(pdf, report["charts"]["erpMatrix"], report["charts"]["erpThresholds"],
-                       margin + 22, y - 100, 155, 94, FONT):
-        y -= 119
-        text("محور افقی: ضرورت | محور عمودی: آمادگی", 10)
+    section("۴. ERP، تناسب محصول و تحول دیجیتال", minimum=270)
+    y = erp_panel(pdf, report["charts"]["erpMatrix"], report["charts"]["erpThresholds"], y, margin)
     if report["gapAnalysis"]:
         gap = report["gapAnalysis"]
         text(f"شکاف بلوغ نسبت به هدف اعلام‌شده: فعلی {gap['actual']}، هدف {gap['target']}، فاصله {gap['remaining']}.")
@@ -253,27 +350,26 @@ def scan_report(row, *, sample=False):
         text(item)
     text(f"گام بعد: {summary['decision']['next']}")
 
-    section("۵. نقشه راه اولیه و محدودیت‌ها")
+    section("۵. نقشه راه اولیه", minimum=220)
     road = report["roadmap"]
     later = [item for item in road if item["window"][1] == 90][:2]
     road = [item for item in road if item["window"][1] < 90][:7-len(later)] + later
     if road:
+        last_day = max(action["window"][1] for action in road)
+        criteria = {action.get("successCriterion") for action in road}
+        common_criterion = next(iter(criteria)) if len(criteria) == 1 else None
         text("بازه‌های پیشنهادی اجرای اقدام | روز از شروع برنامه", 11)
-        y -= 6
-        roadmap_windows(pdf, road[:7], margin + 34, y, 250, FONT)
-        y -= len(road[:7])*14 + 14
-    for action in road[:7]:
-        text(f"{action['id']} | {action['horizon']} | {action['priority']} | {action['title']}", 12)
-        text(f"{action['desc']} | مسئول پیشنهادی: {action['owner']}")
-        if action.get("kpi"):
-            text(f"شاخص پیگیری: {action['kpi']} | هدف پس از ثبت خط مبنا تعیین شود.")
+        for i in range(0, len(road), 3):
+            block = road[i:i+3]
+            y = roadmap_panel(pdf, block, ensure(42*len(block)+45, y), margin, last_day)
+            for action in block:
+                text(f"{action['id']} | شاخص پیگیری: {action.get('kpi') or 'تعیین نشده'}", 9)
+                if not common_criterion and action.get("successCriterion"):
+                    text(action["successCriterion"], 9)
+        if common_criterion:
+            text(f"معیار موفقیت اقدامات | {common_criterion}", 9)
     if not road:
         text("پیش از تعریف اقدام زمان‌بندی‌شده، شواهد تکمیل و با مسئولان بررسی شود.")
-    text("داده‌های تکمیلی و حدود تفسیر", 13)
-    for missing in erp["missing"][:3]:
-        text(missing)
-    for limit in report["limitations"][:5]:
-        text(limit)
     pdf.save()
     return data.getvalue()
 
@@ -315,10 +411,10 @@ def deep_report(row, *, sample=False):
             rtl(pdf, width-margin, y, line, size, color, font)
             y -= size + 6
 
-    def section(title, fresh=False):
+    def section(title, fresh=False, minimum=None):
         nonlocal section_title, y
         section_title = title
-        if not page or y < (245 if fresh else 158):
+        if not page or y < (minimum or (245 if fresh else 158)):
             new_page()
         else:
             y -= 17 if fresh else 10
@@ -347,6 +443,17 @@ def deep_report(row, *, sample=False):
     for item in result["limitations"]:
         text(item)
 
+    def ensure(size, top):
+        if top - size < 69:
+            new_page()
+            rtl(pdf, width-margin, y, section_title, 10, GOLD, FONT_BOLD)
+            return y - 25
+        return top
+
+    section("نمای ظرفیت و پوشش حوزه‌ها", fresh=True, minimum=475)
+    y = domain_dashboard(pdf, result["domainScores"], ensure(370, y), margin)
+    text("خانهٔ بدون عدد: دادهٔ ناکافی یا حوزهٔ نامرتبط در مدل.", 9)
+
     section("تحلیل تفصیلی حوزه‌های سازمانی", fresh=True)
     for domain in result["domainScores"]:
         if domain["status"] == "na":
@@ -364,21 +471,24 @@ def deep_report(row, *, sample=False):
     section("یافته‌ها، پیامدها و فرضیه‌های قابل آزمون", fresh=True)
     if not findings:
         text("یافته‌ای که از آستانه مدل عبور کند در پاسخ‌های فعلی ثبت نشده است.")
+    actions_by_finding = {action["findingId"]: action for action in result["roadmap"]}
     for item in findings:
-        section(item["title"])
-        text(f"شدت: {item['severity']} | شاهد {item['id']}: {item['observed']['question']}")
-        text(f"پاسخ: {item['observed']['response']}")
-        if item["potentialEffects"]:
-            text("پیامدهای محتمل: " + "، ".join(item["potentialEffects"]))
-        for hypothesis in item["hypotheses"]:
-            text("فرضیه: " + hypothesis)
-        for validation in item["validation"]:
-            text(validation)
+        action = actions_by_finding.get(item["id"], {})
+        y = analysis_card(pdf, y, margin, item["title"], [
+            ("شواهد", f"{item['id']}: {item['observed']['question']} | {item['observed']['response']}"),
+            ("پیامد", "، ".join(item["potentialEffects"])),
+            ("فرضیه", "، ".join(item["hypotheses"])),
+            ("اعتبارسنجی", "، ".join(item["validation"])),
+            ("اقدام اصلاحی", action.get("title", "")),
+        ], f"شدت {item['severity']}" + (" | بحرانی" if item["critical"] else ""), ensure)
 
-    section("تصمیم ERP و دامنه پوشش محصول", fresh=True)
+    section("تصمیم ERP و دامنه پوشش محصول", fresh=True, minimum=320)
     baseline = result["scanBaseline"]
     erp = baseline["erp"]
     if erp:
+        y = erp_panel(pdf, {"necessity": erp["necessity"], "readiness": erp["readiness"]},
+                      {"necessity": [MODEL["erp"]["necessityLow"]],
+                       "readiness": [MODEL["erp"]["readinessLow"]]}, ensure(196, y), margin)
         text(erp["title"])
         text("این تصمیم از نتیجه ثبت‌شده Scan به‌عنوان خط مبنا منتقل شده است.")
         for reason in erp["why"]:
@@ -395,6 +505,11 @@ def deep_report(row, *, sample=False):
     section("نقشه راه و پیگیری اقدام", fresh=True)
     if not result["roadmap"]:
         text("پیش از برنامه‌گذاری، شواهد تکمیل و با مسئولان بررسی شود.")
+    timeline = [action for action in result["roadmap"] if action.get("window")]
+    last_day = max((action["window"][1] for action in timeline), default=90)
+    for i in range(0, len(timeline), 3):
+        block = timeline[i:i+3]
+        y = roadmap_panel(pdf, block, ensure(42*len(block)+45, y), margin, last_day)
     for action in result["roadmap"]:
         section(f"{action['id']} | {action['horizon']} | {action['title']}")
         text(f"مرتبط با یافته {action['findingId']} | مسئول پیشنهادی: {action['suggestedOwner']}")
