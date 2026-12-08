@@ -98,3 +98,10 @@ Freeze regression rerun: 36 JavaScript tests and 23 Python tests passed. Link ch
 - Local HTTPS Staging browser smoke verified historical Scan preservation, new Scan and Deep, paid entitlement and PDF downloads, and public Scan report and print views.
 - Four labeled synthetic PDFs were rendered and reviewed. Scan Small 6 pages, Scan Large 7 pages, Deep Small 12 pages and Deep Large 19 pages.
 - Production Compose was resolved using synthetic settings. Caddy validated without network access. A separate local Production-shaped database/API bootstrap used website_runtime and restored all 14 migrations from an authenticated encrypted backup. No public ingress, DNS change or external mail delivery was exercised in this rehearsal.
+
+## Final website design release candidate
+
+- The final public and account preview pass captured 159 screenshots at 390, 850 and 1440 widths with no recorded JavaScript, horizontal overflow or YouTube footer failures in the scripted checks. At the two smaller sizes, admin routes were checked without an admin session; authenticated admin captures were taken at desktop size.
+- Local HTTPS verified full-range media delivery by Range response, user-requested playback, a default black theme, the new navigation, assessment preview and Agent Playground. The separate end-to-end account test verified Scan creation, Deep activation, authenticated readouts and both protected PDF downloads.
+- 43 Node and 23 Python tests passed. The static check found zero broken references. Release samples re-rendered from frozen 0.2.1 data are available locally.
+- External Staging, SMTP, public DNS and the licensed industrial screen-capture batch are pending. See MEDIA_RELEASE.md and INDUSTRIAL_ASSET_SANDBOX.md.

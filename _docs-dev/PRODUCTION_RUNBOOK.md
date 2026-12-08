@@ -62,3 +62,5 @@ CLI مدیر را در ترمینال خصوصی اجرا کنید. در انت�
 ## آنچه اکنون بررسی شده است
 
 Compose Production با تنظیمات مصنوعی parse شد، API و PostgreSQL پورت عمومی ندارند، و Caddyfile در کانتینر بدون شبکه validate شد. Staging محلی و تست‌های نسخه در [TEST_REPORT.md](TEST_REPORT.md) ثبت شده‌اند. TLS عمومی، SMTP واقعی، تأیید DNS، زمان بازیابی و بار روی میزبان هدف باید همان‌جا بررسی شوند.
+
+For the final visual release candidate, use the reviewed design commit and effective static export together with the frozen scoring tag. Install the approved full film derivatives after export using [MEDIA_RELEASE.md](MEDIA_RELEASE.md); check Range and on-demand playback. The full film derivatives are distributed separately. Industrial demo imagery must pass the license and publication checks in [INDUSTRIAL_ASSET_SANDBOX.md](INDUSTRIAL_ASSET_SANDBOX.md).
