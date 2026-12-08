@@ -1,0 +1,70 @@
+/* Product sites retain their content and document structure; these are shared visual primitives. */
+:root {
+  --night: var(--lx-bg); --navy: var(--lx-surface);
+  --deep: var(--lx-surface-raised); --panel: var(--lx-surface-raised);
+  --line-d: var(--lx-line); --text-d: var(--lx-ink); --muted-d: var(--lx-muted);
+  --light: #f8f3ea; --light-2: #ede3d4; --ink: #271d12;
+  --muted-l: #685a47; --line-l: #d7c8b3;
+  --blue: #ddad65; --blue-2: var(--lx-gold); --cyan: var(--lx-gold);
+  --violet: #d5b078; --glow: 0 0 64px #d4a35725;
+}
+body { font-family: var(--lx-font); }
+.site-header, .site-header.scrolled {
+  background: #171410;
+  color: #faf4e9;
+  border-bottom: 1px solid #554531;
+}
+.site-header .header-inner { gap: clamp(.4rem, 1.4vw, 1.2rem) !important; }
+.site-header .v2nav { gap: clamp(.65rem, 1.55vw, 1.65rem) !important; }
+.site-header .logo { object-fit: contain; }
+.site-header .v2nav :is(a, button) { color: #e8dccb; }
+.site-header .nv-panel { background: #211b15; border: 1px solid #584732; box-shadow: var(--lx-shadow); }
+.site-header .nv-panel a small, .site-header .nv-h { color: #cbbba4; }
+.site-header .nv-panel .mono { color: #e4b974; }
+.site-header .nv-panel a[aria-current="page"] { background: #3a2c1d; }
+.site-header .header-cta { display: flex; align-items: center; gap: .45rem; }
+.site-header .header-cta .btn { padding-inline: .9rem; }
+.site-header :is(a,button):focus-visible { outline-color: #e4b974; }
+.lx-public-action {
+  appearance: none; font: 600 .77rem var(--lx-font); cursor: pointer;
+  min-height: 2.65rem; padding: .4rem .65rem; border: 1px solid #655139;
+  border-radius: .65rem; background: transparent; color: #f1e4d1; white-space: nowrap;
+}
+.lx-public-action:hover { background: #332719; }
+body .btn.btn-primary { background: var(--lx-gold); color: var(--lx-on-gold); border-color: transparent; }
+body .light .btn.btn-primary { background: #755022; color: #fff8ec; }
+.light :is(a:not(.btn), .kicker, .idx) { color: #755022; }
+body .site-footer { border-top: 1px solid var(--lx-line); background: var(--lx-surface); }
+main .sec-head { max-width: 52rem; }
+main .card { border-radius: var(--lx-radius); }
+main .card:focus-within { outline: 1px solid var(--lx-gold); }
+.lx-search {
+  width: min(91vw, 34rem); max-height: min(80vh, 37rem); padding: 1.35rem;
+  color: var(--lx-ink); background: var(--lx-surface); border: 1px solid var(--lx-line);
+  border-radius: var(--lx-radius); box-shadow: var(--lx-shadow);
+}
+.lx-search::backdrop { background: #000a; }
+.lx-search-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.lx-search-head h2 { margin: 0; font-size: 1.3rem; }
+.lx-search-close { border: 1px solid var(--lx-line); color: inherit; background: transparent; border-radius: .5rem; min-width: 2.5rem; min-height: 2.5rem; cursor: pointer; }
+.lx-search input { font: inherit; margin-block: 1rem .5rem; width: 100%; padding: .55rem .8rem; color: inherit; background: var(--lx-bg); border: 1px solid var(--lx-line); border-radius: .55rem; }
+.lx-search ul { padding: 0; list-style: none; margin-block: .4rem; }
+.lx-search li a { display: block; padding: .5rem; color: var(--lx-ink); border-bottom: 1px solid var(--lx-line); }
+@media (max-width: 1100px) {
+  .site-header .js, .js .site-header .main-nav.v2nav { background: #171410; }
+  .js .site-header .main-nav.v2nav { gap: 0 !important; padding-bottom: 2rem; }
+  .site-header .v2nav .nv-panel { background: #211b15; border: 0; }
+}
+@media (max-width: 385px) {
+  .lx-public-action { padding-inline: .4rem; font-size: .72rem; }
+  .site-header .brand { min-width: 3.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header, .site-header *, .site-footer * { transition: none !important; }
+}
+
+.lx-assessment-options { background: var(--lx-bg); color: var(--lx-ink); }
+.lx-option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.lx-option-grid > article.card { padding: clamp(1.2rem, 3vw, 2rem); background: var(--lx-surface); border: 1px solid var(--lx-line); color: var(--lx-ink); }
+.lx-option-grid > article p { color: var(--lx-muted); }
+.lx-option-grid .btn-ghost { border-color: var(--lx-line); color: var(--lx-ink); }

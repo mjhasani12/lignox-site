@@ -1,0 +1,56 @@
+{
+ "modelId": "LX360-SCAN",
+ "version": "0.2.1",
+ "status": "proposed-model-requires-validation",
+ "label": "ارزیابی اولیه مبتنی بر دیدگاه پاسخ‌دهنده — مدل پیشنهادی و نیازمند اعتبارسنجی",
+ "normalization": "likert5: ((a-1)/4)*100 ; reverse: 100 - normalized ; choice: option score ; dontKnow: excluded from score, lowers confidence ; notApplicable: excluded from numerator and denominator",
+ "reliability": {
+  "critical": {
+   "DMI": ["ITS-01", "DAT-01", "DAT-02"],
+   "ARI": ["AIA-01", "AIA-02", "DAT-02", "LEA-02"],
+   "ENI": ["BPM-02", "ITS-01", "DAT-01"]
+  }
+ },
+ "domainMinValidRatio": 0.5,
+ "indexMinValidQuestions": 3,
+ "indexMinValidRatio": 0.5,
+ "ohiMinDomains": 10,
+ "indices": {
+  "OHI": {"name": "شاخص سلامت سازمان", "en": "Organizational Health Index", "method": "domain-mean"},
+  "OMI": {"name": "شاخص بلوغ سازمانی", "en": "Organizational Maturity Index", "method": "dimension-weighted", "dimensionWeights": {"define": 1, "measure": 1, "improve": 1, "execute": 0}},
+  "DMI": {"name": "شاخص بلوغ دیجیتال", "en": "Digital Maturity Index", "method": "question-weights", "weights": {"ITS-01": 2, "ITS-02": 1, "DAT-01": 1.5, "DAT-02": 1.5, "SAL-01": 1, "INV-01": 0.5, "AIA-01": 1, "RND-01": 0.5, "BPM-02": 1, "ERP-01": 1, "ERP-02": 1, "ERP-03": 1}},
+  "ERI": {"name": "شاخص آمادگی استقرار ERP", "en": "ERP Readiness Index", "method": "question-weights", "weights": {"LEA-02": 2, "BPM-01": 1.5, "DAT-02": 1.5, "CUL-01": 1, "ITS-02": 1, "STR-02": 1, "STC-01": 1, "HRM-01": 0.5, "ITS-01": 0.5},
+          "blockers": [{"q": "LEA-02", "max": 25, "text": "حمایت عملی مدیریت ارشد از تغییر ضعیف گزارش شده است."},
+                       {"q": "BPM-01", "max": 25, "text": "فرایندهای اصلی مستند و استاندارد نیستند."},
+                       {"q": "DAT-02", "max": 25, "text": "کیفیت داده‌های پایه کنترل‌شده نیست."}],
+          "blockerCap": 39},
+  "ENI": {"name": "شاخص ضرورت ERP", "en": "ERP Necessity Index", "method": "complexity+pain", "complexityWeight": 0.45, "painWeight": 0.55,
+          "painWeights": {"BPM-02": 2, "ITS-01": 1.5, "STC-02": 1.5, "DAT-01": 1.5, "SAL-01": 1, "INV-01": 1, "INV-02": 0.5, "PRO-02": 1, "PRC-01": 1, "ERP-03": 1},
+          "complexity": {"employees": {"1-9": 0, "10-49": 30, "50-199": 60, "200-999": 85, "1000+": 100}, "branches": {"1": 0, "2-3": 50, "4+": 90},
+                         "units": {"1-3": 5, "4-7": 50, "8+": 90}, "productionType": {"service": 20, "trade": 40, "mts": 60, "project": 65, "mto": 85},
+                         "monthlyOrders": {"lt50": 5, "50-300": 40, "300-2000": 75, "2000+": 95}}},
+  "ARI": {"name": "شاخص آمادگی هوش مصنوعی", "en": "AI Readiness Index", "method": "question-weights", "weights": {"AIA-01": 2, "AIA-02": 2, "DAT-02": 1.5, "DAT-01": 1, "ITS-01": 1, "CUL-01": 0.5, "LEA-02": 0.5}},
+  "LFI": {"name": "شاخص تناسب LignoX", "en": "LignoX Fit Index", "method": "capability-registry-coverage"},
+  "EGI": {"name": "شاخص شکاف ادراک", "en": "Enterprise Perception Gap Index", "method": "multi-respondent-only"},
+  "DCI": {"name": "شاخص اطمینان تشخیص", "en": "Diagnostic Confidence Index", "method": "completeness-penalties", "contradictionPenalty": 8, "straightLiningPenalty": 15, "missingIntakePenalty": 10}
+ },
+ "contradictions": [
+  {"a": "STR-02", "aMin": 4, "b": "STR-01", "bMax": 2, "text": "مقایسه منظم عملکرد با اهداف گزارش شده، در حالی که اهداف مکتوب نیستند."},
+  {"a": "PRC-01", "aMin": 4, "b": "INV-01", "bMax": 2, "text": "خرید مبتنی بر نیاز محاسبه‌شده گزارش شده، در حالی که موجودی ثبت‌شده با واقعیت مطابقت ندارد."},
+  {"a": "INV-02", "aMin": 4, "b": "INV-01", "bMax": 2, "text": "شناسایی زودهنگام کسری گزارش شده، در حالی که دقت موجودی پایین است."},
+  {"a": "QUA-02", "aMin": 4, "b": "QUA-01", "bMax": 2, "text": "تحلیل علت ریشه‌ای کیفیت گزارش شده، در حالی که ضایعات و خطاها اندازه‌گیری نمی‌شوند."},
+  {"a": "DAT-01", "aMin": 4, "b": "DAT-02", "bMax": 1, "text": "گزارش‌های به‌موقع گزارش شده، در حالی که داده‌های پایه کنترل‌نشده‌اند."},
+  {"a": "ERP-01", "aMin": 4, "b": "ERP-03", "bMax": 2, "text": "پوشش کامل ERP گزارش شده، در حالی که بخش زیادی از کار بیرون از ERP انجام می‌شود."},
+  {"a": "SAL-02", "aMinScore": 100, "b": "PRO-02", "bMax": 1, "text": "تحویل تقریباً همیشه به‌موقع گزارش شده، در حالی که برنامه تولید به‌روز نمی‌شود."}
+ ],
+ "heatmapBands": [[0, 20, "بحرانی"], [20, 40, "ضعیف"], [40, 60, "نیازمند بهبود"], [60, 80, "مناسب"], [80, 101, "بالغ"]],
+ "maturityLevels": [[0, 20, 1, "واکنشی"], [20, 40, 2, "ابتدایی و وابسته به افراد"], [40, 60, 3, "استانداردشده"], [60, 80, 4, "مدیریت‌شده و داده‌محور"], [80, 101, 5, "بهینه‌شده و هوشمند"]],
+ "targetByLevel": {"2": 40, "3": 60, "4": 80, "5": 95},
+ "problemThreshold": 50,
+ "needThreshold": 60,
+ "criticalAnswerMax": 25,
+ "dciMinForDecision": 40,
+ "erp": {"necessityLow": 35, "necessityHigh": 60, "readinessLow": 40, "readinessGood": 55, "agenticDMI": 60, "agenticARI": 65, "agenticERI": 65, "currentErpOk": 50},
+ "fit": {"reviewMin": 75, "phasedMin": 60, "limitedMin": 35, "complementMin": 50, "criticalNeedWeight": 1.5},
+ "opportunity": {"leadThreshold": 55}
+}
