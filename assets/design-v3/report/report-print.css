@@ -1,0 +1,114 @@
+/* LignoX 360 — A4 print / PDF layer. Loaded with media="print".
+   Running headers, page numbers (Persian digits) and the organisation name are injected by report.js as @page rules. */
+@page { size: A4; margin: 20mm 15mm 18mm 15mm; }
+@page :first { margin: 0; }
+
+:root { color-scheme: light !important; background: #fff !important; }
+html, body.rp-body {
+  background: #fff !important;
+  color: #1f1a14 !important;
+  font-size: 9.6pt;
+  line-height: 1.75;
+}
+.rp-body {
+  --rp-bg: #fff; --rp-surface: #fff; --rp-raised: #f6f1e8; --rp-ink: #1f1a14; --rp-muted: #5a4f41;
+  --rp-line: #cdbfa8; --rp-line-soft: #e4dacb; --rp-gold: #7d561c; --rp-gold-soft: #f7efe1; --rp-on-gold: #fff;
+  --rp-crit: #a3281d; --rp-weak: #a6501a; --rp-mid: #8a6116; --rp-ok: #4f6b1f; --rp-good: #23683a; --rp-na: #74695b;
+  --rp-glow: transparent; --rp-grid: transparent;
+}
+.no-print, .rp-top, .rp-nav, .rp-hero, .lx-compact-footer, .skip-link, .rp-chart, .rp-gauge .ch, .rp-cta .rp-btn { display: none !important; }
+.print-only { display: block !important; }
+.pc { display: block !important; width: 100%; break-inside: avoid; direction: ltr; }
+.pc svg { width: 100% !important; height: auto !important; display: block; }
+.rp-wrap { width: auto !important; margin: 0 !important; }
+#report { padding: 0 !important; }
+a { color: inherit !important; text-decoration: none !important; }
+
+/* everything visible, no motion */
+.rv, .rp-anim .rv { opacity: 1 !important; transform: none !important; transition: none !important; }
+.meter > i, .rp-track i { transition: none !important; transform: none !important; }
+.rp-anim .rv:not(.in) .meter > i { width: var(--v, 0%) !important; }
+.rp-anim .rp-score::after { display: none !important; }
+* { box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; }
+.meter > i, .rp-track i, .rp-ring, .rp-dims div, .rp-heat .c, .chip.demo, .rp-step.cur, .rp-tbl th, .rp-print-cover, .rp-list.num li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* ---------- cover (the only dark page) ---------- */
+.rp-print-cover {
+  display: flex !important; flex-direction: column; width: 210mm; height: 296.5mm; padding: 22mm 20mm 18mm; box-sizing: border-box;
+  background: #11100e !important; color: #faf4e9 !important; break-after: page; position: relative; overflow: hidden;
+}
+.rp-print-cover::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(228,185,116,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(228,185,116,.07) 1px, transparent 1px); background-size: 9mm 9mm; }
+.rp-print-cover::after { content: ""; position: absolute; width: 170mm; height: 170mm; left: -60mm; top: -50mm; border-radius: 50%; background: radial-gradient(circle, rgba(228,185,116,.20), transparent 65%); }
+.rp-print-cover > * { position: relative; z-index: 1; }
+.rp-print-cover .cv-top { display: flex; justify-content: space-between; align-items: center; }
+.rp-print-cover .cv-top img { height: 13mm; width: auto; }
+.rp-print-cover .cv-top .en { font-size: 7.5pt; letter-spacing: .2em; color: #e4b974; direction: ltr; }
+.rp-print-cover .cv-mid { margin-top: 30mm; }
+.rp-print-cover .cv-kicker { color: #e4b974; font-weight: 800; font-size: 11pt; }
+.rp-print-cover h1 { font-size: 30pt; line-height: 1.35; margin: 4mm 0 2mm; font-weight: 850; color: #faf4e9; }
+.rp-print-cover .cv-sub { color: #c4b8a4; font-size: 11pt; margin: 0; }
+.rp-print-cover .cv-demo { display: inline-block; margin-top: 6mm; padding: 1.5mm 4mm; border-radius: 99px; background: #e4b974; color: #1e160b; font-weight: 800; font-size: 9pt; }
+.rp-print-cover .cv-score { margin-top: auto; display: grid; grid-template-columns: 62mm 1fr; gap: 8mm; align-items: center; border-top: 1px solid #514435; padding-top: 8mm; }
+.rp-print-cover .cv-g { position: relative; }
+.rp-print-cover .cv-g .pc { display: block !important; }
+.rp-print-cover .cv-g .val { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding-top: 4mm; }
+.rp-print-cover .cv-g .val b { font-size: 30pt; font-weight: 850; line-height: 1.1; color: #faf4e9; }
+.rp-print-cover .cv-g .val small, .rp-print-cover .cv-g .val .na { color: #c4b8a4; font-size: 8pt; display: block; line-height: 1.5; }
+.rp-print-cover dl { margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm 8mm; }
+.rp-print-cover dt { color: #c4b8a4; font-size: 8pt; }
+.rp-print-cover dd { margin: 0; font-weight: 750; font-size: 10.5pt; color: #faf4e9; }
+.rp-print-cover .cv-toc { margin-top: 8mm; columns: 2; column-gap: 10mm; font-size: 8.6pt; color: #c4b8a4; padding: 0; list-style: none; counter-reset: t; }
+.rp-print-cover .cv-toc li { break-inside: avoid; padding: .6mm 0; border-bottom: 1px solid rgba(81,68,53,.6); counter-increment: t; }
+.rp-print-cover .cv-toc li::before { content: counter(t, persian) ". "; color: #e4b974; font-weight: 800; }
+.rp-print-cover .cv-foot { margin-top: 7mm; display: flex; justify-content: space-between; font-size: 7.6pt; color: #c4b8a4; }
+
+/* ---------- sections ---------- */
+.rp-sec { padding: 0 !important; margin: 0 0 7mm !important; }
+.rp-sec.pb { break-before: page; }
+.rp-sh { margin: 0 0 5mm !important; padding-bottom: 2.5mm !important; border-bottom: 1.2pt solid #7d561c !important; break-after: avoid; }
+.rp-sh h2 { font-size: 15pt !important; }
+.rp-sh p { font-size: 8.8pt !important; }
+.rp-sh .ic { width: 8mm !important; height: 8mm !important; }
+.rp-h3, .rp-group > h3 { font-size: 10.5pt !important; margin: 5mm 0 2.5mm !important; break-after: avoid; }
+.rp-card { border: .7pt solid #d9cdb9 !important; border-radius: 3mm !important; padding: 3.5mm 4mm !important; background: #fff !important; break-inside: avoid; }
+.rp-grid { gap: 3mm !important; }
+.rp-idx { grid-template-columns: repeat(4, 1fr) !important; gap: 3mm !important; }
+.rp-tile { min-height: 0 !important; }
+.rp-tile .v { font-size: 18pt !important; }
+.g2 { grid-template-columns: repeat(2, 1fr) !important; }
+.rp-pair { grid-template-columns: 1fr !important; }
+.rp-mlist { grid-template-columns: repeat(2, 1fr) !important; font-size: 8pt; }
+.rp-mlist li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.g3 { grid-template-columns: repeat(3, 1fr) !important; }
+.g4 { grid-template-columns: repeat(4, 1fr) !important; }
+.g-auto { grid-template-columns: repeat(3, 1fr) !important; }
+.rp-dom { break-inside: avoid; gap: 2mm !important; }
+.rp-dom .sc b { font-size: 14pt !important; }
+.rp-dom .icw { width: 8mm !important; height: 8mm !important; border-radius: 2mm !important; }
+.rp-dom .icw .ic { width: 5mm; height: 5mm; }
+.rp-ladder { grid-template-columns: repeat(5, 1fr) !important; }
+.rp-step { min-height: calc(14mm + var(--h) * 3mm) !important; flex-direction: column !important; }
+.rp-step .tag { position: absolute !important; }
+.rp-find { grid-template-columns: 18mm 1fr !important; break-inside: avoid; }
+.rp-ring { width: 15mm !important; height: 15mm !important; }
+.rp-ring::before { background: #fff !important; }
+.rp-cols { grid-template-columns: 1fr 1fr !important; }
+.rp-kv3 { grid-template-columns: repeat(3, 1fr) !important; }
+.rp-heat { font-size: 8pt !important; }
+.rp-heat .c { min-height: 6.5mm !important; }
+.rp-heat .r, .rp-heat .c, .rp-heat .h { break-inside: avoid; }
+.rp-axis, .rp-item { grid-template-columns: 1.25fr 1fr !important; }
+.rp-axis .lbl { display: block !important; }
+.rp-item { break-inside: avoid; padding: 2.2mm 3mm !important; margin-top: 1.6mm !important; border: .7pt solid #e0d5c4 !important; }
+.rp-track { height: 4.5mm !important; }
+.rp-tbl-w { overflow: visible !important; border: .7pt solid #d9cdb9 !important; }
+.rp-tbl { font-size: 8.2pt !important; }
+.rp-tbl tr { break-inside: avoid; }
+.rp-hbar { break-inside: avoid; }
+.rp-rel-row { break-inside: avoid; }
+.rp-cta { border: .8pt solid #7d561c !important; background: #fff !important; break-inside: avoid; }
+.rp-cta .print-only { margin-top: 3mm; font-weight: 750; }
+.rp-colophon { break-inside: avoid; }
+.rp-note { break-inside: avoid; }
+.rp-strength, .rp-kpi { break-inside: avoid; }
+.rp-demo-print { display: block !important; border: .8pt dashed #7d561c; border-radius: 2mm; padding: 2mm 3mm; margin-bottom: 4mm; font-size: 8.6pt; color: #5a4f41; }

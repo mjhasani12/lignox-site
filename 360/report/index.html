@@ -8,7 +8,7 @@
 <meta name="description" content="گزارش خصوصی عارضه‌یابی LignoX 360 که فقط در مرورگر کاربر ساخته می‌شود." />
 <meta name="robots" content="noindex, nofollow, noarchive" />
 <link rel="canonical" href="https://lignox.ir/360/report/" />
-<meta name="theme-color" content="#070b14" />
+<meta name="theme-color" content="#11100e" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="LignoX" />
 <meta property="og:locale" content="fa_IR" />
@@ -47,33 +47,32 @@
  ]
 }
 </script>
-<link rel="stylesheet" href="/assets/v2/v2.css?v=1" />
-<link rel="stylesheet" href="/assets/v2/nav.css?v=1" />
-<link rel="stylesheet" href="/assets/v2/360/report.css?v=1" />
 <link rel="stylesheet" href="/assets/design-v3/tokens.css">
-<link rel="stylesheet" href="/assets/design-v3/public.css">
-<script src="/assets/design-v3/theme.js"></script>
-<script src="/assets/design-v3/public.js" defer></script>
 <link rel="stylesheet" href="/assets/design-v3/final.css?v=pages-5dad27c">
-<script src="/assets/design-v3/experience.js?v=pages-5dad27c" defer></script>
+<link rel="stylesheet" href="/assets/design-v3/report/report.css?v=r3-1">
+<link rel="stylesheet" href="/assets/design-v3/report/report-print.css?v=r3-1" media="print">
+<script src="/assets/design-v3/theme.js"></script>
 </head>
 <body class="rp-body">
 <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
-<main id="main" tabindex="-1">
-<div class="rp-bar no-print">
-<a class="rp-back" href="/360/#results">بازگشت به نتایج</a>
-<div class="rp-bar-c"><b>گزارش PDF</b><span id="rpName"></span></div>
-<button type="button" class="rp-print" id="rpPrint" disabled>در حال آماده‌سازی…</button>
+<header class="rp-top no-print">
+<div class="rp-top-in">
+<a class="logo" href="/" aria-label="LignoX — صفحه اصلی"><img class="lg-dark" src="/assets/p7/logo-white.webp" width="88" height="30" alt="LignoX"><img class="lg-light" src="/assets/img/logo.jpg" width="83" height="34" alt="LignoX"></a>
+<div class="ttl"><b>گزارش عارضه‌یابی LignoX 360</b><span id="rpName">در حال آماده‌سازی گزارش…</span></div>
+<div class="acts">
+<a class="rp-btn" href="/360/#results" aria-label="بازگشت به نتایج"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="back-txt">بازگشت به نتایج</span></a>
+<button type="button" class="rp-btn" data-lx-theme-toggle>پوسته</button>
+<button type="button" class="rp-btn gold" id="rpPrint" disabled>در حال آماده‌سازی…</button>
 </div>
-<p class="rp-help no-print">در پنجره چاپ، مقصد را «Save as PDF / ذخیره به‌صورت PDF» و اندازه کاغذ را A4 انتخاب کنید. گزارش کاملاً در مرورگر شما ساخته می‌شود و به جایی ارسال نمی‌شود.</p>
-<div id="report" class="rp"></div>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<div id="report" aria-live="polite"></div>
 </main>
 
-<script src="/assets/v2/nav.js?v=1" defer></script>
 <script src="/assets/v2/config.js?v=1"></script>
 <script src="/assets/v2/360/engine.js?v=3"></script>
-<script src="/assets/v2/360/charts.js?v=3"></script>
 <script src="/assets/vendor/echarts/echarts.min.js"></script>
-<script src="/assets/v2/360/report.js?v=3"></script>
+<script src="/assets/v2/360/report.js?v=r3-1"></script>
 <footer class="lx-compact-footer" aria-label="شبکه‌های اجتماعی"><a class="lx-social" href="https://www.youtube.com/@LignoXOfficial" target="_blank" rel="noopener noreferrer" aria-label="کانال رسمی یوتیوب لیگنوکس (تب جدید)"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M21.58 7.19a2.76 2.76 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.76 2.76 0 0 0-1.94 1.95A28.8 28.8 0 0 0 2 12a28.8 28.8 0 0 0 .42 4.81 2.76 2.76 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.76 2.76 0 0 0 1.94-1.95A28.8 28.8 0 0 0 22 12a28.8 28.8 0 0 0-.42-4.81ZM10 15.18V8.82L15.5 12 10 15.18Z"/></svg><span>یوتیوب</span></a></footer></body>
 </html>
