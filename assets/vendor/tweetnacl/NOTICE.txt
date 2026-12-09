@@ -1,0 +1,2 @@
+tweetnacl-js 1.0.3 (public domain / Unlicense) — https://github.com/dchest/tweetnacl-js
+Used only as a fallback for Ed25519 signature verification when WebCrypto Ed25519 is unavailable.

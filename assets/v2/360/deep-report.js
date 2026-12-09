@@ -200,6 +200,7 @@
 
     const head = `<header class="dr-head">
         <p class="dp-kicker">گزارش LignoX 360 Deep · <bdi dir="ltr">${esc(R.model.id)} ${esc(R.model.version)}</bdi>${ctx.date ? " · " + esc(ctx.date) : ""}</p>
+        ${ctx.activatedFor ? `<p class="dr-act-for">فعال‌شده برای <bdi dir="ltr">${esc(ctx.activatedFor)}</bdi></p>` : ctx.founder ? `<p class="dr-act-for">پیش‌نمایش بنیان‌گذار</p>` : ""}
         <h2 class="dr-title">نتیجه ارزیابی عمیق${ctx.orgName ? " — " + esc(ctx.orgName) : ""}</h2>
         ${demo ? `<p class="dr-demo" role="note"><b>داده نمایشی</b> — این گزارش از پاسخ‌های فرضی ساخته شده و درباره هیچ سازمان واقعی نیست.</p>` : ""}
         <p class="dr-model"><b>مدل پیشنهادی:</b> ${esc(R.model.validation)}</p>

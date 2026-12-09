@@ -363,7 +363,7 @@ ${isDemo ? `<p class="rp-demo-print print-only"><b>${DEMO}</b> — همه اعد
     <div class="rp-grid g3">
       <div class="opt">${ic("handshake")}<h3>جلسه مشاوره تخصصی</h3><p>مرور یافته‌ها با مشاور، اعتبارسنجی ریشه‌ها و اولویت‌بندی اقدامات ${fa(Math.min(items.length, 30))}‌گانه نقشه راه.</p><a class="rp-btn gold" href="/consulting/">درخواست مشاوره ${ic("arrow", "sm")}</a></div>
       <div class="opt">${ic("grid")}<h3>دمو LignoX</h3><p>بررسی قابلیت‌های عملیاتی مرتبط با نیازهای تشخیص‌داده‌شده، روی سناریوی سازمان شما.</p><a class="rp-btn" href="/contact/">درخواست دمو ${ic("arrow", "sm")}</a></div>
-      <div class="opt">${ic("radar")}<h3>ارزیابی تخصصی Deep</h3><p>پرسش‌های پویا و عمیق‌تر برای تصمیم دقیق‌تر. ثبت آنلاین فعال نیست؛ برای هماهنگی تماس بگیرید.</p><a class="rp-btn" href="/contact/">پرس‌وجو درباره Deep ${ic("arrow", "sm")}</a></div>
+      <div class="opt">${ic("radar")}<h3>ارزیابی تخصصی Deep · ۲۴۰ سؤال</h3><p>Scan رایگان شما حدود ۴۷ سؤال داشت؛ Deep با ۲۴۰ سؤال در ۲۰ حوزه، ۹ نمودار تحلیلی، موانع بحرانی و نقشه راه ۹۰ روزه برای تصمیم دقیق‌تر.</p><a class="rp-btn lx-btn-deep" href="/360/deep/">ارزیابی تخصصی Deep ${ic("arrow", "sm")}</a></div>
     </div>
     <p class="print-only">${ic("phone", "sm")} تماس: <span class="lt">${tel}</span> — وب‌سایت: <span class="lt">lignox.ir/consulting</span> — <span class="lt">lignox.ir/contact</span></p>
   </div>

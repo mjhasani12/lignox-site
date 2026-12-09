@@ -1,0 +1,17 @@
+/* LignoX 360 — Scan / Deep call-to-action buttons (shared by /360/, the Scan report and the homepage).
+ * Deep: gold premium (#be9055 -> #9a6a2a family) with #0d0607 text (AA on every stop). Scan: white, dark text, thin border. */
+body .lx-btn-deep,body a.lx-btn-deep,body .btn.lx-btn-deep{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 22px;border-radius:999px;border:0!important;
+ background:linear-gradient(135deg,#d2a66b 0%,#be9055 45%,#a97a3c 100%)!important;color:#0d0607!important;font-weight:800;text-decoration:none!important;
+ box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 0 0 1px rgba(154,106,42,.55) inset,0 6px 18px -8px rgba(154,106,42,.55)!important;transition:transform .2s,box-shadow .2s}
+body .lx-btn-deep::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.38) 48%,transparent 66%);transform:translateX(120%);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+body .lx-btn-deep:hover,body .lx-btn-deep:focus-visible{transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 0 0 1px rgba(154,106,42,.7) inset,0 10px 24px -10px rgba(154,106,42,.7)!important;color:#0d0607!important}
+body .lx-btn-deep:hover::after,body .lx-btn-deep:focus-visible::after{transform:translateX(-120%)}
+body .lx-btn-deep:focus-visible,body .lx-btn-scan:focus-visible{outline:3px solid #9a6a2a;outline-offset:3px}
+body .lx-btn-deep small,body .lx-btn-scan small{font-weight:700;font-size:.82em;color:inherit}
+body .lx-btn-deep[disabled]{opacity:.7;cursor:progress}
+body .lx-btn-scan,body a.lx-btn-scan,body .btn.lx-btn-scan{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 22px;border-radius:999px;
+ background:#fff!important;color:#0d0607!important;border:1px solid rgba(13,6,7,.28)!important;box-shadow:none!important;font-weight:750;text-decoration:none!important;transition:border-color .2s,background .2s}
+body .lx-btn-scan:hover{border-color:#0d0607!important;background:#fbfbfd!important;color:#0d0607!important}
+.lx-qcount{display:inline-block;font-size:12.5px;font-weight:800;color:#6b4818;background:#f6efe4;border-radius:999px;padding:2px 10px;margin-inline-start:6px;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){body .lx-btn-deep,body .lx-btn-deep::after{transition:none}}
+@media print{body .lx-btn-deep{box-shadow:none!important}}

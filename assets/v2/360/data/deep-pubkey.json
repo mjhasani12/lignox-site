@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "alg": "Ed25519",
+  "placeholder": true,
+  "publicKey": "PLACEHOLDER_REPLACE_WITH_BASE64URL_ED25519_PUBLIC_KEY_32_BYTES",
+  "telegramBot": "https://t.me/",
+  "codeFormat": "base64url(UTF-8 JSON payload {v:1,id,mobile,iat,exp}) + '.' + base64url(Ed25519 signature over the payload bytes). iat/exp are Unix seconds.",
+  "note": "Public key only. The private signing key must never be committed to this repository. Replace publicKey and set placeholder=false when the issuing service is ready."
+}

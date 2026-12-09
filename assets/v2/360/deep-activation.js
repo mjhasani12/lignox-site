@@ -1,0 +1,96 @@
+/* LignoX 360 Deep — activation code verification (client-side, Ed25519).
+ * Code = base64url(UTF-8 JSON payload {v:1, id, mobile, iat, exp}) + "." + base64url(64-byte Ed25519 signature over the payload bytes).
+ * Public key: /assets/v2/360/data/deep-pubkey.json (currently a PLACEHOLDER; no private key lives in this repo).
+ * Verification: WebCrypto Ed25519, falling back to vendored tweetnacl (/assets/vendor/tweetnacl/nacl.min.js).
+ * TODO(server): add online redemption so one code cannot be shared across devices:
+ *   POST /api/deep/redeem { code } -> { ok, token, expiresAt }  (single-use / device-bound, revocation list).
+ * Browser: window.LX360DeepActivation ; Node (tests): module.exports
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory(root);
+  else root.LX360DeepActivation = factory(root);
+})(typeof self !== "undefined" ? self : this, function (root) {
+  "use strict";
+  const KEY = "lx360.deep.activation.v1", CFG_URL = "/assets/v2/360/data/deep-pubkey.json", NACL_URL = "/assets/vendor/tweetnacl/nacl.min.js";
+  const FA = "۰۱۲۳۴۵۶۷۸۹", fa = s => String(s).replace(/\d/g, d => FA[d]);
+  const MSG = {
+    format: "کد واردشده معتبر نیست. کد را کامل و بدون فاصله وارد کنید.",
+    payload: "محتوای کد معتبر نیست.",
+    signature: "امضای کد تأیید نشد؛ این کد معتبر نیست.",
+    expired: "این کد منقضی شده است",
+    future: "تاریخ صدور کد معتبر نیست؛ ساعت دستگاه را بررسی کنید.",
+    placeholder: "سامانه فعال‌سازی هنوز راه‌اندازی نشده است؛ برای دریافت کد با ما تماس بگیرید.",
+    crypto: "مرورگر شما امکان بررسی امضای کد را ندارد؛ مرورگر را به‌روز کنید.",
+    config: "بارگذاری کلید بررسی کد ممکن نشد؛ اتصال را بررسی کنید."
+  };
+
+  function b64uDecode(s) {
+    if (typeof s !== "string" || !/^[A-Za-z0-9_-]+$/.test(s)) throw new Error("format");
+    const b = s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4);
+    const bin = typeof atob === "function" ? atob(b) : Buffer.from(b, "base64").toString("binary");
+    const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out;
+  }
+  const utf8 = u => (typeof TextDecoder !== "undefined" ? new TextDecoder().decode(u) : Buffer.from(u).toString("utf8"));
+  const normalize = code => String(code || "").replace(/[\s\u200c\u200f\u200e]/g, "").replace(/[۰-۹]/g, d => String(FA.indexOf(d)));
+
+  let cfgP = null;
+  function loadConfig() {
+    if (!cfgP) cfgP = fetch(CFG_URL, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("config"); return r.json(); }).catch(e => { cfgP = null; throw e; });
+    return cfgP;
+  }
+  let naclP = null;
+  function loadNacl() {
+    if (root.nacl) return Promise.resolve(root.nacl);
+    if (!naclP) naclP = new Promise((res, rej) => { const s = document.createElement("script"); s.src = NACL_URL; s.onload = () => (root.nacl ? res(root.nacl) : rej(new Error("crypto"))); s.onerror = () => rej(new Error("crypto")); document.head.appendChild(s); });
+    return naclP;
+  }
+  async function edVerify(pub, sig, msg) {
+    try {
+      const subtle = root.crypto && root.crypto.subtle;
+      if (subtle) {
+        const k = await subtle.importKey("raw", pub, { name: "Ed25519" }, false, ["verify"]);
+        return await subtle.verify({ name: "Ed25519" }, k, sig, msg);
+      }
+    } catch (e) { /* Ed25519 not supported by this WebCrypto: fall back */ }
+    const nacl = await loadNacl();
+    return nacl.sign.detached.verify(msg, sig, pub);
+  }
+
+  /** Verify a code. Resolves { ok:true, payload } or { ok:false, error, message }. now = Unix seconds (optional, for tests). */
+  async function verify(code, opts) {
+    opts = opts || {};
+    const fail = (error, extra) => ({ ok: false, error, message: MSG[error] + (extra || "") });
+    const c = normalize(code), parts = c.split(".");
+    if (parts.length !== 2 || parts[0].length < 16 || parts[1].length < 80) return fail("format");
+    let msg, sig, p;
+    try { msg = b64uDecode(parts[0]); sig = b64uDecode(parts[1]); } catch (e) { return fail("format"); }
+    if (sig.length !== 64) return fail("format");
+    try { p = JSON.parse(utf8(msg)); } catch (e) { return fail("payload"); }
+    if (!p || p.v !== 1 || typeof p.id !== "string" || !p.id || !/^09\d{9}$/.test(String(p.mobile)) || !Number.isFinite(p.iat) || !Number.isFinite(p.exp) || p.exp <= p.iat) return fail("payload");
+    let cfg; try { cfg = opts.config || await loadConfig(); } catch (e) { return fail("config"); }
+    if (!cfg || cfg.placeholder || !cfg.publicKey || /PLACEHOLDER/.test(cfg.publicKey)) return fail("placeholder");
+    let pub; try { pub = b64uDecode(cfg.publicKey); } catch (e) { return fail("placeholder"); }
+    if (pub.length !== 32) return fail("placeholder");
+    let ok; try { ok = await edVerify(pub, sig, msg); } catch (e) { return fail("crypto"); }
+    if (!ok) return fail("signature");
+    const now = opts.now != null ? opts.now : Math.floor(Date.now() / 1000);
+    if (p.iat > now + 600) return fail("future");
+    if (p.exp <= now) return fail("expired", " (پایان اعتبار: " + faDate(p.exp) + "). برای دریافت کد جدید با ما تماس بگیرید.");
+    return { ok: true, payload: { id: p.id, mobile: String(p.mobile), iat: p.iat, exp: p.exp }, code: c };
+  }
+  function faDate(sec) { try { return new Date(sec * 1000).toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" }); } catch (e) { return fa(sec); } }
+  const mask = m => fa(String(m).slice(0, 4) + "•••" + String(m).slice(7));
+
+  function stored() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
+  function store(res) { try { localStorage.setItem(KEY, JSON.stringify({ code: res.code, id: res.payload.id, mobile: res.payload.mobile, exp: res.payload.exp, at: new Date().toISOString() })); } catch (e) { /* storage blocked */ } }
+  function clear() { try { localStorage.removeItem(KEY); } catch (e) { /* noop */ } }
+  /** Re-verify the stored activation (signature + expiry). Clears it when no longer valid. */
+  async function current() {
+    const s = stored(); if (!s || !s.code) return null;
+    const r = await verify(s.code);
+    if (r.ok) return r;
+    if (r.error !== "config" && r.error !== "crypto") clear();
+    return r;
+  }
+  return { verify, current, store, clear, stored, mask, faDate, normalize, MSG, KEY };
+});

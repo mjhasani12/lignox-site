@@ -1,6 +1,7 @@
 /* LignoX 360 Deep — questionnaire + report UI (client-side only, founder preview).
  * State is kept in localStorage (lx360.deep.v1) on this device. Scoring: deep-engine.js (deterministic).
- * TODO(server): replace the founder-preview gate with activation-code redemption:
+ * Access: ?preview=founder, or a signed activation code verified in the browser (deep-activation.js, Ed25519).
+ * TODO(server): add online activation-code redemption (single-use / device-bound):
  *   POST /api/deep/redeem  { code }  ->  { ok, token, expiresAt }   (issued after card-to-card payment is confirmed)
  *   then set window.LX_DEEP_GATE = true for the redeemed session. Until then Deep is not publicly available.
  */
@@ -14,17 +15,55 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let bank, cfg, state;
 
-  if (!window.LX_DEEP_GATE) {
-    view.innerHTML = `<div class="x-card dp-gate" role="region" aria-labelledby="gateTitle">
-      <p class="dp-kicker">LignoX 360 Deep</p>
-      <h2 class="dp-h2" id="gateTitle">ارزیابی تخصصی Deep با کد فعال‌سازی ارائه می‌شود</h2>
-      <p>ارزیابی Deep شامل ۲۴۰ پرسش در ۲۰ حوزه سازمانی، تحلیل ریشه‌ای، موانع بحرانی و نقشه راه ۹۰ روزه است.
-      فعال‌سازی پس از پرداخت کارت‌به‌کارت مبلغ <b>۱٬۹۵۰٬۰۰۰ تومان</b> و دریافت کد فعال‌سازی انجام می‌شود.</p>
-      <p>برای دریافت اطلاعات پرداخت و کد فعال‌سازی با ما تماس بگیرید.</p>
-      <div class="dp-actions"><a class="btn btn-primary" href="/contact/">تماس برای فعال‌سازی</a><a class="btn btn-ghost dp-ghost" href="/360/">بازگشت به Scan رایگان</a></div>
-      <p class="dp-note">${esc("این مدل پیشنهادی است و هنوز با داده میدانی اعتبارسنجی و کالیبره نشده است.")}</p></div>`;
-    return;
+  const A = window.LX360DeepActivation;
+  let activation = null;
+  const INCLUDED = ["۲۴۰ سؤال در ۲۰ حوزه سازمانی؛ پاسخ «نمی‌دانم» صفر حساب نمی‌شود", "خلاصه مدیریتی یک‌صفحه‌ای: امتیاز کلی، سطح بلوغ، سه قوت، سه ضعف و سه اقدام نخست",
+    "۹ نمودار: امتیاز کلی، نیم‌رخ راداری ۲۰ حوزه، فاصله تا هدف، توزیع سطوح بلوغ، نقشه حرارتی حوزه × بُعد، کامل بودن داده، ماتریس اولویت، گراف وابستگی حوزه‌ها و گانت ۹۰ روزه",
+    "موانع بحرانی با شدت، و فرضیه‌های ریشه‌ای با شماره پرسش‌های شاهد", "اقدامات اولویت‌دار با مسئول، بازه زمانی و گام اول", "جدول شاخص‌های پایش با جهت مطلوب و مسئول", "جزئیات هر حوزه و نسخه چاپی A4 / PDF"];
+  function gateView(err, cfg) {
+    const tg = (cfg && cfg.telegramBot) || "https://t.me/";
+    return `<div class="dg" role="region" aria-labelledby="gateTitle">
+      <div class="dg-main">
+        <h2 class="dg-title" id="gateTitle">ارزیابی تخصصی Deep <span>— ۲۴۰ سؤال — <b class="dg-price">۱٬۹۵۰٬۰۰۰ تومان</b></span></h2>
+        <p class="dg-meta"><span>۲۰ حوزه سازمانی</span><span>۹ نمودار تحلیلی</span><span>نقشه راه ۹۰ روزه</span></p>
+        <p class="dg-lede">تحلیل عمیق سازمان با گزارش تصویری و نقشه راه ۹۰ روزه. فعال‌سازی پس از پرداخت کارت‌به‌کارت و دریافت کد فعال‌سازی انجام می‌شود.</p>
+        <h3 class="dg-h3">در گزارش Deep</h3>
+        <ul class="dg-inc">${INCLUDED.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+      </div>
+      <form class="dg-act" id="dgForm" onsubmit="return false" novalidate>
+        <h3 class="dg-h3">کد فعال‌سازی دارید؟</h3>
+        <label for="dgCode" class="dg-lab">کد فعال‌سازی</label>
+        <textarea id="dgCode" name="code" rows="3" dir="ltr" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="dgErr dgHelp" ${err ? 'aria-invalid="true"' : ""}></textarea>
+        <p class="dg-help" id="dgHelp">کد را کامل و همان‌طور که دریافت کرده‌اید جای‌گذاری کنید. بررسی کد در همین مرورگر انجام می‌شود.</p>
+        <p class="dg-err" id="dgErr" role="alert">${err ? esc(err) : ""}</p>
+        <button class="btn lx-btn-deep dg-submit" type="button" data-act="activate">فعال‌سازی Deep</button>
+        <div class="dg-links"><a href="${esc(tg)}" target="_blank" rel="noopener">دریافت کد از ربات تلگرام</a><a href="/contact/">تماس برای پرداخت و فعال‌سازی</a><a href="/360/">بازگشت به Scan رایگان</a></div>
+      </form>
+      <p class="dg-note">${esc("این مدل پیشنهادی است و هنوز با داده میدانی اعتبارسنجی و کالیبره نشده است.")}</p></div>`;
   }
+  function showGate(err) {
+    const paint = cfg => { view.innerHTML = gateView(err, cfg); };
+    fetch(DATA + "deep-pubkey.json").then(r => r.json()).then(paint).catch(() => paint(null));
+  }
+  function onGateClick(e) {
+    const b = e.target.closest("[data-act=activate]"); if (!b || window.LX_DEEP_GATE) return;
+    const ta = document.getElementById("dgCode"), er = document.getElementById("dgErr");
+    if (!ta.value.trim()) { er.textContent = "کد فعال‌سازی را وارد کنید."; ta.setAttribute("aria-invalid", "true"); ta.focus(); return; }
+    b.disabled = true; b.textContent = "در حال بررسی…";
+    A.verify(ta.value).then(r => {
+      if (r.ok) { A.store(r); activation = r.payload; window.LX_DEEP_GATE = true; view.removeEventListener("click", onGateClick); boot(); }
+      else { er.textContent = r.message; ta.setAttribute("aria-invalid", "true"); b.disabled = false; b.textContent = "فعال‌سازی Deep"; ta.focus(); }
+    });
+  }
+  if (window.LX_DEEP_GATE) boot();
+  else {
+    view.innerHTML = `<p class="dr-loading">در حال بررسی دسترسی…</p>`;
+    view.addEventListener("click", onGateClick);
+    const go = r => { if (r && r.ok) { activation = r.payload; window.LX_DEEP_GATE = true; view.removeEventListener("click", onGateClick); boot(); } else showGate(r && !r.ok && r.error !== "config" ? r.message : ""); };
+    if (A) A.current().then(go, () => go(null)); else showGate("");
+  }
+
+  function boot() {
 
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage blocked */ } };
@@ -176,7 +215,7 @@
   function mountReport() {
     loadLibs().then(() => {
       const R = E.compute(bank, cfg, state.intake, state.answers);
-      const out = window.LX360DeepReport.render(R, { demo: state.demo, weights: cfg.domainWeights, orgName: state.intake.orgName, date: faDate(state.completedAt) });
+      const out = window.LX360DeepReport.render(R, { activatedFor: activation ? A.mask(activation.mobile) : "", founder: !activation, demo: state.demo, weights: cfg.domainWeights, orgName: state.intake.orgName, date: faDate(state.completedAt) });
       view.innerHTML = out.html;
       window.LX360DeepCharts.mountAll(view, R, out.derived);
     }).catch(() => { view.innerHTML = `<div class="x-card"><p>بارگذاری گزارش ممکن نشد. صفحه را دوباره بارگذاری کنید.</p></div>`; });
@@ -184,4 +223,5 @@
   // print: open every domain section so the PDF is complete, then let charts fit the A4 width
   window.addEventListener("beforeprint", () => { view.querySelectorAll("details.dr-dom,details.dr-more").forEach(d => { d.dataset.wasOpen = d.open ? "1" : ""; d.open = true; }); });
   window.addEventListener("afterprint", () => { view.querySelectorAll("details.dr-dom,details.dr-more").forEach(d => { d.open = d.dataset.wasOpen === "1"; }); });
+  }
 })();
