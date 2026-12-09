@@ -67,7 +67,7 @@
     else if (act === "jump") { state.page = Number(b.dataset.i); save(); render("domain"); top(); }
     else if (act === "report") { state.completedAt = state.completedAt || new Date().toISOString(); save(); render("report"); top(); }
     else if (act === "edit") { state.completedAt = null; state.page = 0; save(); render("domain"); top(); }
-    else if (act === "print") window.print();
+    else if (act === "print") { window.dispatchEvent(new Event("beforeprint")); if (window.LX360DeepCharts) window.LX360DeepCharts.resize(); setTimeout(() => window.print(), 60); }
   }
 
   /* ---------- start / intake ---------- */
@@ -144,59 +144,44 @@
   }
 
   /* ---------- demo ---------- */
+  // Realistic mixed profile: a few strong domains, several weak ones, one domain mostly «نمی‌دانم» (insufficient data).
   function demoFill() {
     let seed = 20261209; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
-    const base = { strategy: 3, leadership: 3, structure: 2, culture: 3, hr: 2, finance: 2, sales: 3, marketing: 2, customer: 3, production: 2, quality: 2, inventory: 1, procurement: 2, maintenance: 2, rnd: 1, bpm: 1, it: 2, data: 1, ai: 1, risk: 2 };
-    state = fresh(); state.intake = Object.assign({ industry: "furniture", productionType: "mto", employees: "10-49", role: "ceo" }, state.intake); state.demo = true;
+    const base = { strategy: 3.4, leadership: 3.9, structure: 2.6, culture: 3.6, hr: 2.4, finance: 3.1, sales: 4.3, marketing: 2.2, customer: 4.1, production: 2.9,
+      quality: 2.3, inventory: 1.6, procurement: 2.5, maintenance: 1.9, rnd: 1.7, bpm: 1.8, it: 3.0, data: 2.0, ai: 1.3, risk: 2.6 };
+    const dkRate = { ai: 0.8, maintenance: 0.62, risk: 0.2, marketing: 0.16 };
+    state = fresh(); state.intake = Object.assign({ industry: "furniture", productionType: "mto", employees: "10-49", role: "ceo", targetLevel: "4" }, state.intake); state.demo = true;
     bank.questions.forEach(q => {
-      const r = rnd(); if (r < 0.12) { state.answers[q.id] = "dk"; return; }
-      const lik = Math.max(1, Math.min(5, (base[q.category] || 2) + (r < 0.4 ? -1 : r > 0.8 ? 1 : 0)));
+      const r = rnd(); if (r < (dkRate[q.category] || 0.08)) { state.answers[q.id] = "dk"; return; }
+      const v = (base[q.category] || 2.5) + (rnd() - 0.5) * 2.2;
+      const lik = Math.max(1, Math.min(5, Math.round(v)));
       state.answers[q.id] = bank.scales[q.scale].type === "likert5" ? lik : lik - 1;
     });
     state.completedAt = new Date().toISOString(); state.page = 0; save();
   }
 
   /* ---------- report ---------- */
-  const lvlCls = d => d.status === "weak" ? "w" : d.status === "strong" ? "s" : d.status === "mid" ? "m" : "n";
-  function list(items, fn, empty) { return items.length ? `<ol class="dp-list">${items.map(fn).join("")}</ol>` : `<p class="dp-note">${empty}</p>`; }
-  function reportView() {
-    const R = E.compute(bank, cfg, state.intake, state.answers);
-    const demo = state.demo ? `<p class="dp-demo" role="note"><b>داده نمایشی</b> — این گزارش از پاسخ‌های فرضی ساخته شده و درباره هیچ سازمان واقعی نیست.</p>` : "";
-    const rows = R.domains.filter(d => d.status !== "hidden").map(d => `<tr><th scope="row">${esc(d.name)}</th>
-      <td><span class="dp-bar" aria-hidden="true"><i class="${lvlCls(d)}" style="width:${d.enough ? d.score : 0}%"></i></span><span class="dp-sc">${esc(d.scoreText)}</span></td>
-      <td>${d.maturity ? esc(d.maturity.label) : "—"}</td><td class="dp-cnt">${esc(d.countText)}</td></tr>`).join("");
-    const hidden = R.domains.filter(d => d.status === "hidden").map(d => d.name);
-    const rec = r => `<li><span class="dp-tag">${esc(r.typeName)}</span> ${esc(r.text)} <small>— ${esc(r.domainName)}</small></li>`;
-    return `<div class="dp-report">${demo}
-    <div class="x-card">
-      <p class="dp-kicker">گزارش LignoX 360 Deep · ${esc(R.model.id)} ${esc(R.model.version)}</p>
-      <h2 class="dp-h2">نتیجه ارزیابی عمیق${state.intake.orgName ? " — " + esc(state.intake.orgName) : ""}</h2>
-      <p class="dp-warn"><b>مدل پیشنهادی:</b> ${esc(R.model.validation)}</p>
-      <div class="dp-kpis">
-        <div class="dp-tile"><span>امتیاز کلی</span><b>${esc(R.overall.text)}</b><small>${R.overall.maturity ? esc(R.overall.maturity.label) : esc(R.overall.reason)}</small></div>
-        <div class="dp-tile"><span>تکمیل پاسخ‌ها</span><b>${esc(R.completeness.text)}</b><small>${esc(R.completeness.dontKnowText)}؛ «نمی‌دانم» از محاسبه کنار گذاشته می‌شود.</small></div>
-        <div class="dp-tile"><span>موانع بحرانی</span><b>${fa(R.blockers.length)} مورد</b><small>${fa(R.hypotheses.length)} فرضیه ریشه‌ای</small></div>
-      </div>
-      <div class="dp-actions dp-noprint"><button class="btn btn-primary" data-act="print">چاپ / ذخیره PDF</button><button class="btn btn-ghost dp-ghost" data-act="edit">ویرایش پاسخ‌ها</button><button class="btn btn-ghost dp-ghost" data-act="new">ارزیابی جدید</button></div>
-    </div>
-    <section class="x-card"><h3 class="dp-h3">امتیاز و بلوغ حوزه‌ها</h3>
-      <div class="dp-tw"><table class="dp-table"><thead><tr><th scope="col">حوزه</th><th scope="col">امتیاز (۰ تا ۱۰۰)</th><th scope="col">سطح بلوغ</th><th scope="col">پاسخ‌ها</th></tr></thead><tbody>${rows}</tbody></table></div>
-      ${hidden.length ? `<p class="dp-note">برای نوع کسب‌وکار شما پرسیده نشد: ${esc(hidden.join("، "))}</p>` : ""}
-      <p class="dp-note">حوزه‌ای که کمتر از ${fa(cfg.domainMinValid)} پاسخ معتبر دارد «${esc(cfg.statements.insufficient)}» نشان داده می‌شود؛ امتیاز کلی فقط با دست‌کم ${fa(cfg.overallMinDomains)} حوزه دارای داده کافی محاسبه می‌شود.</p></section>
-    <section class="x-card"><h3 class="dp-h3">موانع بحرانی</h3>${list(R.blockers, b => `<li><b>${esc(b.domainName)}:</b> ${esc(b.text)}</li>`, "در پاسخ‌ها مانع بحرانی دیده نشد.")}</section>
-    <section class="x-card"><h3 class="dp-h3">فرضیه‌های ریشه‌ای</h3><p class="dp-note">فرضیه‌ها از الگوی پاسخ‌ها استخراج شده‌اند و باید با مشاهده میدانی و سند تأیید شوند.</p>
-      ${list(R.hypotheses, h => `<li><b>${esc(h.hypothesis)}</b> <small>— ${esc(h.domainName)} · ${esc(h.strength)} (${esc(h.evidenceText)})</small>
-        ${h.symptoms.length ? `<br><span class="dp-sub">نشانه‌های محتمل: ${esc(h.symptoms.join("، "))}</span>` : ""}
-        ${h.kpi ? `<br><span class="dp-sub">شاخص پایش: ${esc(h.kpi)}</span>` : ""}</li>`, "فرضیه ریشه‌ای پشتیبانی‌شده‌ای در پاسخ‌ها یافت نشد.")}</section>
-    <section class="x-card dp-two"><div><h3 class="dp-h3">اقدامات سریع</h3><p class="dp-note">فرایند، آموزش، مدیریت و داده — به ترتیب اولویت</p>${list(R.quickWins, rec, "اقدام سریع اولویت‌داری استخراج نشد.")}</div>
-      <div><h3 class="dp-h3">اقدامات ساختاری</h3><p class="dp-note">ساختار، نرم‌افزار، زیرساخت، اتوماسیون و AI — به ترتیب اولویت</p>${list(R.structural, rec, "اقدام ساختاری اولویت‌داری استخراج نشد.")}</div></section>
-    <section class="x-card"><h3 class="dp-h3">شاخص‌های پیشنهادی برای پایش</h3>${list(R.kpis, k => `<li>${esc(k.name)} <small>— ${esc(k.domainName)}</small></li>`, "شاخص پیشنهادی جدیدی استخراج نشد.")}</section>
-    <section class="x-card"><h3 class="dp-h3">پیوند میان حوزه‌ها</h3><p class="dp-note">فقط وقتی هر دو حوزه ضعیف‌اند نمایش داده می‌شود.</p>${list(R.crossLinks, l => `<li><b>${esc(l.fromName)} ← ${esc(l.toName)}:</b> ${esc(l.text)}</li>`, "پیوند ضعف هم‌زمان میان حوزه‌ها دیده نشد.")}</section>
-    <section class="x-card"><h3 class="dp-h3">نقشه راه ۹۰ روزه</h3><div class="dp-road">${R.roadmap.map(p => `<div class="dp-phase"><h4>${esc(p.name)}</h4><ul>${p.items.map(i => `<li class="k-${i.kind}">${esc(i.text)}${i.domainName ? ` <small>— ${esc(i.domainName)}</small>` : ""}</li>`).join("")}</ul></div>`).join("")}</div></section>
-    <section class="x-card"><h3 class="dp-h3">هوش مصنوعی، QC و AEIS</h3>
-      <p>${esc(R.aiAdvice.text)}</p><p class="dp-note">${esc(R.statements.ai)}</p>
-      <ul class="dp-flags"><li>${esc(R.statements.qc)}</li><li>${esc(R.statements.aeis)}</li><li>AI: فقط دستیار، با تأیید انسانی</li></ul>
-      <p class="dp-warn">این گزارش بر پایه دیدگاه پاسخ‌دهنده و یک <b>مدل پیشنهادی نیازمند اعتبارسنجی و کالیبراسیون</b> است و جایگزین ممیزی، حسابرسی یا ارزیابی میدانی نیست.</p></section>
-    </div>`;
+  let libs = null;
+  const loadScript = src => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
+  function loadLibs() {
+    if (!libs) libs = Promise.all([window.LX360DeepReport ? 0 : loadScript("/assets/v2/360/deep-report.js?v=2"), window.LX360DeepCharts ? 0 : loadScript("/assets/v2/360/deep-charts.js?v=2"),
+      window.echarts ? 0 : loadScript("/assets/vendor/echarts/echarts.min.js").catch(() => 0)]);
+    return libs;
   }
+  const faDate = iso => { try { return new Date(iso).toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" }); } catch (e) { return ""; } };
+  function reportView() {
+    setTimeout(mountReport, 0);
+    return `<div class="dr-loading" aria-busy="true"><p>در حال آماده‌سازی گزارش…</p></div>`;
+  }
+  function mountReport() {
+    loadLibs().then(() => {
+      const R = E.compute(bank, cfg, state.intake, state.answers);
+      const out = window.LX360DeepReport.render(R, { demo: state.demo, weights: cfg.domainWeights, orgName: state.intake.orgName, date: faDate(state.completedAt) });
+      view.innerHTML = out.html;
+      window.LX360DeepCharts.mountAll(view, R, out.derived);
+    }).catch(() => { view.innerHTML = `<div class="x-card"><p>بارگذاری گزارش ممکن نشد. صفحه را دوباره بارگذاری کنید.</p></div>`; });
+  }
+  // print: open every domain section so the PDF is complete, then let charts fit the A4 width
+  window.addEventListener("beforeprint", () => { view.querySelectorAll("details.dr-dom,details.dr-more").forEach(d => { d.dataset.wasOpen = d.open ? "1" : ""; d.open = true; }); });
+  window.addEventListener("afterprint", () => { view.querySelectorAll("details.dr-dom,details.dr-more").forEach(d => { d.open = d.dataset.wasOpen === "1"; }); });
 })();

@@ -58,17 +58,20 @@
     const qById = {}, qScore = {};
     let total = 0, valid = 0, dk = 0, na = 0, unanswered = 0;
     const domains = {};
-    for (const d of order) domains[d] = { id: d, name: bank.domains[d].name, applicable: 0, valid: 0, dontKnow: 0, notApplicable: 0, unanswered: 0, wsum: 0, wtot: 0 };
+    const DIMS = ["define", "measure", "execute", "improve"];
+    for (const d of order) domains[d] = { id: d, name: bank.domains[d].name, applicable: 0, valid: 0, dontKnow: 0, notApplicable: 0, unanswered: 0, wsum: 0, wtot: 0, dim: {}, qs: [] };
     for (const q of bank.questions) {
       qById[q.id] = q;
       const D = domains[q.category];
       if (!D || !applicable(q, intake)) continue;
       const a = answers[q.id], s = scoreQuestion(q, bank, a);
-      if (s === undefined) { D.notApplicable++; na++; continue; }
+      if (s === undefined) { D.notApplicable++; na++; D.qs.push({ id: q.id, text: q.text, dimension: q.dimension || null, score: null, state: "na" }); continue; }
       D.applicable++; total++;
-      if (s === null) { if (a === "dk") { D.dontKnow++; dk++; } else { D.unanswered++; unanswered++; } continue; }
+      if (s === null) { const st = a === "dk" ? "dk" : "unanswered"; if (a === "dk") { D.dontKnow++; dk++; } else { D.unanswered++; unanswered++; } D.qs.push({ id: q.id, text: q.text, dimension: q.dimension || null, score: null, state: st }); continue; }
       qScore[q.id] = s; D.valid++; valid++;
+      D.qs.push({ id: q.id, text: q.text, dimension: q.dimension || null, score: Math.round(s), state: "valid" });
       const w = Number(q.weight) || 1; D.wsum += s * w; D.wtot += w;
+      if (q.dimension) { const m = D.dim[q.dimension] || (D.dim[q.dimension] = { s: 0, w: 0, n: 0 }); m.s += s * w; m.w += w; m.n++; }
     }
     const domainList = order.map(d => {
       const D = domains[d], enough = D.valid >= minValid && D.wtot > 0;
@@ -76,7 +79,9 @@
       const status = D.applicable === 0 && D.notApplicable === 0 ? "hidden" : enough ? (score < T.weakDomain ? "weak" : score >= T.strongDomain ? "strong" : "mid") : "insufficient";
       return { id: d, name: D.name, score, enough, status, scoreText: enough ? fa(score) + " از ۱۰۰" : status === "hidden" ? "برای نوع کسب‌وکار شما مطرح نیست" : ins, maturity: maturityOf(cfg, score),
         answered: D.valid, dontKnow: D.dontKnow, unansweredCount: D.unanswered, notApplicable: D.notApplicable, applicable: D.applicable,
-        countText: fa(D.valid) + " از " + fa(D.applicable) + " پاسخ معتبر" };
+        countText: fa(D.valid) + " از " + fa(D.applicable) + " پاسخ معتبر",
+        dims: DIMS.reduce((o, k) => { const m = D.dim[k]; o[k] = enough && m && m.w > 0 ? Math.round(m.s / m.w) : null; return o; }, {}),
+        questions: D.qs };
     });
     const byId = {}; domainList.forEach(d => { byId[d.id] = d; });
     const enoughDomains = domainList.filter(d => d.enough);
@@ -106,8 +111,14 @@
     hyps.sort((a, b) => a._avg - b._avg || a._f - b._f);
 
     // critical blockers
-    const blockers = cfg.criticalBlockers.filter(b => qScore[b.q] !== undefined && qScore[b.q] <= b.max)
-      .map(b => ({ question: b.q, domain: qById[b.q].category, domainName: byId[qById[b.q].category].name, text: b.text }));
+    // a triggered blocker in a domain without enough valid answers is shown as "needs more data", never as confirmed
+    const allBlockers = cfg.criticalBlockers.filter(b => qScore[b.q] !== undefined && qScore[b.q] <= b.max)
+      .map(b => { const dm = byId[qById[b.q].category], ok = !!(dm && dm.enough), sev = qScore[b.q] === 0 ? 3 : 2;
+        return { question: b.q, domain: qById[b.q].category, domainName: dm.name, text: b.text, confirmed: ok,
+          status: ok ? "confirmed" : "needsData", statusText: ok ? "تأییدشده در پاسخ‌ها" : "نیازمند داده بیشتر",
+          severity: sev, severityText: sev === 3 ? "بحرانی" : "بالا" }; })
+      .sort((a, b) => (b.confirmed - a.confirmed) || (b.severity - a.severity));
+    const blockers = allBlockers;
 
     // recommendations, in priority order: supported hypotheses first, then weak domains by foundation order
     const recs = [], seen = new Set();
@@ -116,7 +127,7 @@
       seen.add(sol.text);
       let text = sol.text;
       if (sol.type === "ai") { if (!aiAllowed) return; if (text.indexOf(HUMAN) < 0) text += " — " + HUMAN; }
-      recs.push({ type: sol.type, typeName: (bank.solutionTypes || {})[sol.type] || sol.type, text, domain, domainName: byId[domain].name, source });
+      recs.push({ type: sol.type, typeName: (bank.solutionTypes || {})[sol.type] || sol.type, text, domain, domainName: byId[domain].name, source, domainScore: byId[domain].score });
     };
     hyps.forEach(h => addRec(h.solution, h.domain, "hypothesis"));
     const weak = domainList.filter(d => d.status === "weak").sort((a, b) => fIdx(a.id) - fIdx(b.id) || a.score - b.score);
@@ -135,12 +146,16 @@
     const crossLinks = cfg.crossLinks.filter(l => byId[l.from] && byId[l.to] && byId[l.from].enough && byId[l.to].enough &&
       byId[l.from].score < T.crossLinkWeak && byId[l.to].score < T.crossLinkWeak)
       .map(l => ({ from: l.from, to: l.to, fromName: byId[l.from].name, toName: byId[l.to].name, text: l.text }));
+    const linkMap = cfg.crossLinks.filter(l => byId[l.from] && byId[l.to] && byId[l.from].status !== "hidden" && byId[l.to].status !== "hidden").map(l => {
+      const A = byId[l.from], B = byId[l.to], st = !(A.enough && B.enough) ? "insufficient" : (A.score < T.crossLinkWeak && B.score < T.crossLinkWeak) ? "weak" : "ok";
+      return { from: l.from, to: l.to, fromName: A.name, toName: B.name, text: l.text, status: st };
+    });
 
     // 90-day roadmap
     const ph = cfg.roadmap.phases, qw = quickWins.slice(), st = structural.slice();
     const roadmap = ph.map(p => {
       const items = [];
-      if (p.blockers) blockers.forEach(b => items.push({ kind: "blocker", text: b.text, domainName: b.domainName }));
+      if (p.blockers) blockers.filter(b => b.confirmed).forEach(b => items.push({ kind: "blocker", text: b.text, domainName: b.domainName }));
       qw.splice(0, p.quickWins || 0).forEach(r => items.push({ kind: "quick", text: r.text, typeName: r.typeName, domainName: r.domainName }));
       st.splice(0, p.structural || 0).forEach(r => items.push({ kind: "structural", text: r.text, typeName: r.typeName, domainName: r.domainName }));
       if (p.kpiBaseline && kpis.length) items.push({ kind: "kpi", text: "ثبت مقدار پایه و پایش ماهانه شاخص‌ها: " + kpis.slice(0, 5).map(k => k.name).join("، ") });
@@ -148,6 +163,8 @@
       return { id: p.id, name: p.name, items };
     });
 
+    const tl = Number(intake.targetLevel), tLvl = cfg.maturityLevels.find(l => l.level === tl);
+    const target = tLvl ? { level: tLvl.level, score: tLvl.min, name: tLvl.name, label: "سطح " + fa(tLvl.level) + " — " + tLvl.name } : null;
     const aiAdvice = aiAllowed
       ? { allowed: true, text: "پایه داده برای آزمودن کاربردهای محدود AI کافی ارزیابی شد؛ هر پیشنهاد AI فقط نقش دستیار دارد و " + HUMAN + " اجرا می‌شود." }
       : { allowed: false, text: dataD && dataD.enough ? "پیش از هر اقدام AI، کیفیت و یکپارچگی داده باید بهبود یابد؛ پیشنهاد AI در این گزارش ارائه نمی‌شود." : "برای قضاوت درباره آمادگی AI، داده کافی از حوزه داده در دست نیست؛ پیشنهاد AI ارائه نمی‌شود." };
@@ -161,7 +178,8 @@
       domains: domainList,
       strengths: domainList.filter(d => d.status === "strong").map(d => ({ id: d.id, name: d.name, scoreText: d.scoreText })),
       hypotheses: hyps.slice(0, L.hypotheses).map(h => { delete h._avg; delete h._f; return h; }),
-      blockers, quickWins, structural, kpis, crossLinks, roadmap, aiAdvice,
+      blockers, quickWins, structural, kpis, crossLinks, linkMap, roadmap, aiAdvice, target,
+      maturityLevels: cfg.maturityLevels.map(l => ({ level: l.level, min: l.min, name: l.name })), domainMinValid: minValid, overallMinDomains: cfg.overallMinDomains,
       statements: { qc: "QC: در حال توسعه / تأییدنشده", aeis: "AEIS: چشم‌انداز", ai: cfg.statements.ai }
     };
   }
