@@ -1,0 +1,36 @@
+name: Sync site to ArvanCloud storage
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: arvan-sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.ARVAN_ACCESS_KEY }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.ARVAN_SECRET_KEY }}
+      AWS_DEFAULT_REGION: ir-thr-at1
+      EP: https://s3.ir-central1.arvanstorage.ir
+      B: s3://lignox-site
+    steps:
+      - name: Check keys
+        run: test -n "$AWS_ACCESS_KEY_ID" || { echo 'ARVAN_ACCESS_KEY secret missing'; exit 1; }
+      - uses: actions/checkout@v4
+      - name: Upload HTML / text (short cache)
+        run: |
+          aws s3 sync . $B --endpoint-url $EP --acl public-read --delete \
+            --exclude ".git/*" --exclude ".github/*" --exclude "CNAME" --exclude ".nojekyll" \
+            --exclude "*" --include "*.html" --include "*.txt" --include "*.xml" --include "*.webmanifest" \
+            --cache-control "public, max-age=300"
+      - name: Upload assets (long cache)
+        run: |
+          aws s3 sync . $B --endpoint-url $EP --acl public-read --delete \
+            --exclude ".git/*" --exclude ".github/*" --exclude "CNAME" --exclude ".nojekyll" \
+            --exclude "*.html" --exclude "*.txt" --exclude "*.xml" --exclude "*.webmanifest" \
+            --cache-control "public, max-age=604800"
+      - name: Fix woff2 content type
+        run: |
+          aws s3 cp $B/assets/ $B/assets/ --recursive --endpoint-url $EP --acl public-read \
+            --exclude "*" --include "*.woff2" --metadata-directive REPLACE \
+            --content-type font/woff2 --cache-control "public, max-age=604800"
