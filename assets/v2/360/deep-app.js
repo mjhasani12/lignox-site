@@ -22,7 +22,7 @@
     "موانع بحرانی با شدت، و فرضیه‌های ریشه‌ای با شماره پرسش‌های شاهد", "اقدامات اولویت‌دار با مسئول، بازه زمانی و گام اول", "جدول شاخص‌های پایش با جهت مطلوب و مسئول", "گزارش حدود ۲۰ صفحه A4، قابل ذخیره به PDF"];
   function gateView(err, cfg, site) {
     const tg = (site && site.botUrl) || (cfg && (cfg.botUrl || cfg.telegramBot)) || "https://t.me/";
-    const price = (site && site.deepPrice) || "۱٬۹۵۰٬۰۰۰ تومان";
+    const price = (site && site.deepPrice) || "۲٬۹۵۰٬۰۰۰ تومان";
     return `<div class="dg" role="region" aria-labelledby="gateTitle">
       <div class="dg-main">
         <h2 class="dg-title" id="gateTitle">ارزیابی تخصصی Deep <span>— ۲۴۰ سؤال — <b class="dg-price" data-deep-price>${esc(price)}</b></span></h2>
@@ -33,7 +33,9 @@
         ${window.LX360Site ? `<div class="lx-cmp-wrap dg-cmp">${window.LX360Site.compareTable({ compact: true, price: esc(price), caption: "Scan رایگان در برابر Deep" })}</div>` : ""}
       </div>
       <form class="dg-act" id="dgForm" onsubmit="return false" novalidate>
-        <h3 class="dg-h3">کد فعال‌سازی دارید؟</h3>
+        <div class="dg-buy"><h3 class="dg-h3">اعتبار Deep ندارید؟</h3><p class="dg-help">پرداخت کارت‌به‌کارت <b data-deep-price>${esc(price)}</b>، ارسال رسید در تلگرام و دریافت کد.</p>
+        <button class="btn lx-btn-deep dg-submit" type="button" data-deep-buy aria-haspopup="dialog">خرید اعتبار Deep</button></div>
+        <h3 class="dg-h3" id="activate" tabindex="-1">کد فعال‌سازی دارید؟</h3>
         <label for="dgCode" class="dg-lab">کد فعال‌سازی</label>
         <textarea id="dgCode" name="code" rows="3" dir="ltr" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="dgErr dgHelp" ${err ? 'aria-invalid="true"' : ""}></textarea>
         <p class="dg-help" id="dgHelp">کد را کامل و همان‌طور که دریافت کرده‌اید جای‌گذاری کنید. بررسی کد در همین مرورگر انجام می‌شود.</p>
@@ -46,7 +48,10 @@
   function showGate(err) {
     const site = window.LX360Site ? window.LX360Site.config().catch(() => null) : Promise.resolve(null);
     const key = fetch(DATA + "deep-pubkey.json").then(r => r.json()).catch(() => null);
-    Promise.all([key, site]).then(([cfg, sc]) => { view.innerHTML = gateView(err, cfg, sc); });
+    Promise.all([key, site]).then(([cfg, sc]) => {
+      view.innerHTML = gateView(err, cfg, sc);
+      if (location.hash === "#activate" && !err) { const ta = document.getElementById("dgCode"); if (ta) { ta.scrollIntoView({ block: "center" }); ta.focus(); } }
+    });
   }
   function onGateClick(e) {
     const b = e.target.closest("[data-act=activate]"); if (!b || window.LX_DEEP_GATE) return;
@@ -246,7 +251,7 @@
   let libs = null, templates = null;
   const loadScript = src => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
   function loadLibs() {
-    if (!libs) libs = Promise.all([fetch(DATA + "deep-analysis-templates.v1.json").then(r => (r.ok ? r.json() : null)).catch(() => null).then(t => { templates = t; }),window.LX360DeepReport ? 0 : loadScript("/assets/v2/360/deep-report.js?v=3"), window.LX360DeepCharts ? 0 : loadScript("/assets/v2/360/deep-charts.js?v=3"),
+    if (!libs) libs = Promise.all([fetch(DATA + "deep-analysis-templates.v1.json").then(r => (r.ok ? r.json() : null)).catch(() => null).then(t => { templates = t; }),window.LX360DeepReport ? 0 : loadScript("/assets/v2/360/deep-report.js?v=4"), window.LX360DeepCharts ? 0 : loadScript("/assets/v2/360/deep-charts.js?v=4"),
       window.echarts ? 0 : loadScript("/assets/vendor/echarts/echarts.min.js").catch(() => 0)]);
     return libs;
   }

@@ -232,7 +232,13 @@ body.dp-page .dr-demo b{color:#6b4818!important}
 @media (max-width:700px){.dr-exec-top,.dr-pair,.dr-phases{grid-template-columns:1fr}.dr-facts{grid-template-columns:1fr 1fr}.dr-facts div{border-inline-start:0;border-top:1px solid var(--ln);padding-inline:0 8px}}
 @media (max-width:520px){.dr{border-radius:16px;padding:18px 14px}.dr-exec-cols{grid-template-columns:1fr}.dr-acts dl{margin-inline-start:0;grid-template-columns:1fr}.dr-acts dl,.dr-acts>li>small{margin-right:0}.dr-big{font-size:56px}}
 /* ===== print / PDF (A4) ===== */
-@page{size:A4;margin:14mm 12mm}
+@page{size:A4;margin:15mm 12mm 14mm;
+ @top-right{content:image-set(url("/assets/p7/lignox-logo-sm.webp") 4x);vertical-align:middle}
+ @top-center{content:"LignoX 360 Deep — گزارش ارزیابی عمیق";font-family:Vazirmatn,Tahoma,sans-serif;font-size:7.5pt;color:#6b5e4c;vertical-align:middle}
+ @top-left{content:"lignox.ir";font-family:Vazirmatn,Tahoma,sans-serif;font-size:7.5pt;font-weight:700;color:#7d561c;direction:ltr;vertical-align:middle}
+ @bottom-right{content:image-set(url("/assets/p7/lignox-logo-sm.webp") 4x);vertical-align:middle}
+ @bottom-center{content:"lignox.ir · محرمانه";font-family:Vazirmatn,Tahoma,sans-serif;font-size:7.5pt;color:#6b5e4c;vertical-align:middle}
+ @bottom-left{content:"صفحه " counter(page,persian) " از " counter(pages,persian);font-family:Vazirmatn,Tahoma,sans-serif;font-size:7.5pt;color:#6b5e4c;vertical-align:middle}}
 @media print{
  html,body.dp-page{background:#fff!important}
  .lx-site-header,.site-footer,.dp-noprint,.dp-hero,#lx-boot,.skip-link,.dr-alt,.dr-toc{display:none!important}
@@ -307,3 +313,8 @@ body.dp-page .dr-demo b{color:#6b4818!important}
 .dp-consent{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;line-height:1.9;cursor:pointer}
 .dp-consent input{width:20px;height:20px;margin-top:5px;flex:none;accent-color:#0d0607}
 .dp-err{color:#a3281d;font-weight:700;font-size:13.5px;margin:6px 0 0;min-height:1em}
+/* Gantt key: full task names when the chart axis shows numbers (never truncated) */
+.dr-gkey{margin:10px 0 0;padding:0 1.6em 0 0;columns:2 280px;column-gap:28px;font-size:13px;line-height:1.75;color:#0d0607;list-style:persian}
+.dr-gkey li{break-inside:avoid;margin:0 0 4px}
+.dr-gkey li::marker{font-weight:800;color:#9a6a2a}
+@media print{.dr-gkey{font-size:8pt;line-height:1.5;columns:2;column-gap:16px;margin-top:4px}}

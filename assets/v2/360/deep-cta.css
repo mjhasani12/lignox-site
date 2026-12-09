@@ -34,3 +34,22 @@ body .lx-btn-scan:hover{border-color:#0d0607!important;background:#fbfbfd!import
 .lx-cmp .cmp-t{font-weight:800}.lx-cmp .cmp-price{color:#6b4818}
 .lx-cmp-sm{font-size:13.5px}.lx-cmp-sm th,.lx-cmp-sm td{padding:7px 8px}.lx-cmp-sm .lx-cmp-cap{font-size:14.5px}
 @media (max-width:560px){.lx-cmp{font-size:13px}.lx-cmp th,.lx-cmp td{padding:8px 6px}.lx-cmp tbody th{width:34%}.lx-cmp small{padding-inline-start:0;font-size:11.5px}.lx-cmp svg{width:18px;height:18px}}
+/* ===== Deep buy actions + report brand bars (header/footer on screen) ===== */
+.lx-buy-acts,.dx-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lx-buy-acts .btn,.dx-acts .rp-btn{white-space:normal}
+.dg-buy{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid rgba(190,144,85,.4)}
+.dg-buy .dg-help b{color:#9a6a2a;white-space:nowrap}
+.dg-act .dg-h3[tabindex="-1"]:focus{outline:none}
+.lx-rbar{display:flex;align-items:center;justify-content:space-between;gap:12px;direction:rtl}
+.lx-rbar img{height:26px;width:auto;display:block}
+.lx-rbar span{font:700 13px/1 ui-monospace,Menlo,Consolas,monospace;color:#9a6a2a;letter-spacing:.04em}
+.dr .lx-rbar-top{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid rgba(190,144,85,.4)}
+.dr .lx-rbar-bot{padding-top:14px;margin-top:22px;border-top:1px solid rgba(190,144,85,.4)}
+.rp-rbar{width:min(100% - 2rem,78rem);margin:28px auto 8px;padding:14px 0;border-top:1px solid rgba(190,144,85,.45)}
+.rp-top .logo{flex-direction:column;align-items:flex-start;gap:1px;text-decoration:none}
+.rp-top .rp-site{font:700 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:#9a6a2a;letter-spacing:.04em}
+:root[data-lx-theme="dark"] .rp-top .rp-site,:root[data-lx-theme="dark"] .lx-rbar span{color:#d9b27c}
+@media print{.lx-rbar,.dx-acts{display:none!important}}
+/* ===== report tables: text always wraps, never clipped ===== */
+.rp-tbl th,.rp-tbl td,.dr-table th,.dr-table td,.lx-cmp th,.lx-cmp td,.bf-tbl th,.bf-tbl td{white-space:normal;overflow-wrap:break-word;text-overflow:clip}
+@media (max-width:560px){.rp-tbl{font-size:.8rem}.rp-tbl th,.rp-tbl td{padding:.5rem .5rem}}

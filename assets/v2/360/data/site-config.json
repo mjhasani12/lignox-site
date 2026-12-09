@@ -1,8 +1,11 @@
 {
  "v": 1,
- "note": "Site-wide LignoX 360 settings. deepPrice is shown on /360/, the Deep gate and at the end of the free Scan report. submitEndpoint: HTTPS URL that receives completed assessments (POST JSON) for the founder's follow-up; leave empty to send nothing. botUrl: Telegram bot for Deep activation codes. No secrets belong in this public file.",
- "deepPrice": "۱٬۹۵۰٬۰۰۰ تومان",
- "deepPriceToman": 1950000,
+ "note": "Site-wide LignoX 360 settings. deepPrice is shown on /360/, the Deep gate and at the end of the free Scan report. submitEndpoint: HTTPS URL that receives completed assessments (POST JSON) for the founder's follow-up; leave empty to send nothing. botUrl: Telegram bot for Deep receipts and activation codes. cardNumber/cardBank/cardHolder: receiving card for Deep card-to-card payment (approved by the founder for public display). No secrets belong in this public file.",
+ "deepPrice": "۲٬۹۵۰٬۰۰۰ تومان",
+ "deepPriceToman": 2950000,
  "submitEndpoint": "",
- "botUrl": "https://t.me/"
+ "botUrl": "https://t.me/lignoxdeepbot",
+ "cardNumber": "5022291543475840",
+ "cardBank": "بانک پاسارگاد",
+ "cardHolder": "محمدجواد حسنی"
 }

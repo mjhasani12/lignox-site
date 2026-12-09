@@ -1,0 +1,61 @@
+/* LignoX 360 — Deep purchase sheet. Palette: #be9055 decoration, #9a6a2a text accent, #0d0607 ink, #6e6e73 muted, #fbfbfd surface. */
+html.lxb-open,html.lxb-open body{overflow:hidden!important}
+.lxb{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:24px;direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif;color:#0d0607}
+.lxb-back{position:absolute;inset:0;background:rgba(13,6,7,.52);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
+.lxb.in .lxb-back{opacity:1}
+.lxb-dlg{position:relative;width:min(560px,100%);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain;background:#fbfbfd;border-radius:24px;box-shadow:0 30px 80px rgba(13,6,7,.32),0 0 0 1px rgba(190,144,85,.28);padding:26px 26px 20px;transform:translateY(14px) scale(.985);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.lxb.in .lxb-dlg{transform:none;opacity:1}
+.lxb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:1px solid rgba(190,144,85,.35)}
+.lxb-kicker{margin:0 0 4px;font:700 11px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.16em;color:#9a6a2a;text-align:right}
+.lxb-head h2{margin:0;font-size:22px;line-height:1.4;font-weight:800;outline:none}
+.lxb-lede{margin:6px 0 0;font-size:13.5px;line-height:1.85;color:#6e6e73}
+.lxb-x{all:unset;box-sizing:border-box;flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#0d0607;background:#fff;box-shadow:inset 0 0 0 1px rgba(13,6,7,.14)}
+.lxb-x:hover{background:#f3eee7}
+.lxb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.lxb-steps{list-style:none;margin:0;padding:0}
+.lxb-step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:18px 0;border-bottom:1px solid rgba(13,6,7,.08);position:relative}
+.lxb-step:last-child{border-bottom:0}
+.lxb-n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#0d0607;background:linear-gradient(135deg,#e6cfa6,#be9055);box-shadow:0 4px 12px rgba(190,144,85,.35)}
+.lxb-body{min-width:0}
+.lxb-body h3{margin:4px 0 8px;font-size:15.5px;line-height:1.8;font-weight:800}
+.lxb-body p{margin:0 0 10px;font-size:13.5px;line-height:1.9;color:#4a4649}
+.lxb-amt{color:#9a6a2a;white-space:nowrap}
+.lxb-card{position:relative;border-radius:18px;padding:16px 18px 14px;color:#fbfbfd;background:radial-gradient(120% 140% at 100% 0,#3a2a1a 0,#171010 55%,#0d0607 100%);box-shadow:0 14px 30px rgba(13,6,7,.22),inset 0 0 0 1px rgba(190,144,85,.45);overflow:hidden}
+.lxb-card::after{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(190,144,85,.28),transparent 70%);pointer-events:none}
+.lxb-card-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#e6cfa6;font-weight:700}
+.lxb-chip{width:34px;height:24px;border-radius:5px;background:linear-gradient(135deg,#f0dcb5,#be9055);opacity:.9}
+.lxb-num{margin:14px 0 2px!important;direction:ltr;text-align:center;font:700 clamp(19px,5.4vw,25px)/1.3 ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace!important;letter-spacing:.06em;color:#fff!important;user-select:all;-webkit-user-select:all;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lxb-num-fa{margin:0 0 10px!important;text-align:center;direction:ltr;font-size:12.5px!important;color:#cdbfae!important;letter-spacing:.08em}
+.lxb-card-bot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:#e9e2d8;position:relative;z-index:1}
+.lxb-card-bot b{color:#fff}
+.lxb-copy{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:700;background:#be9055;color:#0d0607;transition:background .2s}
+.lxb-copy:hover{background:#cfa56c}
+.lxb-copy.done{background:#d9ecd9;color:#1e4a26}
+.lxb-copy-s{background:#fff;color:#0d0607;box-shadow:inset 0 0 0 1px rgba(13,6,7,.18)}
+.lxb-copy-s:hover{background:#f3eee7}
+.lxb-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:13.5px;color:#4a4649}
+.lxb-row b{color:#0d0607}
+.lxb-tg,.lxb-go{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:800;text-decoration:none}
+.lxb-tg{background:#0d0607;color:#fbfbfd}
+.lxb-tg bdi{font:700 13px/1 ui-monospace,Menlo,Consolas,monospace;color:#e6cfa6;direction:ltr;unicode-bidi:isolate}
+.lxb-tg:hover{background:#2a1d1a}
+.lxb-tg[disabled]{cursor:not-allowed;background:#e7e4df;color:#5d5a5e}
+.lxb-go{background:#fff;color:#0d0607;box-shadow:inset 0 0 0 1.5px #be9055}
+.lxb-go:hover{background:#f7efe3}
+.lxb-x:focus-visible,.lxb-copy:focus-visible,.lxb-tg:focus-visible,.lxb-go:focus-visible{outline:3px solid #9a6a2a;outline-offset:3px}
+.lxb-head h2:focus-visible{outline:2px solid #be9055;outline-offset:4px;border-radius:6px}
+.lxb-miss{padding:12px;border-radius:12px;background:#fff6e8;color:#6b4818!important}
+.lxb-status{min-height:1.2em;margin:4px 0 0;font-size:13px;color:#2f5d3a;text-align:center}
+.lxb-foot{margin:6px 0 0;font-size:12px;line-height:1.8;color:#6e6e73;text-align:center}
+.lxb-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:560px){
+ .lxb{align-items:flex-end;padding:0}
+ .lxb-dlg{width:100%;border-radius:22px 22px 0 0;max-height:92vh;max-height:92dvh;padding:20px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(40px)}
+ .lxb-head h2{font-size:19px}
+ .lxb-step{grid-template-columns:28px minmax(0,1fr);gap:10px}
+ .lxb-n{width:28px;height:28px;font-size:13px}
+ .lxb-card{padding:14px 14px 12px}
+ .lxb-tg,.lxb-go{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){.lxb-back,.lxb-dlg{transition:none}}
+@media print{.lxb,[data-deep-buy]{display:none!important}}

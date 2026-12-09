@@ -16,7 +16,12 @@
   const small = () => window.innerWidth < 600;
   // labels are drawn in an LTR SVG; wrap them in an RTL embedding so mixed Persian/Latin text keeps its order
   const rl = s => "\u202B" + s + "\u202C";
-  const short = (s, n) => rl(s.length > n ? s.slice(0, n - 1).trim() + "…" : s);
+  // labels are never cut: long names wrap onto extra lines (word boundaries, n characters per line)
+  const lines = (s, n) => { const out = []; let ln = ""; String(s).split(/\s+/).forEach(w => { if (ln && (ln + " " + w).length > n) { out.push(ln); ln = w; } else ln = ln ? ln + " " + w : w; }); if (ln) out.push(ln); return out; };
+  const short = (s, n) => lines(s, n).map(rl).join("\n");
+  const maxLines = (arr, n) => arr.reduce((m, s) => Math.max(m, lines(s, n).length), 1);
+  /** height a category chart needs so wrapped labels never overlap: category rows are equal, so rows × (most lines × line height) + chrome */
+  const needH = (names, n, lh, chrome, minRow) => chrome + names.length * Math.max(minRow, maxLines(names, n) * lh + 6);
   const base = () => ({ animation: false, textStyle: { fontFamily: FONT, color: C.ink }, aria: { enabled: false },
     tooltip: { confine: true, textStyle: { fontFamily: FONT, fontSize: 12.5, color: C.ink }, backgroundColor: "#fff", borderColor: "rgba(13,6,7,.12)", extraCssText: "direction:rtl;text-align:right;max-width:280px;white-space:normal;" } });
   const axisTxt = { color: C.muted, fontFamily: FONT, fontSize: 11.5 };
@@ -51,7 +56,7 @@
       return Object.assign(base(), {
         legend: { bottom: 0, itemWidth: 18, itemHeight: 8, textStyle: Object.assign({}, axisTxt), data: ["وضعیت فعلی"].concat(tgt ? ["هدف"] : []) },
         tooltip: Object.assign(base().tooltip, { trigger: "item", formatter: () => ds.map(d => d.name + ": " + (d.enough ? fa(d.score) : INS)).join("<br>") }),
-        radar: { indicator: ds.map(d => ({ name: (sm ? short(d.name, 11) : short(d.name, 18)) + (d.enough ? "" : " *"), max: 100, color: d.enough ? C.ink : "#8a8a90" })),
+        radar: { indicator: ds.map(d => ({ name: (sm ? short(d.name, 11) : short(d.name, 20)) + (d.enough ? "" : " *"), max: 100, color: d.enough ? C.ink : "#8a8a90" })),
           radius: sm ? "60%" : "68%", center: ["50%", "48%"], splitNumber: 5, nameGap: sm ? 4 : 8,
           axisName: { fontFamily: FONT, fontSize: sm ? 9.5 : 11.5 },
           splitArea: { areaStyle: { color: ["#fff", "#fbf8f4"] } }, splitLine: { lineStyle: { color: C.grid } }, axisLine: { lineStyle: { color: C.grid } } },
@@ -64,15 +69,15 @@
     bars(R, D) {
       const sm = small(), tgt = R.target;
       const ds = D.shown.slice().sort((a, b) => (b.enough - a.enough) || ((a.score || 0) - (b.score || 0)));
-      const cats = ds.map(d => (sm ? short(d.name, 14) : short(d.name, 22)));
+      const cats = ds.map(d => (sm ? short(d.name, 14) : short(d.name, 28)));
       const score = ds.map(d => d.enough ? { value: d.score, itemStyle: { color: LV[lvlOf(R, d.score)], borderRadius: [0, 3, 3, 0] } }
         : { value: 100, itemStyle: { color: C.na, decal: DECAL }, label: { show: true, position: "inside", formatter: INS, color: "#55555a", fontSize: 11, fontFamily: FONT, backgroundColor: "#fff", padding: [1, 6] } });
       const gap = ds.map(d => (tgt && d.enough && d.score < tgt.score ? tgt.score - d.score : 0));
-      return Object.assign(base(), { grid: { left: 34, right: sm ? 108 : 168, top: 18, bottom: 22 },
+      return Object.assign(base(), { _minH: needH(ds.map(d => d.name), sm ? 14 : 28, sm ? 13 : 16, 50, 18), grid: { left: 34, right: sm ? 108 : 192, top: 18, bottom: 22 },
         tooltip: Object.assign(base().tooltip, { trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => { const d = ds[ps[0].dataIndex];
           return d.name + "<br>" + (d.enough ? "امتیاز " + fa(d.score) + " · " + d.maturity.label + (tgt ? "<br>" + (d.score >= tgt.score ? "به هدف رسیده" : "فاصله تا هدف " + fa(tgt.score - d.score)) : "") : INS); } }),
         xAxis: { type: "value", max: 100, interval: 20, inverse: true, splitLine: { lineStyle: { color: C.grid } }, axisLabel: Object.assign({}, axisTxt, { formatter: v => fa(v) }) },
-        yAxis: { type: "category", data: cats, position: "right", axisTick: { show: false }, axisLine: { show: false }, axisLabel: Object.assign({}, nameTxt, { fontSize: sm ? 11 : 12.5, margin: 10 }) },
+        yAxis: { type: "category", data: cats, position: "right", axisTick: { show: false }, axisLine: { show: false }, axisLabel: Object.assign({}, nameTxt, { fontSize: sm ? 11 : 12.5, lineHeight: sm ? 13 : 16, interval: 0, margin: 10 }) },
         series: [
           { type: "bar", stack: "s", data: score, barWidth: 14, label: { show: true, position: "insideLeft", formatter: p => (ds[p.dataIndex].enough ? fa(p.value) : INS), color: C.ink, fontFamily: FONT, fontSize: 11, fontWeight: 700, distance: -26 },
             markLine: tgt ? { symbol: "none", silent: true, lineStyle: { color: C.ref, type: "dashed", width: 1.2 }, label: { formatter: "هدف " + fa(tgt.score), fontFamily: FONT, color: C.muted, fontSize: 11, position: "end" }, data: [{ xAxis: tgt.score }] } : undefined },
@@ -83,10 +88,10 @@
       const ds = D.shown, sm = small(), dims = D.DIMS;
       const data = []; ds.forEach((d, y) => dims.forEach(([k], x) => { const v = d.dims[k];
         data.push(v == null ? { value: [x, y, -1], itemStyle: { color: "#e6e6e9" }, label: { color: "#6e6e73" } } : { value: [x, y, v], itemStyle: { color: LV[lvlOf(R, v)] }, label: { color: LVTXT[lvlOf(R, v)] } }); }));
-      return Object.assign(base(), { grid: { left: 8, right: sm ? 104 : 168, top: 46, bottom: 8 },
+      return Object.assign(base(), { _minH: needH(ds.map(d => d.name), sm ? 14 : 28, sm ? 13 : 16, 64, 18), grid: { left: 8, right: sm ? 104 : 192, top: sm ? 52 : 46, bottom: 8 },
         tooltip: Object.assign(base().tooltip, { formatter: p => ds[p.value[1]].name + " · " + dims[p.value[0]][1] + "<br>" + (p.value[2] < 0 ? INS : "امتیاز " + fa(p.value[2])) }),
-        xAxis: { type: "category", data: dims.map(x => (sm ? x[1].split(" ")[0] : x[1])), position: "top", inverse: true, splitArea: { show: false }, axisTick: { show: false }, axisLine: { show: false }, axisLabel: Object.assign({}, axisTxt, { interval: 0, fontSize: sm ? 10.5 : 12 }) },
-        yAxis: { type: "category", data: ds.map(d => (sm ? short(d.name, 14) : short(d.name, 22))), inverse: true, position: "right", axisTick: { show: false }, axisLine: { show: false }, axisLabel: Object.assign({}, nameTxt, { fontSize: sm ? 11 : 12.5 }) },
+        xAxis: { type: "category", data: dims.map(x => (sm ? short(x[1], 10) : x[1])), position: "top", inverse: true, splitArea: { show: false }, axisTick: { show: false }, axisLine: { show: false }, axisLabel: Object.assign({}, axisTxt, { interval: 0, fontSize: sm ? 10.5 : 12 }) },
+        yAxis: { type: "category", data: ds.map(d => (sm ? short(d.name, 14) : short(d.name, 28))), inverse: true, position: "right", axisTick: { show: false }, axisLine: { show: false }, axisLabel: Object.assign({}, nameTxt, { fontSize: sm ? 11 : 12.5, lineHeight: sm ? 13 : 16, interval: 0 }) },
         series: [{ type: "heatmap", data, itemStyle: { borderColor: "#fff", borderWidth: 2, borderRadius: 3 },
           label: { show: true, fontFamily: FONT, fontSize: 11, formatter: p => (p.value[2] < 0 ? "—" : fa(p.value[2])) } }] });
     },
@@ -94,13 +99,13 @@
       const ds = D.shown, sm = small();
       const mk = (name, key, color, extra) => Object.assign({ name, type: "bar", stack: "c", barWidth: 12, data: ds.map(d => d[key]), itemStyle: Object.assign({ color }, extra || {}),
         label: { show: key === "answered", position: "insideRight", formatter: p => (p.value ? fa(p.value) : ""), color: "#fff", fontSize: 10.5, fontFamily: FONT } });
-      return Object.assign(base(), { grid: { left: 10, right: sm ? 104 : 168, top: 34, bottom: 22 },
+      return Object.assign(base(), { _minH: needH(ds.map(d => d.name + " *"), sm ? 14 : 30, sm ? 13 : 16, 70, 18), grid: { left: 10, right: sm ? 104 : 192, top: 34, bottom: 22 },
         legend: { top: 0, right: 0, itemWidth: 12, itemHeight: 8, textStyle: axisTxt },
         tooltip: Object.assign(base().tooltip, { trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => { const d = ds[ps[0].dataIndex];
           return d.name + "<br>معتبر " + fa(d.answered) + " · نمی‌دانم " + fa(d.dontKnow) + " · بی‌پاسخ " + fa(d.unansweredCount) + (d.notApplicable ? " · موضوعیت ندارد " + fa(d.notApplicable) : "") + (d.enough ? "" : "<br>" + INS); } }),
         xAxis: { type: "value", inverse: true, max: 12, interval: 3, splitLine: { lineStyle: { color: C.grid } }, axisLabel: Object.assign({}, axisTxt, { formatter: v => fa(v) }),
           name: "تعداد پرسش", nameLocation: "middle", nameGap: 22, nameTextStyle: axisTxt },
-        yAxis: { type: "category", data: ds.map(d => (sm ? short(d.name, 14) : short(d.name, 22)) + (d.enough ? "" : " *")), inverse: true, position: "right", axisTick: { show: false }, axisLine: { show: false }, axisLabel: Object.assign({}, nameTxt, { fontSize: sm ? 11 : 12.5 }) },
+        yAxis: { type: "category", data: ds.map(d => (sm ? short(d.name + (d.enough ? "" : " *"), 14) : short(d.name + (d.enough ? "" : " *"), 30))), inverse: true, position: "right", axisTick: { show: false }, axisLine: { show: false }, axisLabel: Object.assign({}, nameTxt, { fontSize: sm ? 11 : 12.5, lineHeight: sm ? 13 : 16, interval: 0 }) },
         series: [mk("معتبر", "answered", C.acc), mk("نمی‌دانم", "dontKnow", C.na, { decal: DECAL }), mk("بی‌پاسخ", "unansweredCount", "#f7f7f8", { borderColor: C.naLine, borderWidth: 1 }),
           {
             type: "line", silent: true, data: [], markLine: { symbol: "none", lineStyle: { color: C.ref, type: "dashed" }, label: { formatter: "حداقل " + fa(R.domainMinValid), fontFamily: FONT, color: C.muted, fontSize: 11 }, data: [{ xAxis: R.domainMinValid }] }
@@ -132,7 +137,7 @@
       const nodes = ids.map((id, i) => { const d = D.byId[id], a = Math.PI / 2 + (2 * Math.PI * i) / n;
         return { id, name: d.name, x: cx + Math.cos(a) * 100, y: cy - Math.sin(a) * 100, symbolSize: sm ? 14 : 18, value: d.enough ? d.score : null,
           itemStyle: d.enough ? { color: LV[lvlOf(R, d.score)], borderColor: "#fff", borderWidth: 1.5 } : { color: "#fff", borderColor: C.naLine, borderWidth: 1.5, borderType: "dashed" },
-          label: { show: true, position: Math.cos(a) > 0.05 ? "right" : Math.cos(a) < -0.05 ? "left" : (Math.sin(a) > 0 ? "top" : "bottom"), formatter: sm ? short(d.name, 11) : short(d.name, 20), fontFamily: FONT, fontSize: sm ? 9.5 : 11.5, color: d.enough ? C.ink : "#76767c" } }; });
+          label: { show: true, position: Math.cos(a) > 0.05 ? "right" : Math.cos(a) < -0.05 ? "left" : (Math.sin(a) > 0 ? "top" : "bottom"), formatter: sm ? short(d.name, 11) : short(d.name, 28), fontFamily: FONT, fontSize: sm ? 9.5 : 11.5, color: d.enough ? C.ink : "#76767c" } }; });
       const links = L.map(l => ({ source: l.from, target: l.to, st: l.status, text: l.text,
         lineStyle: l.status === "weak" ? { color: C.acc, width: 3, opacity: .95, curveness: .15 } : l.status === "ok" ? { color: "rgba(13,6,7,.22)", width: 1, curveness: .15 } : { color: C.naLine, width: 1.2, type: "dashed", curveness: .15 } }));
       return Object.assign(base(), {
@@ -143,11 +148,14 @@
     gantt(R, D) {
       const sm = small(), G = D.gantt; if (!G.length) return { empty: "اقدامی برای زمان‌بندی وجود ندارد." };
       const COL = { blocker: C.acc, quick: C.dec, structural: C.ink2, kpi: C.muted };
-      const lab = G.map((g, i) => fa(i + 1) + ". " + short(g.text, sm ? 16 : 46));
-      return Object.assign(base(), { grid: { left: 10, right: sm ? 130 : 330, top: 40, bottom: 26 },
+      const full = G.map((g, i) => fa(i + 1) + ". " + g.text);
+      // when any task name needs more than two lines (always on phones) the axis shows numbers and the full names are listed under the chart
+      const numeric = sm || maxLines(full, 46) > 2;
+      const lab = numeric ? G.map((g, i) => fa(i + 1)) : full.map(t => short(t, 46));
+      return Object.assign(base(), { _key: numeric ? G.map(g => g.text) : null, _minH: numeric ? needH(lab, 46, 14, 70, 22) : needH(full, 46, 14, 70, 20), grid: { left: 10, right: numeric ? 36 : 330, top: 40, bottom: 26 },
         tooltip: Object.assign(base().tooltip, { formatter: p => { const g = G[p.dataIndex]; return g.text + "<br>هفته " + fa(g.start) + " تا " + fa(g.end) + (g.domainName ? " · " + g.domainName : ""); } }),
         xAxis: { type: "value", min: 0, max: 13, interval: 1, inverse: true, position: "top", splitLine: { lineStyle: { color: C.grid } }, axisLabel: Object.assign({}, axisTxt, { formatter: v => (v ? fa(v) : ""), fontSize: 10.5 }) },
-        yAxis: { type: "category", data: lab, inverse: true, position: "right", axisTick: { show: false }, axisLine: { show: false }, axisLabel: Object.assign({}, nameTxt, { fontSize: sm ? 10.5 : 12 }) },
+        yAxis: { type: "category", data: lab, inverse: true, position: "right", axisTick: { show: false }, axisLine: { show: false }, axisLabel: Object.assign({}, nameTxt, { fontSize: sm ? 10.5 : 12, lineHeight: sm ? 12 : 14, interval: 0 }) },
         series: [
           { type: "bar", stack: "g", silent: true, data: G.map(g => g.start - 1), itemStyle: { color: "transparent" }, barWidth: 12,
             markArea: { silent: true, label: { fontFamily: FONT, color: C.muted, fontSize: sm ? 10 : 11.5, position: "insideTop", distance: -30 },
@@ -169,15 +177,33 @@
       if (opt.empty) { el.classList.add("is-empty"); el.innerHTML = `<p>${opt.empty}</p>`; return; }
       if (LEG[k] && !el.previousElementSibling.classList.contains("dr-leg")) el.insertAdjacentHTML("beforebegin", `<p class="dr-leg" aria-hidden="true">${LEG[k].map(([t, c, d]) => `<span><i style="background:${d ? "transparent" : c};${d ? "border:1px dashed " + c : ""}"></i>${t}</span>`).join("")}</p>`);
       if (SMALL_H[k]) el.style.height = small() ? SMALL_H[k] + "px" : "";
+      if (opt._minH) { el.dataset.minh = opt._minH; if (opt._minH > el.clientHeight) el.style.setProperty("--h", opt._minH + "px"); }
+      delete opt._minH;
+      const old = el.nextElementSibling; if (old && old.classList.contains("dr-gkey")) old.remove();
+      if (opt._key) el.insertAdjacentHTML("afterend", `<ol class="dr-gkey">${opt._key.map(t => `<li>${String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))}</li>`).join("")}</ol>`);
+      delete opt._key;
       const c = root.echarts.init(el, null, { renderer: "svg" }); c.setOption(opt); inst.push(c);
     });
   }
-  let t; const resize = () => { clearTimeout(t); t = setTimeout(() => inst.forEach(c => c.resize()), 120); };
-  const resizeNow = () => inst.forEach(c => c.resize());
+  /* Print: A4 content box is 186 mm (≈703 CSS px) wide; .dr-pair charts share it in two columns (18 px gap).
+     Charts are re-laid out at that width so axis labels are never cut by the narrower print box. */
+  const PRINT_W = 703, PAIR_GAP = 18;
+  let printing = false;
+  const fitPrint = () => inst.forEach(c => {
+    const el = c.getDom(); if (!el) return;
+    const w = el.closest(".dr-pair") ? Math.floor((PRINT_W - PAIR_GAP) / 2) : PRINT_W;
+    const h = Math.max(Math.round((parseFloat(getComputedStyle(el).getPropertyValue("--h")) || 320) * 0.74), +el.dataset.minh || 0);
+    if (el.dataset.minh) el.style.setProperty("height", h + "px", "important");
+    c.resize({ width: w, height: h });
+  });
+  const fit = () => (printing ? fitPrint() : inst.forEach(c => { const el = c.getDom(); if (el && el.dataset.minh) el.style.removeProperty("height"); c.resize(); }));
+  let t; const resize = () => { clearTimeout(t); t = setTimeout(fit, 120); };
+  const resizeNow = () => fit();
   if (typeof window !== "undefined") {
     window.addEventListener("resize", resize);
-    window.addEventListener("beforeprint", resizeNow); window.addEventListener("afterprint", resizeNow);
-    if (window.matchMedia) { const m = window.matchMedia("print"); if (m.addEventListener) m.addEventListener("change", resizeNow); }
+    window.addEventListener("beforeprint", () => { printing = true; fitPrint(); });
+    window.addEventListener("afterprint", () => { printing = false; fit(); });
+    if (window.matchMedia) { const m = window.matchMedia("print"); if (m.addEventListener) m.addEventListener("change", e => { printing = e.matches; fit(); }); }
   }
   root.LX360DeepCharts = { mountAll, resize: resizeNow, builders: B };
 })(typeof self !== "undefined" ? self : this);

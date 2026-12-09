@@ -259,7 +259,7 @@
   <div class="dx-in"><div class="dx-main"><p class="dx-k">LignoX 360 Deep</p><h2 id="deepx-h">در نسخه Deep چه چیزهایی بررسی می‌شود؟</h2>
     <p class="dx-lede">این Scan تصویر اولیه است. Deep برای تصمیم‌گیری عملی ساخته شده: هر حوزه با تحلیل عملی، ریشه‌یابی و گام‌های اجرایی.</p>
     <ul class="dx-list">${DEEP_ITEMS.map(x => `<li>${x}</li>`).join("")}</ul></div>
-  <div class="dx-buy"><span>هزینه ارزیابی Deep</span><b data-deep-price>۱٬۹۵۰٬۰۰۰ تومان</b><small>فعال‌سازی با کد پس از پرداخت</small><a class="rp-btn lx-btn-deep" href="/360/deep/">ارزیابی تخصصی Deep ${ic("arrow", "sm")}</a><span class="print-only dx-url lt">lignox.ir/360/deep</span></div></div>
+  <div class="dx-buy"><span>هزینه ارزیابی Deep</span><b data-deep-price>۲٬۹۵۰٬۰۰۰ تومان</b><small>فعال‌سازی با کد پس از پرداخت</small><span class="dx-acts no-print"><button type="button" class="rp-btn lx-btn-deep" data-deep-buy aria-haspopup="dialog">خرید اعتبار Deep</button><a class="rp-btn" href="/360/deep/">جزئیات و فعال‌سازی ${ic("arrow", "sm")}</a></span><span class="print-only dx-url lt">lignox.ir/360/deep</span></div></div>
   <p class="dx-note">مدل Deep نیز پیشنهادی است و نیازمند اعتبارسنجی و کالیبراسیون؛ تحلیل‌ها قاعده‌محورند و باید در جلسه مدیریت تأیید شوند.</p>
 </section>`;
     root.innerHTML = `
@@ -435,12 +435,13 @@ ${deepSec}
 
   /* ---------- running header / footer for print (Persian page numbers) ---------- */
   function pageRules(org, isDemo) {
-    const q = s => '"' + String(s).replace(/["\\]/g, "").replace(/\s+/g, " ").slice(0, 60) + '"';
+    const q = s => '"' + String(s).replace(/["\\]/g, "").replace(/\s+/g, " ").slice(0, 96) + '"';
     const box = 'font-family: Vazirmatn, Tahoma, sans-serif; font-size: 7.5pt; color: #6b5e4c;';
     const st = document.createElement("style");
     st.media = "print";
-    st.textContent = `@page { @top-right { content: "LignoX 360 — گزارش عارضه‌یابی"; ${box} font-weight: 700; color: #7d561c; } @top-left { content: ${q(org + (isDemo ? " — داده نمایشی" : ""))}; ${box} } @bottom-right { content: "محرمانه — lignox.ir"; ${box} } @bottom-left { content: "صفحه " counter(page, persian) " از " counter(pages, persian); ${box} } }
-@page :first { @top-right { content: none; } @top-left { content: none; } @bottom-right { content: none; } @bottom-left { content: none; } }`;
+    const logo = 'image-set(url("/assets/p7/lignox-logo-sm.webp") 4x)';
+    st.textContent = `@page { @top-right { content: ${logo}; vertical-align: middle; } @top-center { content: ${q("LignoX 360 — گزارش عارضه‌یابی · " + org + (isDemo ? " — داده نمایشی" : ""))}; ${box} vertical-align: middle; } @top-left { content: "lignox.ir"; ${box} font-weight: 700; color: #7d561c; direction: ltr; vertical-align: middle; }
+ @bottom-right { content: ${logo}; vertical-align: middle; } @bottom-center { content: "lignox.ir · محرمانه"; ${box} vertical-align: middle; } @bottom-left { content: "صفحه " counter(page, persian) " از " counter(pages, persian); ${box} vertical-align: middle; } }`;
     document.head.appendChild(st);
   }
 
@@ -453,8 +454,7 @@ ${deepSec}
     const coverPal = { ...paper, ink: "#faf4e9", muted: "#c4b8a4", line: "#514435", soft: "#2c2620", gold: "#e4b974", light: false };
     const bc = (p, v) => (v == null ? p.na : v < 20 ? p.crit : v < 40 ? p.weak : v < 60 ? p.mid : v < 80 ? p.ok : p.good);
     const A = (p, a) => ({ animation: a, animationDuration: 1300, animationEasing: "cubicOut", animationDurationUpdate: 600, textStyle: { fontFamily: FONT, color: p.ink }, tooltip: { confine: true, textStyle: { fontFamily: FONT, color: p.ink }, backgroundColor: p.surface, borderColor: p.line } });
-    const shortN = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
-    const wrapN = (s, n) => { const out = []; let line = ""; String(s).split(/\s+/).forEach(wd => { if (line && (line + " " + wd).length > n) { out.push(line); line = wd; } else line = line ? line + " " + wd : wd; }); if (line) out.push(line); return out.slice(0, 3).join("\n"); };
+    const wrapN = (s, n) => { const out = []; let line = ""; String(s).split(/\s+/).forEach(wd => { if (line && (line + " " + wd).length > n) { out.push(line); line = wd; } else line = line ? line + " " + wd : wd; }); if (line) out.push(line); return out.join("\n"); };
     const fa0 = v => Math.round(v).toLocaleString("fa-IR");
     const alpha = (c, a) => { const m = /^#([0-9a-f]{6})$/i.exec(c); if (!m) return c; const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
@@ -490,9 +490,9 @@ ${deepSec}
         const ds = [...okDoms].sort((x, y) => x.score - y.score);
         const narrow = w < 520;
         return Object.assign(A(p, a), {
-          grid: { left: 34, right: narrow ? 104 : 150, top: 8, bottom: 22 },
+          grid: { left: 34, right: narrow ? 118 : 176, top: 8, bottom: 22 },
           xAxis: { type: "value", max: 100, inverse: true, splitNumber: 5, axisLabel: { color: p.muted, fontFamily: FONT, fontSize: 9.5, formatter: v => fa0(v) }, splitLine: { lineStyle: { color: p.soft } } },
-          yAxis: { type: "category", position: "right", inverse: true, data: ds.map(d => shortN(d.name, narrow ? 13 : 22)), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: p.ink, fontFamily: FONT, fontSize: narrow ? 9.5 : 10.5 } },
+          yAxis: { type: "category", position: "right", inverse: true, data: ds.map(d => wrapN(d.name, narrow ? 16 : 28)), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { interval: 0, color: p.ink, fontFamily: FONT, fontSize: narrow ? 9.5 : 10.5, lineHeight: narrow ? 12 : 14 } },
           tooltip: Object.assign(A(p, a).tooltip, { trigger: "axis", axisPointer: { type: "shadow" }, formatter: q => `${ds[q[0].dataIndex].name}: ${fa0(q[0].value)}${target != null ? ` — هدف ${fa0(target)}` : ""}` }),
           series: [{ type: "bar", barWidth: "58%", data: ds.map(d => ({ value: d.score, itemStyle: { color: bc(p, d.score), borderRadius: [3, 0, 0, 3] } })),
             label: { show: true, position: "left", color: p.muted, fontFamily: FONT, fontSize: 9.5, formatter: q => fa0(q.value) },
@@ -542,7 +542,7 @@ ${deepSec}
         });
       }
     };
-    const H = { gauge: () => 240, radar: w => (w < 520 ? 340 : 440), bars: () => Math.max(260, okDoms.length * 23 + 50), matrix: w => (w < 520 ? 320 : 380), erp: () => 380, donut: w => (w < 520 ? 230 : 270) };
+    const H = { gauge: () => 240, radar: w => (w < 520 ? 340 : 440), bars: w => Math.max(260, okDoms.reduce((t, d) => t + Math.max(23, wrapN(d.name, w < 520 ? 16 : 28).split("\n").length * 12 + 8), 0) + 50), matrix: w => (w < 520 ? 320 : 380), erp: () => 380, donut: w => (w < 520 ? 230 : 270) };
 
     /* print/PDF copies: server-side style SVG strings at fixed sizes, always light paper palette (cover gauge on dark) */
     document.querySelectorAll("[data-pchart]").forEach(el => {

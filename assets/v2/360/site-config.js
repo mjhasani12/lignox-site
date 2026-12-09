@@ -7,7 +7,7 @@
 (function (root) {
   "use strict";
   const URL_ = "/assets/v2/360/data/site-config.json";
-  const DEF = { deepPrice: "۱٬۹۵۰٬۰۰۰ تومان", submitEndpoint: "", botUrl: "https://t.me/" };
+  const DEF = { deepPrice: "۲٬۹۵۰٬۰۰۰ تومان", submitEndpoint: "", botUrl: "https://t.me/lignoxdeepbot", cardNumber: "", cardBank: "", cardHolder: "" };
   let p = null;
   function config() {
     if (!p) p = fetch(URL_).then(r => (r.ok ? r.json() : {})).catch(() => ({})).then(c => Object.assign({}, DEF, c || {}));
