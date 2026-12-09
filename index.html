@@ -8,6 +8,9 @@
 <meta name="description" content="LignoX (لیگنواِکس) پلتفرمی در حال توسعه برای هوشمندی سازمانی است؛ با ریشه در مدیریت تولید مبلمان: سفارش، برنامه‌ریزی ظرفیت (APS)، کنترل تولید (MES)، مواد و انبار (MRP)، داشبورد مدیریتی، دستیار هوشمند و عارضه‌یابی رایگان LignoX 360." />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <link rel="canonical" href="https://lignox.ir/" />
+<link rel="alternate" hreflang="fa" href="https://lignox.ir/" />
+<link rel="alternate" hreflang="en" href="https://lignox.ir/en/" />
+<link rel="alternate" hreflang="x-default" href="https://lignox.ir/" />
 <meta name="theme-color" content="#070b14" />
 <meta name="author" content="LignoX" />
 
@@ -33,7 +36,7 @@
 <link rel="icon" href="assets/img/favicon-32.png?v=3" type="image/png" sizes="32x32" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" />
 <link rel="manifest" href="site.webmanifest" />
-<link rel="preload" href="assets/fonts/Vazirmatn-Variable.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/Vazirmatn-Variable-sub.woff2" as="font" type="font/woff2" crossorigin />
 
 <script>document.documentElement.classList.add("js");</script>
 
@@ -52,7 +55,9 @@
         "width": 1200,
         "height": 423
       },
-      "description": "سیستم‌عامل تولید برای صنعت مبلمان",
+      "description": "سیستم‌عامل تولید برای صنعت مبلمان | LignoX is a furniture manufacturing software platform (ERP, MES, APS, AI) built in Iran, in development.",
+      "knowsAbout": ["furniture manufacturing software","furniture factory ERP","production planning (APS)","manufacturing execution system (MES)","MRP","woodworking and cabinet production","مدیریت تولید مبلمان","نرم‌افزار کارخانه مبلمان"],
+      "areaServed": "IR",
       "founder": {
         "@id": "https://lignox.ir/#founder"
       },
@@ -61,14 +66,16 @@
         "telephone": "+98-937-919-6117",
         "contactType": "sales",
         "availableLanguage": [
-          "fa"
+          "fa",
+          "en"
         ]
       },
       "alternateName": [
         "لیگنواِکس",
-        "لیگنواِکس",
         "لیگنو ایکس",
-        "Lignox"
+        "Lignox",
+        "Ligno X",
+        "LignoX ERP"
       ],
       "sameAs": [
         "https://www.youtube.com/@LignoXOfficial"
@@ -99,9 +106,10 @@
       },
       "alternateName": [
         "لیگنواِکس",
-        "لیگنواِکس",
         "لیگنو ایکس",
-        "Lignox"
+        "Lignox",
+        "Ligno X",
+        "LignoX ERP"
       ]
     },
     {
@@ -152,9 +160,10 @@
       },
       "alternateName": [
         "لیگنواِکس",
-        "لیگنواِکس",
         "لیگنو ایکس",
-        "Lignox"
+        "Lignox",
+        "Ligno X",
+        "LignoX ERP"
       ]
     },
     {
@@ -297,8 +306,8 @@ html.lx-booting,html.lx-booting body{overflow:hidden!important}
 @keyframes lxbd{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-5px)}}
 </style>
 <style>
-@font-face{font-family:"Vazirmatn";src:url("assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations"),url("assets/fonts/Vazirmatn-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Plex Mono";src:url("assets/fonts/IBMPlexMono-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("assets/fonts/Vazirmatn-Variable-sub.woff2") format("woff2-variations"),url("assets/fonts/Vazirmatn-Variable-sub.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url("assets/fonts/IBMPlexMono-Medium-sub.woff2") format("woff2");font-weight:500;font-display:swap}
 /* ================= tokens ================= */
 :root{
 --night:#130e06;--navy:#22190a;--deep:#33260f;--panel:#332611;
@@ -777,16 +786,16 @@ body{font-size:16px}
 <script>(function(){var d=document.documentElement,b=document.getElementById("lx-boot"),q=[],done=false;window.lxReady=function(f){done?f():q.push(f)};
 if(/[?&]motion=off/.test(location.search)){b.remove();done=true;return}
 d.classList.add("lx-booting");var t0=Date.now(),seen=0;try{seen=sessionStorage.getItem("lx-boot");sessionStorage.setItem("lx-boot","1")}catch(e){}
-var min=seen?900:2300,p=0,loaded=false,fonts=false,bar=b.querySelector(".bb i"),pc=b.querySelector(".bp"),imgs=b.querySelectorAll("img"),go=0;
+var min=seen?300:900,p=0,loaded=false,fonts=false,bar=b.querySelector(".bb i"),pc=b.querySelector(".bp"),imgs=b.querySelectorAll("img"),go=0;
 function run(){if(go)return;go=1;requestAnimationFrame(function(){requestAnimationFrame(function(){b.classList.add("run")})})}
-var n=0;imgs.forEach(function(i){if(i.complete)n++;else i.addEventListener("load",function(){if(++n>=2)run()},{once:true})});if(n>=2)run();setTimeout(run,2500);
+var n=0;imgs.forEach(function(i){if(i.complete)n++;else i.addEventListener("load",function(){if(++n>=2)run()},{once:true})});if(n>=2)run();setTimeout(run,800);
 addEventListener("load",function(){loaded=true});var dcl=0;document.addEventListener("DOMContentLoaded",function(){dcl=Date.now()});(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){fonts=true});
 function finish(){if(done)return;done=true;b.classList.add("out");d.classList.remove("lx-booting");q.forEach(function(f){try{f()}catch(e){}});setTimeout(function(){b.remove()},1100)}
-(function tick(){var now=Date.now(),ready=dcl&&(fonts||now-t0>5000)&&(loaded||now-dcl>2500)&&now-t0>=min,cap=now-t0>8000;p+=((ready||cap?100:92)-p)*(ready||cap?.2:.035);bar.style.transform="scaleX("+(p/100)+")";pc.textContent=Math.round(p)+"%";
+(function tick(){var now=Date.now(),ready=dcl&&(fonts||now-t0>1500)&&(loaded||now-dcl>600)&&now-t0>=min,cap=now-t0>3000;p+=((ready||cap?100:92)-p)*(ready||cap?.2:.035);bar.style.transform="scaleX("+(p/100)+")";pc.textContent=Math.round(p)+"%";
 if((ready||cap)&&p>99.4){bar.style.transform="scaleX(1)";pc.textContent="100%";setTimeout(finish,250);return}requestAnimationFrame(tick)})()})();</script>
-<!--lx-css--><link rel="stylesheet" href="/assets/v2/v2.css?v=4" />
+<!--lx-css--><link rel="stylesheet" href="/assets/v2/v2.css?v=5" />
 <link rel="stylesheet" href="/assets/v2/nav.css?v=4" />
-<link rel="stylesheet" href="/assets/design-v3/tokens.css" />
+<link rel="stylesheet" href="/assets/design-v3/tokens.css?v=2" />
 <link rel="stylesheet" href="/assets/design-v3/public.css" />
 <link rel="stylesheet" href="/assets/design-v3/final.css?v=pages-5dad27c">
 <link rel="stylesheet" href="/assets/design-v3/alive.css?v=12">
@@ -897,7 +906,7 @@ if((ready||cap)&&p>99.4){bar.style.transform="scaleX(1)";pc.textContent="100%";s
   </div>
   <div class="lx-shell lx-foot-bottom">
     <p>© LignoX · تصاویر محصول از نسخهٔ نمایشی با دادهٔ ساختگی</p>
-    <nav class="lx-foot-legal" aria-label="حقوقی"><a href="/privacy/">حریم خصوصی</a><a href="/privacy/#terms">شرایط استفاده</a></nav>
+    <nav class="lx-foot-legal" aria-label="حقوقی"><a href="/en/" hreflang="en" lang="en">English</a> <a href="/privacy/">حریم خصوصی</a><a href="/privacy/#terms">شرایط استفاده</a></nav>
     <nav class="lx-foot-social" aria-label="شبکه‌های اجتماعی">
       <a href="https://www.youtube.com/@LignoXOfficial" target="_blank" rel="noopener noreferrer" aria-label="یوتیوب لیگنواِکس (تب جدید)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 17a24 24 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49 49 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24 24 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49 49 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></a>
       <a href="https://www.linkedin.com/in/mjhasani12/" target="_blank" rel="noopener noreferrer" aria-label="لینکدین (تب جدید)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>

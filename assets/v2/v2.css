@@ -1,6 +1,6 @@
 /* LignoX v2 shared stylesheet. Part 1 = the existing site's tokens & components, copied verbatim from the live pages' inline CSS (no new palette). Part 2 = v2 components. */
-@font-face{font-family:"Vazirmatn";src:url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2-variations"),url("/assets/fonts/Vazirmatn-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Plex Mono";src:url("/assets/fonts/IBMPlexMono-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("/assets/fonts/Vazirmatn-Variable-sub.woff2") format("woff2-variations"),url("/assets/fonts/Vazirmatn-Variable-sub.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url("/assets/fonts/IBMPlexMono-Medium-sub.woff2") format("woff2");font-weight:500;font-display:swap}
 /* ================= tokens ================= */
 :root{
 --night:#060a13;--navy:#0a1222;--deep:#201c16;--panel:#211d17;
