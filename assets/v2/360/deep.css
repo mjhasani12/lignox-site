@@ -233,11 +233,8 @@ body.dp-page .dr-demo b{color:#6b4818!important}
 @media (max-width:520px){.dr{border-radius:16px;padding:18px 14px}.dr-exec-cols{grid-template-columns:1fr}.dr-acts dl{margin-inline-start:0;grid-template-columns:1fr}.dr-acts dl,.dr-acts>li>small{margin-right:0}.dr-big{font-size:56px}}
 /* ===== print / PDF (A4) ===== */
 @page{size:A4;margin:15mm 12mm 14mm;
- @top-right{content:image-set(url("/assets/p7/lignox-logo-sm.webp") 4x);vertical-align:middle}
- @top-center{content:"LignoX 360 Deep — گزارش ارزیابی عمیق";font-family:Vazirmatn,Tahoma,sans-serif;font-size:7.5pt;color:#6b5e4c;vertical-align:middle}
- @top-left{content:"lignox.ir";font-family:Vazirmatn,Tahoma,sans-serif;font-size:7.5pt;font-weight:700;color:#7d561c;direction:ltr;vertical-align:middle}
- @bottom-right{content:image-set(url("/assets/p7/lignox-logo-sm.webp") 4x);vertical-align:middle}
- @bottom-center{content:"lignox.ir · محرمانه";font-family:Vazirmatn,Tahoma,sans-serif;font-size:7.5pt;color:#6b5e4c;vertical-align:middle}
+ @top-center{content:image-set(url("/assets/p7/lignox-logo-sm.webp") 4x);vertical-align:middle}
+ @bottom-center{content:"lignox.ir";font-weight:700;color:#7d561c;direction:ltr;font-family:Vazirmatn,Tahoma,sans-serif;font-size:7.5pt;vertical-align:middle}
  @bottom-left{content:"صفحه " counter(page,persian) " از " counter(pages,persian);font-family:Vazirmatn,Tahoma,sans-serif;font-size:7.5pt;color:#6b5e4c;vertical-align:middle}}
 @media print{
  html,body.dp-page{background:#fff!important}

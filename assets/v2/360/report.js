@@ -440,8 +440,7 @@ ${deepSec}
     const st = document.createElement("style");
     st.media = "print";
     const logo = 'image-set(url("/assets/p7/lignox-logo-sm.webp") 4x)';
-    st.textContent = `@page { @top-right { content: ${logo}; vertical-align: middle; } @top-center { content: ${q("LignoX 360 — گزارش عارضه‌یابی · " + org + (isDemo ? " — داده نمایشی" : ""))}; ${box} vertical-align: middle; } @top-left { content: "lignox.ir"; ${box} font-weight: 700; color: #7d561c; direction: ltr; vertical-align: middle; }
- @bottom-right { content: ${logo}; vertical-align: middle; } @bottom-center { content: "lignox.ir · محرمانه"; ${box} vertical-align: middle; } @bottom-left { content: "صفحه " counter(page, persian) " از " counter(pages, persian); ${box} vertical-align: middle; } }`;
+    st.textContent = `@page { @top-center { content: ${logo}; vertical-align: middle; } @bottom-center { content: "lignox.ir"; ${box} font-weight: 700; color: #7d561c; direction: ltr; vertical-align: middle; } @bottom-left { content: "صفحه " counter(page, persian) " از " counter(pages, persian); ${box} vertical-align: middle; } }`;
     document.head.appendChild(st);
   }
 
