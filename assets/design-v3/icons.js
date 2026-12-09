@@ -107,7 +107,7 @@
 (() => {
   const lum = c => { const m = c.match(/[\d.]+/g); if (!m) return null; const a = m.length > 3 ? +m[3] : 1; if (a < .35) return null;
     const [r, g, b] = m.map(Number); return { L: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, sat: (Math.max(r, g, b) - Math.min(r, g, b)) / 255 }; };
-  const KEEP = "svg, canvas, img, video, picture, .lx-keep-dark, .lx-intro, .lx-button, .btn-primary, .lx-play, .lx-hero-media, .v3d-stage";
+  const KEEP = "svg, canvas, img, video, picture, .lx-g, .lx-keep-dark, .lx-intro, .lx-button, .btn-primary, .lx-play, .lx-hero-media, .v3d-stage";
   function guard() {
     const scope = [...document.querySelectorAll("main *, .lx-mega *, .lx-foot *")];
     for (const el of scope) {

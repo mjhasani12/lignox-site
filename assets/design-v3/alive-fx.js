@@ -76,7 +76,7 @@ if (!motionOff) {
   let W = 0, H = 0, nodes = [], edges = [], pulses = [];
   const SPR = document.createElement("canvas"); SPR.width = SPR.height = 16;
   { const s = SPR.getContext("2d"), g = s.createRadialGradient(8, 8, 0, 8, 8, 8);
-    g.addColorStop(0, "rgba(201,140,52,1)"); g.addColorStop(.35, "rgba(201,140,52,.55)"); g.addColorStop(1, "rgba(201,140,52,0)");
+    g.addColorStop(0, "rgba(245,77,52,1)"); g.addColorStop(.35, "rgba(245,77,52,.5)"); g.addColorStop(1, "rgba(245,77,52,0)");
     s.fillStyle = g; s.fillRect(0, 0, 16, 16); }
   const COUNT = small ? 34 : innerWidth > 1600 ? 96 : 76;
   function build() {
@@ -168,10 +168,10 @@ if (!motionOff) {
     for (const n of nodes) {
       const a = .25 + n.fire * .75;
       if (n.hub || n.fire > .2) {
-        ctx.strokeStyle = `rgba(165,118,52,${.16 + n.fire * .5})`;
+        ctx.strokeStyle = `rgba(213,37,21,${.16 + n.fire * .5})`;
         ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4 + n.fire * 6, 0, 6.283); ctx.stroke();
       }
-      ctx.fillStyle = `rgba(${n.fire > .3 ? "176,122,46" : "80,70,56"},${a * .8})`;
+      ctx.fillStyle = `rgba(${n.fire > .3 ? "213,37,21" : "80,70,70"},${a * .8})`;
       ctx.beginPath(); ctx.arc(n.x, n.y, n.r + n.fire * 1.5, 0, 6.283); ctx.fill();
     }
     requestAnimationFrame(frame);
