@@ -12,6 +12,9 @@
   const save = () => { try { if (state && state.demo) sessionStorage.setItem("lx360.demo", JSON.stringify(state)); else localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ } };
   const fresh = () => ({ v: 1, assessmentId: LX.newAssessmentId(), createdAt: new Date().toISOString(), intake: {}, answers: {}, current: null, completedAt: null, lead: {} });
 
+  let startNow = null, pendingStart = false;
+  document.getElementById("btnStart").addEventListener("click", e => { e.preventDefault(); e.stopPropagation();
+    if (startNow) startNow(); else { pendingStart = true; view.innerHTML = '<div class="x-card"><p>در حال آماده‌سازی پرسشنامه…</p></div>'; toApp(); } });
   Promise.all(["question-bank.v1.json", "capability-registry.v1.json", "model-config.v3.json", "model-config.v2.json", "model-config.v1.json"].map(f => fetch(DATA + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
     .then(([b, r, c, prior, legacy]) => { bank = b; registry = r; config = c; priorConfig = prior; legacyConfig = legacy; init(); })
     .catch(() => { view.innerHTML = `<div class="x-card"><p>بارگذاری مدل ارزیابی ممکن نشد. اتصال اینترنت را بررسی کنید و صفحه را دوباره باز کنید.</p></div>`; });
@@ -21,14 +24,15 @@
     const resume = document.getElementById("btnResume");
     if (state && !state.completedAt && Object.keys(state.answers || {}).length) { resume.hidden = false; resume.addEventListener("click", () => { go("quiz"); }); }
     if (new URLSearchParams(location.search).get("demo") === "1") { state = demoState(); save(); }
-    document.getElementById("btnStart").addEventListener("click", e => { e.preventDefault(); if (!state || state.completedAt) state = fresh(); save(); go("intake"); });
-    if (state && state.completedAt) render("results");
-    else if (location.hash === "#intake") { if (!state) state = fresh(); render("intake"); }
+    startNow = () => { if (!state || state.completedAt || state.demo) state = fresh(); save(); go("intake"); };
+    if (pendingStart || location.hash === "#intake") { startNow(); }
+    else if (state && state.completedAt) render("results");
     else if (location.hash === "#quiz" && state) render("quiz");
     else view.innerHTML = startCard();
     view.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { e.preventDefault(); if (b.dataset.go === "intake" && (!state || state.completedAt || state.demo)) { state = fresh(); history.replaceState(null, "", "/360/#intake"); } save(); go(b.dataset.go); } });
   }
-  function go(v) { render(v); document.getElementById("app").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+  function toApp() { const app = document.getElementById("app"); if (window.lxLenis) window.lxLenis.scrollTo(app, { offset: -80 }); else app.scrollIntoView({ behavior: "smooth" }); }
+  function go(v) { render(v); toApp(); }
   function render(v) {
     charts.forEach(c => c.dispose && c.dispose()); charts = [];
     if (v === "intake") { history.replaceState(null, "", "#intake"); view.innerHTML = intakeView(); bindIntake(); }
@@ -51,6 +55,20 @@
     return `<label class="x-field"><span>${esc(f.label)}${required ? ' <i aria-hidden="true">*</i>' : ' <small>(اختیاری)</small>'}</span>
       <select name="${key}" ${required ? "required" : ""}><option value="">انتخاب کنید</option>${f.options.map(([v, l]) => `<option value="${v}" ${val === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
   }
+  const SW_RANK = ["none", "excel", "accounting", "specialized", "erp"];
+  function softwareField() {
+    const f = bank.intake.software, sel = state.intake.softwareList || (state.intake.software ? [state.intake.software] : []);
+    return `<fieldset class="x-field x-wide"><legend>${esc(f.label)} <i aria-hidden="true">*</i> <small>(چند گزینه را می‌توانید انتخاب کنید)</small></legend><div class="x-checks">${f.options.map(([v, l]) =>
+      `<label class="x-chk"><input type="checkbox" name="softwareList" value="${v}" ${sel.includes(v) ? "checked" : ""}/> <span>${esc(l)}</span></label>`).join("")}</div></fieldset>`;
+  }
+  function levelHelp() {
+    return `<details class="x-field x-wide x-levels" open><summary>هر سطح بلوغ یعنی چه؟</summary><dl>
+      <div><dt>سطح ۲ — ابتدایی اما پایدار</dt><dd>کارهای اصلی تکرار می‌شوند و اطلاعات پایه ثبت می‌شود، اما روش کار هنوز به افراد وابسته است و داده‌ها پراکنده‌اند.</dd></div>
+      <div><dt>سطح ۳ — استانداردشده</dt><dd>فرایندهای اصلی مستند شده‌اند و همه یکسان اجرا می‌کنند؛ داده‌ها در سیستم ثبت می‌شوند و بین واحدها قابل اتکا هستند.</dd></div>
+      <div><dt>سطح ۴ — مدیریت‌شده و داده‌محور</dt><dd>تصمیم‌ها با شاخص‌های اندازه‌گیری‌شده گرفته می‌شوند و انحراف از برنامه به‌موقع دیده و پیگیری می‌شود.</dd></div>
+      <div><dt>سطح ۵ — بهینه و هوشمند</dt><dd>بهبود مستمر بر پایهٔ داده انجام می‌شود و برنامه‌ریزی، هشدارها و گزارش‌ها تا حد زیادی یکپارچه و خودکار هستند.</dd></div>
+    </dl><p class="x-hint">اگر مطمئن نیستید، سطح ۳ نقطهٔ شروع واقع‌بینانه‌ای برای ۱۲ ماه است.</p></details>`;
+  }
   function intakeView() {
     const req = ["industry", "employees", "productionType", "software", "role"];
     return `<form class="x-card" id="intakeForm" novalidate>
@@ -58,7 +76,7 @@
       <p class="muted mt8">سؤال‌ها بر اساس این اطلاعات انتخاب می‌شوند؛ برای نمونه، سازمان خدماتی سؤال ماشین‌آلات دریافت نمی‌کند.</p></div>
       <div class="x-grid">
         <label class="x-field"><span>نام سازمان <small>(اختیاری؛ فقط روی گزارش شما)</small></span><input name="orgName" type="text" maxlength="80" autocomplete="organization" value="${esc(state.intake.orgName || "")}"/></label>
-        ${field("industry", true)}${field("businessType")}${field("employees", true)}${field("branches")}${field("units")}${field("productionType", true)}${field("monthlyOrders")}${field("role", true)}${field("software", true)}${field("targetLevel")}
+        ${field("industry", true)}${field("businessType")}${field("employees", true)}${field("branches")}${field("units")}${field("productionType", true)}${field("role", true)}${softwareField()}${field("targetLevel")}${levelHelp()}
         <label class="x-field x-wide"><span>مهم‌ترین دغدغه سازمان <small>(اختیاری)</small></span><textarea name="concern" rows="2" maxlength="400">${esc(state.intake.concern || "")}</textarea></label>
         ${field("criticalNeeds")}
       </div>
@@ -68,7 +86,8 @@
   }
   function readIntake(form) {
     const fd = new FormData(form), o = {};
-    for (const k of Object.keys(bank.intake)) { if (bank.intake[k].multi) o[k] = fd.getAll(k); else { const v = fd.get(k); if (v) o[k] = v; } }
+    for (const k of Object.keys(bank.intake)) { if (k === "software" || k === "monthlyOrders") continue; if (bank.intake[k].multi) o[k] = fd.getAll(k); else { const v = fd.get(k); if (v) o[k] = v; } }
+    const sw = fd.getAll("softwareList"); if (sw.length) { o.softwareList = sw; o.software = sw.slice().sort((a, b) => SW_RANK.indexOf(b) - SW_RANK.indexOf(a))[0]; }
     ["orgName", "concern"].forEach(k => { const v = (fd.get(k) || "").trim(); if (v) o[k] = v; });
     return o;
   }
@@ -79,7 +98,7 @@
       e.preventDefault(); state.intake = readIntake(form); save();
       const miss = ["industry", "employees", "productionType", "software", "role"].filter(k => !state.intake[k]);
       const err = document.getElementById("intakeErr");
-      if (miss.length) { err.hidden = false; err.textContent = "لطفاً این موارد را انتخاب کنید: " + miss.map(k => bank.intake[k].label).join("، "); form.querySelector(`[name=${miss[0]}]`).focus(); return; }
+      if (miss.length) { err.hidden = false; err.textContent = "لطفاً این موارد را انتخاب کنید: " + miss.map(k => bank.intake[k].label).join("، "); (form.querySelector(`[name=${miss[0] === "software" ? "softwareList" : miss[0]}]`) || form).focus(); return; }
       err.hidden = true; state.current = null; save(); go("quiz");
     });
   }
@@ -142,7 +161,8 @@
   }
 
   /* ---------------- results ---------------- */
-  function compute() { return LX.computeAll(bank, registry, state.completedAt && !state.modelVersion ? legacyConfig : state.modelVersion === "0.2.0" ? priorConfig : config, state.intake, state.answers, { contactConsent: !!(state.lead && state.lead.contact) }); }
+  function compute() { return dropAsked(LX.computeAll(bank, registry, state.completedAt && !state.modelVersion ? legacyConfig : state.modelVersion === "0.2.0" ? priorConfig : config, state.intake, state.answers, { contactConsent: !!(state.lead && state.lead.contact) })); }
+  function dropAsked(r) { if (r && r.erp && Array.isArray(r.erp.missing)) r.erp.missing = r.erp.missing.filter(m => m !== "حجم تراکنش‌ها و سفارش‌های ماهانه"); return r; }
   const STLABEL = { ok: "", insufficient: "اطلاعات ناکافی", "not-applicable": "موضوعیت ندارد", "multi-respondent-only": "فقط در ارزیابی چندپاسخ‌دهنده" };
   function tile(i, sub) {
     const v = i.value;

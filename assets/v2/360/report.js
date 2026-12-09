@@ -99,6 +99,7 @@
 
   function build(bank, registry, config) {
     const r = LX.computeAll(bank, registry, config, state.intake, state.answers, { contactConsent: !!(state.lead && state.lead.contact) });
+    if (r && r.erp && Array.isArray(r.erp.missing)) r.erp.missing = r.erp.missing.filter(m => m !== "حجم تراکنش‌ها و سفارش‌های ماهانه");
     const I = r.indices, T = bank.solutionTypes || {}, lead = state.lead || {}, intake = state.intake || {};
     const isDemo = demoParam || !!state.demo;
     const org = intake.orgName || lead.org || "سازمان مورد ارزیابی";
@@ -267,7 +268,7 @@ ${isDemo ? `<p class="rp-demo-print print-only"><b>${DEMO}</b> — همه اعد
   <p class="rp-cap">سطح هدف: ${r.target && r.target.level ? fa(r.target.level) : NA}${has(target) ? ` (امتیاز ${fa(target)})` : ""} ${r.target && r.target.source === "user" ? "— انتخاب پاسخ‌دهنده" : "— پیش‌فرض مدل"}</p>` : `<p class="rp-note">${NA}</p>`}
   ${r.criticalIssues.length ? `<h3 class="rp-h3 rv">${ic("alert")}پاسخ‌های بحرانی (فارغ از میانگین‌ها)</h3><div class="rp-card rv"><ul class="rp-ev rp-critical">${r.criticalIssues.map(c => `<li><span><b>${t(c.domainName)}:</b> ${t(c.text)}</span><span class="chip crit">${t(c.answer)}</span></li>`).join("")}</ul></div>` : ""}
   <h3 class="rp-h3 rv">${ic("structure")}مشخصات سازمان</h3>
-  <div class="rp-tbl-w rv"><table class="rp-tbl"><tbody>${["industry", "businessType", "employees", "branches", "units", "productionType", "monthlyOrders", "software"].filter(k => bank.intake && bank.intake[k]).map(k => `<tr><th scope="row">${t(bank.intake[k].label)}</th><td>${optLabel(k, intake[k]) ? t(optLabel(k, intake[k])) : NA}</td></tr>`).join("")}</tbody></table></div>
+  <div class="rp-tbl-w rv"><table class="rp-tbl"><tbody>${["industry", "businessType", "employees", "branches", "units", "productionType", "software"].filter(k => bank.intake && bank.intake[k]).map(k => `<tr><th scope="row">${t(bank.intake[k].label)}</th><td>${k === "software" && Array.isArray(intake.softwareList) && intake.softwareList.length ? intake.softwareList.map(v => t(optLabel(k, v) || v)).join("، ") : optLabel(k, intake[k]) ? t(optLabel(k, intake[k])) : NA}</td></tr>`).join("")}</tbody></table></div>
 </section>
 
 <section class="rp-sec pb" id="s-dom">

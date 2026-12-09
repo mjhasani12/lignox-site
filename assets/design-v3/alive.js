@@ -193,6 +193,7 @@
     gsap.ticker.lagSmoothing(0);
     document.addEventListener("click", e => {
       const a = e.target.closest('a[href^="#"]');
+      if (e.defaultPrevented) return;
       if (!a || a.getAttribute("href").length < 2) return;
       const target = document.querySelector(a.getAttribute("href"));
       if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: -80 }); history.replaceState(null, "", a.getAttribute("href")); }

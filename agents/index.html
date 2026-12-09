@@ -93,16 +93,16 @@ d.classList.add("lx-booting");var t0=Date.now(),seen=0;try{seen=sessionStorage.g
 var min=seen?900:2300,p=0,loaded=false,fonts=false,bar=b.querySelector(".bb i"),pc=b.querySelector(".bp"),imgs=b.querySelectorAll("img"),go=0;
 function run(){if(go)return;go=1;requestAnimationFrame(function(){requestAnimationFrame(function(){b.classList.add("run")})})}
 var n=0;imgs.forEach(function(i){if(i.complete)n++;else i.addEventListener("load",function(){if(++n>=2)run()},{once:true})});if(n>=2)run();setTimeout(run,2500);
-addEventListener("load",function(){loaded=true});(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){fonts=true});
+addEventListener("load",function(){loaded=true});var dcl=0;document.addEventListener("DOMContentLoaded",function(){dcl=Date.now()});(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){fonts=true});
 function finish(){if(done)return;done=true;b.classList.add("out");d.classList.remove("lx-booting");q.forEach(function(f){try{f()}catch(e){}});setTimeout(function(){b.remove()},1100)}
-(function tick(){var ready=loaded&&fonts&&Date.now()-t0>=min,cap=Date.now()-t0>15000;p+=((ready||cap?100:92)-p)*(ready||cap?.2:.035);bar.style.transform="scaleX("+(p/100)+")";pc.textContent=Math.round(p)+"%";
+(function tick(){var now=Date.now(),ready=dcl&&(fonts||now-t0>5000)&&(loaded||now-dcl>2500)&&now-t0>=min,cap=now-t0>8000;p+=((ready||cap?100:92)-p)*(ready||cap?.2:.035);bar.style.transform="scaleX("+(p/100)+")";pc.textContent=Math.round(p)+"%";
 if((ready||cap)&&p>99.4){bar.style.transform="scaleX(1)";pc.textContent="100%";setTimeout(finish,250);return}requestAnimationFrame(tick)})()})();</script>
 <!--lx-css--><link rel="stylesheet" href="/assets/v2/v2.css?v=4" />
 <link rel="stylesheet" href="/assets/v2/nav.css?v=4" />
 <link rel="stylesheet" href="/assets/design-v3/tokens.css">
 <link rel="stylesheet" href="/assets/design-v3/public.css">
 <link rel="stylesheet" href="/assets/design-v3/final.css?v=pages-5dad27c">
-<link rel="stylesheet" href="/assets/design-v3/alive.css?v=10">
+<link rel="stylesheet" href="/assets/design-v3/alive.css?v=12">
 
 
 <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -273,7 +273,7 @@ if((ready||cap)&&p>99.4){bar.style.transform="scaleX(1)";pc.textContent="100%";s
 <script src="/assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="/assets/vendor/lenis/lenis.min.js" defer></script>
 <script src="/assets/design-v3/icons.js?v=10" defer></script>
-<script src="/assets/design-v3/alive.js?v=9" defer></script>
+<script src="/assets/design-v3/alive.js?v=10" defer></script>
 <script type="module" src="/assets/design-v3/alive-fx.js?v=10"></script>
 </body>
 </html>
