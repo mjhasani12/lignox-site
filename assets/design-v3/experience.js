@@ -169,7 +169,7 @@
       video.playsInline = true;
       video.poster = poster.src;
       video.preload = "none";
-      video.setAttribute("aria-label", "ویدیوی کامل معرفی لیگنوکس با روایت بنیان‌گذار");
+      video.setAttribute("aria-label", "ویدیوی کامل معرفی لیگنواِکس با روایت بنیان‌گذار");
       video.src = small.matches ? "/media/lignox/overview-480.mp4" : "/media/lignox/overview-720.mp4";
       poster.replaceWith(video);
       button.hidden = true;
