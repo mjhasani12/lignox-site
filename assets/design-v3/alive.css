@@ -442,3 +442,7 @@ html.lx-intro-on body { overflow: hidden; }
 .x-levels dd { margin: 4px 0 0; font-size: 13px; line-height: 1.9; color: #4a4a4f; }
 @media (max-width: 760px) { .x-levels dl { grid-template-columns: 1fr; } }
 .x-chk input, .x-quiz input { accent-color: #9a6a2a; }
+
+/* footer demo button: light text on dark */
+html body .site-footer a.lx-button:not(.lx-secondary), html body .lx-foot a.lx-button:not(.lx-secondary), html[data-lx-theme] body .lx-foot a.lx-button:not(.lx-secondary), html body [data-lx-theme] .lx-foot a.lx-button:not(.lx-secondary) { color: #fff !important; }
+html body .lx-foot a.lx-button:not(.lx-secondary) * { color: inherit !important; }
