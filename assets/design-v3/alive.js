@@ -243,8 +243,8 @@
   if (hero) {
     const h1 = hero.querySelector("h1");
     const words = h1 ? split(h1) : [];
-    const introDelay = document.documentElement.classList.contains("lx-intro-on") ? 1.9 : 0;
-    const tl = gsap.timeline({ delay: introDelay, defaults: { ease: "power4.out" } });
+    const tl = gsap.timeline({ paused: document.documentElement.classList.contains("lx-booting"), defaults: { ease: "power4.out" } });
+    if (tl.paused() && window.lxReady) window.lxReady(() => tl.play());
     tl.from(words, { yPercent: 115, rotate: 4, duration: 1.1, stagger: .07 })
       .from(hero.querySelectorAll(".lx-command-copy > p:not(.lx-eyebrow), .lede, h1 + p"), { y: 24, opacity: 0, filter: "blur(6px)", duration: .9, clearProps: "filter" }, "-=.75")
       .from(hero.querySelectorAll(".lx-actions > *, .lx-command-copy > .lx-inline, .btn, .cta"), { y: 18, opacity: 0, duration: .7, stagger: .08 }, "-=.6");

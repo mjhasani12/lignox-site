@@ -8,22 +8,6 @@ if (reduced) document.documentElement.classList.add("lx-calm");
 const fine = matchMedia("(pointer: fine)").matches;
 const root = document.documentElement;
 
-/* intro: LignoX logo builds, then the curtain rises. Once per session (?intro=1 forces it). */
-if (!motionOff && (!sessionStorage.getItem("lx-intro2") || /[?&]intro=1/.test(location.search))) {
-  sessionStorage.setItem("lx-intro2", "1");
-  const c = document.createElement("div");
-  c.className = "lx-intro2"; c.setAttribute("aria-hidden", "true");
-  c.innerHTML = '<div class="lx-i2-logo"><img class="lx-i2-ink" src="/assets/p7/intro-ink.webp" alt="" width="720" height="230"><img class="lx-i2-gold" src="/assets/p7/intro-gold.webp" alt="" width="720" height="230"></div><i class="lx-i2-line"></i>';
-  root.classList.add("lx-intro-on");
-  (document.body || root).append(c);
-  const imgs = [...c.querySelectorAll("img")];
-  const start = () => { requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add("is-run")));
-    setTimeout(() => { c.classList.add("is-out"); root.classList.remove("lx-intro-on"); }, 1900);
-    setTimeout(() => c.remove(), 2900); };
-  Promise.all(imgs.map(i => i.decode ? i.decode().catch(() => {}) : 0)).then(start);
-  setTimeout(() => c.isConnected && !c.classList.contains("is-run") && start(), 1200);
-}
-
 /* dissolving aurora orbs (all devices, cheap CSS) */
 if (!motionOff) {
   const orbs = document.createElement("div");

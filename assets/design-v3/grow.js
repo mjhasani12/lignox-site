@@ -35,9 +35,9 @@
   /* gentle float on glass cards */
   if (!off) hero.querySelectorAll(".lx-g-stat, .lx-g-item, .lx-g-checks").forEach((el, i) => { el.classList.add("lx-g-float"); el.style.animationDelay = (-i * 1.7) + "s"; });
   /* intro */
-  addEventListener("load", () => { const g = window.gsap; if (!g || off) return;
+  (window.lxReady || (fn => addEventListener("load", fn)))(() => { const g = window.gsap; if (!g || off) return;
     g.timeline({ defaults: { ease: "power3.out" } })
-      .from(".lx-g-badge", { y: 16, opacity: 0, duration: .6 })
+      .from(".lx-g-brand", { y: 16, opacity: 0, duration: .6 })
       .from(".lx-g-pre", { y: 30, opacity: 0, duration: .7 }, "-=.3")
       .from(".lx-g-big", { y: 60, opacity: 0, duration: 1 }, "-=.5")
       .from(".lx-g-copy hr", { scaleX: 0, transformOrigin: "right", duration: .9, stagger: .15 }, "-=.7")
