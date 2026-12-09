@@ -23,12 +23,12 @@ function init(root) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.setClearColor(0x15130f, 1);
+  renderer.setClearColor(0xf5f5f7, 1);
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2.5, 4, 3); scene.add(key);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a68, 0.7));
-  const grid = new THREE.GridHelper(4, 20, 0x6b5636, 0x2e271d); grid.position.y = 0; scene.add(grid);
+  const grid = new THREE.GridHelper(4, 20, 0xc9b28c, 0xe3e3e8); grid.position.y = 0; scene.add(grid);
 
   const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
   const controls = new OrbitControls(camera, canvas);
@@ -225,9 +225,9 @@ function init(root) {
     const oa = camera.aspect; camera.aspect = aspect; camera.updateProjectionMatrix();
     for (const [x, y, cam, fit] of views) {
       if (fit) fit(); renderer.setViewport(x, y, hw, hh); renderer.setScissor(x, y, hw, hh);
-      renderer.setClearColor(fit ? 0x1b1814 : 0x15130f, 1); renderer.render(scene, cam);
+      renderer.setClearColor(fit ? 0xffffff : 0xf5f5f7, 1); renderer.render(scene, cam);
     }
-    camera.aspect = oa; camera.updateProjectionMatrix(); renderer.setClearColor(0x15130f, 1);
+    camera.aspect = oa; camera.updateProjectionMatrix(); renderer.setClearColor(0xf5f5f7, 1);
     $('[data-v="top"]').textContent = `نمای بالا — ${mm(s.x)} × ${mm(s.z)} mm`;
     $('[data-v="front"]').textContent = `نمای روبه‌رو — ${mm(s.x)} × ${mm(s.y)} mm`;
     $('[data-v="side"]').textContent = `نمای جانبی — ${mm(s.z)} × ${mm(s.y)} mm`;

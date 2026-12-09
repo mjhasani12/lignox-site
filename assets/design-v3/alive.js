@@ -30,8 +30,8 @@
 
   if (reduced) return;
 
-  /* ambient particle network (desktop only) */
-  if (!small) {
+  /* ambient particle network: replaced by alive-fx neural canvas */
+  if (false) {
     const cvs = document.createElement("canvas");
     cvs.className = "lx-ambient"; cvs.setAttribute("aria-hidden", "true");
     document.body.prepend(cvs);

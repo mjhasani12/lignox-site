@@ -103,31 +103,32 @@
     if (n && !b.querySelector(".lx-ico") && !b.parentElement.querySelector(".lx-ico-wrap")) b.prepend(svg(n));
   }
 })();
-/* dark guard: neutralise any leftover light surfaces / dark text from legacy styles */
+/* light guard: turn leftover dark surfaces / light text from legacy dark styles into the Apple-style light look */
 (() => {
-  const lum = c => { const m = c.match(/[\d.]+/g); if (!m) return null; const a = m.length > 3 ? +m[3] : 1; if (a < .4) return null;
+  const lum = c => { const m = c.match(/[\d.]+/g); if (!m) return null; const a = m.length > 3 ? +m[3] : 1; if (a < .35) return null;
     const [r, g, b] = m.map(Number); return { L: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, sat: (Math.max(r, g, b) - Math.min(r, g, b)) / 255 }; };
+  const KEEP = "svg, canvas, img, video, picture, .lx-keep-dark, .lx-intro, .lx-button, .btn-primary, .lx-play, .lx-hero-media, .v3d-stage";
   function guard() {
-    const scope = document.querySelectorAll("main *, .lx-mega *");
+    const scope = [...document.querySelectorAll("main *, .lx-mega *, .lx-foot *")];
     for (const el of scope) {
-      if (el.closest("svg, canvas, img, video, .lx-intro, .rp-wrap, .lx-button, .btn-primary")) continue;
+      if (el.closest(KEEP)) continue;
       const cs = getComputedStyle(el);
+      if (cs.backgroundImage !== "none" && /url\(/.test(cs.backgroundImage)) continue;
       const bg = lum(cs.backgroundColor);
-      if (bg && bg.L > .78 && bg.sat < .2) el.classList.add("lx-dark-fixed");
+      if (bg && bg.L < .3 && bg.sat < .25 && !el.querySelector(":scope > img, :scope > video, :scope > picture")) el.classList.add("lx-light-fixed");
+      if (cs.backgroundImage.includes("gradient") && !el.classList.contains("lx-light-fixed") && /rgba?\((\s*[0-4]?\d\s*,){2}/.test(cs.backgroundImage) && el.getBoundingClientRect().width > 200) el.classList.add("lx-light-grad");
     }
     for (const el of scope) {
-      if (el.closest("svg, .lx-button, .btn-primary, .lx-play, .lx-dark-keep, .rp-wrap")) continue;
+      if (el.closest(KEEP)) continue;
       if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
       const c = lum(getComputedStyle(el).color);
       if (!c) continue;
       let p = el, bg = null;
       while (p) { const l = lum(getComputedStyle(p).backgroundColor); if (l) { bg = l; break; } p = p.parentElement; }
-      if (bg && bg.L > .45) continue;
-      if (c.L < .35) el.style.setProperty("color", /^(P|LI|SPAN|SMALL|FIGCAPTION|TD)$/.test(el.tagName) ? "var(--lx-muted)" : "var(--lx-ink)", "important");
-      else if (c.sat > .35 && cs_blue(getComputedStyle(el).color)) el.style.setProperty("color", "var(--lx-gold)", "important");
+      if (bg && bg.L < .35) continue;
+      if (c.L > .62) el.style.setProperty("color", /^(P|LI|SPAN|SMALL|FIGCAPTION|TD|DD)$/.test(el.tagName) ? "var(--lx-muted)" : "var(--lx-ink)", "important");
     }
   }
-  function cs_blue(c) { const m = c.match(/[\d.]+/g); return m && +m[2] > +m[0] + 40; }
   if (document.readyState === "complete") guard(); else addEventListener("load", guard, { once: true });
-  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(guard, 250); }).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
+  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(guard, 300); }).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
 })();
