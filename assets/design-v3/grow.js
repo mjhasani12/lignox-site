@@ -61,11 +61,50 @@
   const go = () => {
     const g = window.gsap, ST = window.ScrollTrigger;
     if (g && ST && desk) { g.registerPlugin(ST);
-      ST.create({ trigger: sec, start: "top top", end: "+=" + Math.round(innerHeight * 2.2), pin: sec.querySelector(".lx-trip-pin"), scrub: .6, onUpdate: s => set(s.progress) });
+      ST.create({ trigger: sec, start: "top top", end: "+=" + Math.round(innerHeight * 2.2), pin: sec.querySelector(".lx-trip-pin"), scrub: .6, refreshPriority: 1, onUpdate: s => set(s.progress) });
     } else {
       const f = () => { const r = list.getBoundingClientRect(); set((innerHeight * .6 - r.top) / r.height); };
       addEventListener("scroll", f, { passive: true }); f();
     }
   };
   document.readyState === "complete" ? go() : addEventListener("load", go, { once: true });
+})();
+/* four layers: scroll stacks the plates */
+(() => {
+  const sec = document.querySelector(".lx-layers"); if (!sec) return;
+  const plates = [...sec.querySelectorAll(".lx-ly-plate")], copies = [...sec.querySelectorAll(".lx-ly-copy")], dots = [...sec.querySelectorAll(".lx-ly-dots i")], iso = sec.querySelector(".lx-ly-iso");
+  const n = plates.length, GAP = 70;
+  const set = p => { p = Math.max(0, Math.min(1, p));
+    const idx = Math.min(n - 1, Math.floor(p * n * .999));
+    plates.forEach((pl, i) => { const t = Math.max(0, Math.min(1, p * n - i + .35));
+      pl.style.setProperty("--z", (i * GAP + (1 - t) * 260).toFixed(1)); pl.style.setProperty("--o", t.toFixed(3));
+      pl.classList.toggle("is-on", i === idx); pl.classList.toggle("is-past", i < idx); });
+    copies.forEach((c, i) => c.classList.toggle("is-on", i === idx)); dots.forEach((d, i) => d.classList.toggle("is-on", i <= idx));
+    iso.style.setProperty("--rot", (p * 30).toFixed(2)); iso.style.setProperty("--bz", (idx * GAP + 30).toFixed(1)); iso.querySelector(".lx-ly-beam").style.setProperty("--bz", (idx * GAP + 30).toFixed(1)); };
+  set(0);
+  const go = () => { const g = window.gsap, ST = window.ScrollTrigger;
+    if (g && ST && matchMedia("(min-width: 981px)").matches) { g.registerPlugin(ST);
+      ST.create({ trigger: sec, start: "top top", end: "+=" + Math.round(innerHeight * 2.4), pin: sec.querySelector(".lx-ly-pin"), scrub: .6, refreshPriority: 2, onUpdate: s => set(s.progress) });
+    } else { const f = () => { const r = sec.getBoundingClientRect(); set((innerHeight * .55 - r.top) / (r.height * .8)); }; addEventListener("scroll", f, { passive: true }); f(); }
+    if (ST) { ST.sort && ST.sort(); ST.refresh(); }
+  };
+  document.readyState === "complete" ? go() : addEventListener("load", go, { once: true });
+})();
+
+/* home: sections roll in and out with scroll (scrubbed) */
+(() => {
+  if (!document.querySelector(".lx-g") || /[?&]motion=off/.test(location.search)) return;
+  const go = () => { const g = window.gsap, ST = window.ScrollTrigger; if (!g || !ST) return; g.registerPlugin(ST);
+    const hero = document.querySelector(".lx-g-panel") || document.querySelector(".lx-g > div");
+    if (hero) g.to(hero, { scale: .92, rotateX: 6, y: 60, opacity: .35, borderRadius: 48, transformPerspective: 1400, ease: "none", scrollTrigger: { trigger: ".lx-g", start: "top top", end: "bottom top", scrub: true } });
+    document.querySelectorAll("main > section:not(.lx-g):not(.lx-trip):not(.lx-layers)").forEach(sec => {
+      const kids = [...sec.querySelectorAll(":scope > .lx-section-head, :scope > div, :scope > .lx-links-grid, .lx-links-grid > a, .lx-duo-photo, .lx-mini-console, .lx-assessment-map")];
+      sec.classList.add("lx-roll");
+      g.fromTo(sec, { rotateX: 14, y: 120, scale: .94, opacity: .2, transformPerspective: 1600, transformOrigin: "50% 0%" }, { rotateX: 0, y: 0, scale: 1, opacity: 1, ease: "none", scrollTrigger: { trigger: sec, start: "top 98%", end: "top 45%", scrub: .5 } });
+      sec.querySelectorAll(".lx-links-grid > a").forEach((a, i) => g.fromTo(a, { y: 60 + i * 30, rotate: i % 2 ? 2 : -2 }, { y: 0, rotate: 0, ease: "none", scrollTrigger: { trigger: sec, start: "top 95%", end: "top 40%", scrub: .5 } }));
+      sec.querySelectorAll(".lx-duo-photo, .lx-assessment-map, .lx-mini-console").forEach(el => g.fromTo(el, { y: 80, rotateY: -12, transformPerspective: 1200 }, { y: -40, rotateY: 0, ease: "none", scrollTrigger: { trigger: sec, start: "top bottom", end: "bottom top", scrub: .6 } }));
+    });
+    ST.sort && ST.sort(); ST.refresh();
+  };
+  document.readyState === "complete" ? setTimeout(go, 50) : addEventListener("load", () => setTimeout(go, 50), { once: true });
 })();

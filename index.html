@@ -761,7 +761,7 @@ body{font-size:16px}
 <link rel="stylesheet" href="/assets/design-v3/final.css?v=pages-5dad27c">
 <script src="/assets/design-v3/experience.js?v=pages-6" defer></script>
 <link rel="stylesheet" href="/assets/design-v3/alive.css?v=10">
-<link rel="stylesheet" href="/assets/design-v3/grow.css?v=7">
+<link rel="stylesheet" href="/assets/design-v3/grow.css?v=9">
 </head>
 <body>
 <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -808,14 +808,17 @@ body{font-size:16px}
   </div>
   <nav class="lx-g-strip" aria-label="بخش‌های پلتفرم"><span class="lx-g-strip-brand" dir="ltr">LignoX</span><a href="/sales/">فروش</a><a href="/product-engineering/">مهندسی محصول</a><a href="/production-planning/">برنامه‌ریزی</a><a href="/production-control/">سالن تولید</a><a href="/warehouse/">انبار</a><a href="/agents/">ایجنت‌ها</a></nav>
 </section>
-<section class="lx-section lx-shell" id="product">
-  <div class="lx-section-head"><p class="lx-eyebrow" dir="ltr">THE PLATFORM</p><h2>چهار لایه، یک مسیر کاری</h2><p>یک رویداد ثبت‌شده در سالن روی برنامهٔ تحویل و دید مدیر اثر می‌گذارد.</p></div>
-  <div class="lx-architecture" data-architecture>
-    <div class="lx-stack" role="group" aria-label="لایه‌های لیگنوکس">
-      <button type="button" data-layer="ai" aria-pressed="false">AI</button><button type="button" data-layer="vision" aria-pressed="false">VISION</button><button type="button" data-layer="plan" aria-pressed="false">PLAN</button><button type="button" data-layer="flow" aria-pressed="true">FLOW</button>
+<section class="lx-layers" id="product" aria-labelledby="ly-title">
+  <div class="lx-ly-pin"><div class="lx-shell lx-ly-grid">
+    <div class="lx-ly-text">
+      <p class="lx-eyebrow" dir="ltr">THE PLATFORM · LIGNOX</p>
+      <h2 id="ly-title">چهار لایه، یک مسیر کاری</h2>
+      <p class="lx-ly-lede">یک رویداد ثبت‌شده در سالن روی برنامهٔ تحویل و دید مدیر اثر می‌گذارد.</p>
+      <div class="lx-ly-copies"><article class="lx-ly-copy" data-ly-copy="0"><small dir="ltr">01 · FLOW</small><h3>فرایند اجرا روی زمین کارخانه</h3><p>سفارش به وظایف ایستگاه تبدیل می‌شود. در هر ایستگاه، اجرای کار و استثناها ثبت می‌شوند.</p><a class="lx-inline" href="/production-control/">جزئیات قابلیت <span aria-hidden="true">←</span></a></article><article class="lx-ly-copy" data-ly-copy="1"><small dir="ltr">02 · PLAN</small><h3>برنامه‌ریزی بر پایهٔ ظرفیت</h3><p>زمان عملیات و اولویت سفارش در کنار ظرفیت ایستگاه‌ها بررسی می‌شوند.</p><a class="lx-inline" href="/production-planning/">جزئیات قابلیت <span aria-hidden="true">←</span></a></article><article class="lx-ly-copy" data-ly-copy="2"><small dir="ltr">03 · VISION</small><h3>رویدادهای تولید در دید مدیر</h3><p>چرخهٔ سفارش و وضعیت عملیات در یک دید مدیریتی قابل پیگیری‌اند.</p><a class="lx-inline" href="/manufacturing-dashboard/">جزئیات قابلیت <span aria-hidden="true">←</span></a></article><article class="lx-ly-copy" data-ly-copy="3"><small dir="ltr">04 · AI</small><h3>دستیار در کنار مسئول فرایند</h3><p>ایجنت زمینهٔ سؤال را از جریان سفارش می‌گیرد و پاسخ یا اقدام پیشنهادی را برای بازبینی ارائه می‌کند.</p><a class="lx-inline" href="/agents/">جزئیات قابلیت <span aria-hidden="true">←</span></a></article></div>
+      <div class="lx-ly-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
-    <div class="lx-architecture-detail" aria-live="polite"><p class="lx-eyebrow" data-layer-code>FLOW</p><h3 data-layer-title>فرایند اجرا روی زمین کارخانه</h3><p data-layer-copy>سفارش به وظایف ایستگاه تبدیل می‌شود. در هر ایستگاه، اجرای کار و استثناها ثبت می‌شوند.</p><a class="lx-inline" data-layer-link href="/production-control/">جزئیات قابلیت <span aria-hidden="true">←</span></a></div>
-  </div>
+    <div class="lx-ly-stage" aria-hidden="true"><div class="lx-ly-iso"><div class="lx-ly-plate" data-ly="0"><span dir="ltr">FLOW</span></div><div class="lx-ly-plate" data-ly="1"><span dir="ltr">PLAN</span></div><div class="lx-ly-plate" data-ly="2"><span dir="ltr">VISION</span></div><div class="lx-ly-plate" data-ly="3"><span dir="ltr">AI</span></div><i class="lx-ly-beam"></i></div></div>
+  </div></div>
 </section>
 <section class="lx-trip" id="lifecycle" aria-labelledby="trip-title">
   <div class="lx-trip-pin">
@@ -879,9 +882,9 @@ body{font-size:16px}
 <script src="/assets/vendor/gsap/gsap.min.js" defer></script>
 <script src="/assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
 <script src="/assets/vendor/lenis/lenis.min.js" defer></script>
-<script src="/assets/design-v3/icons.js?v=9" defer></script>
+<script src="/assets/design-v3/icons.js?v=10" defer></script>
 <script src="/assets/design-v3/alive.js?v=8" defer></script>
 <script type="module" src="/assets/design-v3/alive-fx.js?v=9"></script>
-<script src="/assets/design-v3/grow.js?v=4" defer></script>
+<script src="/assets/design-v3/grow.js?v=6" defer></script>
 </body>
 </html>
