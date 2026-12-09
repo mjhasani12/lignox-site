@@ -13,10 +13,14 @@ jobs:
       AWS_DEFAULT_REGION: ir-thr-at1
       EP: https://s3.ir-central1.arvanstorage.ir
       B: s3://lignox-site
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
     steps:
       - name: Check keys
         run: test -n "$AWS_ACCESS_KEY_ID" || { echo 'ARVAN_ACCESS_KEY secret missing'; exit 1; }
       - uses: actions/checkout@v4
+      - name: S3 path-style
+        run: aws configure set default.s3.addressing_style path
       - name: Upload HTML / text (short cache)
         run: |
           aws s3 sync . $B --endpoint-url $EP --acl public-read --delete \
