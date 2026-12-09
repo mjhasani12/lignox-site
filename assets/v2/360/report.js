@@ -213,7 +213,7 @@
 
     root.innerHTML = `
 <section class="rp-print-cover print-only" aria-hidden="true">
-  <div class="cv-top"><img src="/assets/p7/logo-white.webp" alt="LignoX" /><span class="en">ENTERPRISE DIAGNOSTIC — LIGNOX 360</span></div>
+  <div class="cv-top"><img src="/assets/p7/logo-lignox.webp" alt="LignoX" /><span class="en">ENTERPRISE DIAGNOSTIC — LIGNOX 360</span></div>
   <div class="cv-mid">
     <div class="cv-kicker">گزارش عارضه‌یابی سازمان — LignoX 360 ${level}</div>
     <h1>${t(org)}</h1>

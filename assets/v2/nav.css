@@ -9,7 +9,7 @@
 .nv-trigger svg{width:12px;height:12px;transition:transform .25s var(--ease,ease)}
 .nv-trigger[aria-expanded="true"] svg{transform:rotate(180deg)}
 .nv-trigger:focus-visible{outline:2px solid var(--cyan);outline-offset:4px;border-radius:6px}
-.nv-panel{display:none;position:absolute;top:calc(100% + 18px);inset-inline-start:-24px;z-index:70;min-width:520px;padding:22px;border-radius:18px;background:rgba(10,18,34,.98);box-shadow:0 0 0 1px var(--line-d),0 30px 60px -20px rgba(0,0,0,.8)}
+.nv-panel{display:none;position:absolute;top:calc(100% + 18px);inset-inline-start:-24px;z-index:70;min-width:520px;padding:22px;border-radius:18px;background:rgba(22,25,20,.98);box-shadow:0 0 0 1px var(--line-d),0 30px 60px -20px rgba(0,0,0,.8)}
 .nv-panel::before{content:"";position:absolute;inset:-18px 0 auto 0;height:18px}
 .nv-item:hover>.nv-panel,.nv-item:focus-within>.nv-panel,.nv-trigger[aria-expanded="true"]+.nv-panel{display:block}
 .nv-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
@@ -18,9 +18,9 @@
 .v2nav .nv-panel a{display:block;padding:9px 10px;border-radius:10px;color:var(--text-d,#e9eef7);font-size:14.5px;font-weight:700;line-height:1.5}
 .v2nav .nv-panel a small{display:block;font-size:12.5px;font-weight:500;color:var(--muted-d)}
 .v2nav .nv-panel a:hover{background:rgba(255,255,255,.06);text-decoration:none}
-.v2nav .nv-panel a[aria-current="page"]{background:rgba(47,123,255,.14)}
+.v2nav .nv-panel a[aria-current="page"]{background:rgba(228,185,116,.14)}
 .v2nav .nv-panel .mono{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--blue-2);margin:0 0 1px;text-align:right}
-.v2nav .nv-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;margin-inline-start:6px;vertical-align:1px;background:rgba(91,155,255,.16);color:#a9c6ff}
+.v2nav .nv-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;margin-inline-start:6px;vertical-align:1px;background:rgba(228,185,116,.16);color:#ccc0ac}
 @media (min-width:1101px) and (max-width:1280px){.v2nav{gap:20px!important}.header-inner{gap:24px!important}}
 /* Collapse to the hamburger earlier than the legacy 860px, because the v2 menu has more items. */
 @media (max-width:1100px){

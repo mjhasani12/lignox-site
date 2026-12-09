@@ -56,11 +56,36 @@
     for (const [re, name] of map) if (re.test(key)) return name;
     return null;
   }
+  /* tech nodes: small filled circuit dots per glyph (x,y) */
+  const N = {
+    dashboard:[[6.5,7.5],[17.5,5.5],[17.5,16.5],[6.5,18.5]], receipt:[[9,7],[9,11],[9,15]], clipboard:[[12,4],[9,11],[9,15]],
+    cube:[[12,2],[21,7],[3,7],[12,12],[12,22]], file:[[14,2],[8,13],[8,17]], ar:[[12,7],[17,9.8],[7,9.8],[12,18]],
+    gantt:[[3,21],[7,7.5],[10,12.5],[7,17.5]], factory:[[2,20],[22,20],[18,5]], monitor:[[6,12],[9,9],[12,11],[16,7]],
+    cart:[[2,3],[22,7]], warehouse:[[12,3],[3,8],[21,8]], share:[], timer:[[12,13],[14.5,15.5]], chat:[],
+    spark:[[12,3],[12,17]], users:[], flow:[[6,9],[15,15]], printer:[], shield:[[12,2]], grid:[], orbit:[[22,12],[2,12]],
+    bot:[[12,4]], pen:[[2,2]], radar:[[18.4,5.6],[12,12]], compass:[], book:[[12,8]], docs:[], info:[], mail:[[12,13]],
+    layers:[[12,2],[2,7],[22,7]], route:[], erp:[[3,9],[9,21]], diag:[[2,12],[22,12],[9,3],[15,21]], help:[]
+  };
+  const NS = "http://www.w3.org/2000/svg";
+  if (!document.getElementById("lx-ico-defs")) {
+    const d = document.createElementNS(NS, "svg");
+    d.setAttribute("id", "lx-ico-defs"); d.setAttribute("aria-hidden", "true");
+    d.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden");
+    d.innerHTML = '<defs><linearGradient id="lxIcoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3d6"/><stop offset=".45" stop-color="#e4b974"/><stop offset="1" stop-color="#b07a35"/></linearGradient></defs>';
+    document.body.prepend(d);
+  }
   function svg(name) {
-    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const s = document.createElementNS(NS, "svg");
     s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "lx-ico");
-    s.innerHTML = P[name];
+    s.innerHTML = '<g class="lx-ico-g">' + P[name] + '</g>' + (N[name] || []).map(([x, y], i) => `<circle class="lx-ico-n" style="--i:${i}" cx="${x}" cy="${y}" r="1.15"/>`).join("");
     return s;
+  }
+  function chip(name) {
+    const w = document.createElement("span");
+    w.className = "lx-ico-wrap";
+    w.innerHTML = '<svg class="lx-chip" viewBox="0 0 48 48" aria-hidden="true"><path class="lx-chip-f" d="M10 4h28l6 6v28l-6 6H10l-6-6V10z"/><path class="lx-chip-p" d="M16 0v4M24 0v4M32 0v4M16 44v4M24 44v4M32 44v4M0 16h4M0 24h4M0 32h4M44 16h4M44 24h4M44 32h4"/><path class="lx-chip-c" d="M4 14V10l6-6h4M34 4h4l6 6v4M44 34v4l-6 6h-4M14 44h-4l-6-6v-4"/></svg><i class="lx-chip-scan"></i>';
+    w.append(svg(name));
+    return w;
   }
   window.lxIcon = svg;
   const targets = ".lx-links-grid > a, .lx-rail > a, .lx-mega a, .sp-related a, .lx-route-plate > a, .lx-route-jump > a, .lx-foot-col a, main .cards a, main [class*='grid'] > a";
@@ -68,9 +93,7 @@
     if (a.querySelector(".lx-ico")) continue;
     const name = iconFor(a.getAttribute("href") || "");
     if (!name) continue;
-    const wrap = document.createElement("span");
-    wrap.className = "lx-ico-wrap"; wrap.append(svg(name));
-    a.prepend(wrap);
+    a.prepend(chip(name));
     a.classList.add("has-ico");
   }
   /* rail: FLOW/PLAN/VISION/AI get their own marks */
@@ -79,4 +102,32 @@
     const n = rail[b.textContent.trim()];
     if (n && !b.querySelector(".lx-ico") && !b.parentElement.querySelector(".lx-ico-wrap")) b.prepend(svg(n));
   }
+})();
+/* dark guard: neutralise any leftover light surfaces / dark text from legacy styles */
+(() => {
+  const lum = c => { const m = c.match(/[\d.]+/g); if (!m) return null; const a = m.length > 3 ? +m[3] : 1; if (a < .4) return null;
+    const [r, g, b] = m.map(Number); return { L: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, sat: (Math.max(r, g, b) - Math.min(r, g, b)) / 255 }; };
+  function guard() {
+    const scope = document.querySelectorAll("main *, .lx-mega *");
+    for (const el of scope) {
+      if (el.closest("svg, canvas, img, video, .lx-intro, .rp-wrap, .lx-button, .btn-primary")) continue;
+      const cs = getComputedStyle(el);
+      const bg = lum(cs.backgroundColor);
+      if (bg && bg.L > .78 && bg.sat < .2) el.classList.add("lx-dark-fixed");
+    }
+    for (const el of scope) {
+      if (el.closest("svg, .lx-button, .btn-primary, .lx-play, .lx-dark-keep, .rp-wrap")) continue;
+      if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+      const c = lum(getComputedStyle(el).color);
+      if (!c) continue;
+      let p = el, bg = null;
+      while (p) { const l = lum(getComputedStyle(p).backgroundColor); if (l) { bg = l; break; } p = p.parentElement; }
+      if (bg && bg.L > .45) continue;
+      if (c.L < .35) el.style.setProperty("color", /^(P|LI|SPAN|SMALL|FIGCAPTION|TD)$/.test(el.tagName) ? "var(--lx-muted)" : "var(--lx-ink)", "important");
+      else if (c.sat > .35 && cs_blue(getComputedStyle(el).color)) el.style.setProperty("color", "var(--lx-gold)", "important");
+    }
+  }
+  function cs_blue(c) { const m = c.match(/[\d.]+/g); return m && +m[2] > +m[0] + 40; }
+  if (document.readyState === "complete") guard(); else addEventListener("load", guard, { once: true });
+  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(guard, 250); }).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
 })();

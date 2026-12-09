@@ -249,3 +249,66 @@ a.has-ico:hover .lx-ico path, a.has-ico:hover .lx-ico rect, a.has-ico:hover .lx-
 }
 @media (prefers-reduced-motion: reduce) { .lx-wave, .lx-orbs, .lx-intro, .lx-cursor-dot, .lx-cursor-ring { display: none !important; } }
 @media (max-width: 680px) { body::after { display: none; } .lx-orbs i { filter: blur(60px); } }
+
+/* ===== v3: dark-only, neural background, chip icons ===== */
+:root { color-scheme: dark; }
+.lx-theme, [data-lx-theme-toggle] { display: none !important; }
+.lx-neural { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; opacity: .95; }
+.lx-wave { opacity: .55; }
+.lx-glyphs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.lx-glyph { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); color: var(--lx-gold); opacity: 0;
+  animation: lx-glyph var(--d) ease-in-out var(--dl) infinite; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--lx-gold) 50%, transparent)); }
+.lx-glyph svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.lx-glyph.is-spin svg { animation: lx-spin 18s linear infinite; }
+@keyframes lx-glyph { 0%,100% { opacity: 0; transform: translate3d(0, 20px, 0) scale(.85); } 40%,60% { opacity: .16; } 50% { transform: translate3d(14px, -16px, 0) scale(1); } }
+@keyframes lx-spin { to { transform: rotate(360deg); } }
+/* keep page content above background layers */
+main, .lx-foot { position: relative; z-index: 1; }
+
+/* chip icons */
+.lx-ico-wrap { position: relative; width: 3rem !important; height: 3rem !important; border: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible; }
+.lx-chip { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lx-chip-f { fill: color-mix(in srgb, var(--lx-gold) 7%, #0d0c0a); stroke: color-mix(in srgb, var(--lx-gold) 32%, transparent); stroke-width: 1; }
+.lx-chip-p { stroke: color-mix(in srgb, var(--lx-gold) 45%, transparent); stroke-width: 1.2; stroke-linecap: round; }
+.lx-chip-c { fill: none; stroke: var(--lx-gold); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 8 200; animation: lx-chip-run 4s linear infinite; filter: drop-shadow(0 0 3px var(--lx-gold)); }
+@keyframes lx-chip-run { to { stroke-dashoffset: -208; } }
+.lx-chip-scan { position: absolute; inset: 4px; overflow: hidden; clip-path: polygon(12% 0, 88% 0, 100% 12%, 100% 88%, 88% 100%, 12% 100%, 0 88%, 0 12%); }
+.lx-chip-scan::after { content: ""; position: absolute; inset-inline: 0; height: 40%; top: -40%; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--lx-gold) 22%, transparent), transparent); animation: lx-scan 3.2s ease-in-out infinite; }
+@keyframes lx-scan { 0% { top: -40%; } 60%,100% { top: 110%; } }
+.lx-ico-wrap > .lx-ico { position: relative; width: 1.45rem !important; height: 1.45rem !important; }
+.lx-ico .lx-ico-g { stroke: url(#lxIcoG); }
+.lx-ico { stroke-width: 1.4 !important; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--lx-gold) 45%, transparent)); }
+.lx-ico-n { fill: #fff3d6; stroke: none; animation: lx-node 2.4s ease-in-out calc(var(--i) * .35s) infinite; }
+@keyframes lx-node { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+a.has-ico:hover .lx-ico-wrap { transform: translateY(-3px) scale(1.08); }
+a.has-ico:hover .lx-chip-f { stroke: var(--lx-gold); fill: color-mix(in srgb, var(--lx-gold) 16%, #0d0c0a); }
+a.has-ico:hover .lx-chip-c { animation-duration: 1.2s; }
+.lx-mega a.has-ico .lx-ico-wrap, .lx-route-jump .lx-ico-wrap, .lx-route-plate .lx-ico-wrap, .lx-rail > a.has-ico .lx-ico-wrap, .sp-related .lx-ico-wrap { width: 2.2rem !important; height: 2.2rem !important; }
+.lx-mega a.has-ico .lx-ico-wrap > .lx-ico, .lx-route-jump .lx-ico-wrap > .lx-ico, .lx-route-plate .lx-ico-wrap > .lx-ico, .lx-rail .lx-ico-wrap > .lx-ico, .sp-related .lx-ico-wrap > .lx-ico { width: 1.05rem !important; height: 1.05rem !important; }
+.lx-mega .lx-chip-scan, .lx-route-jump .lx-chip-scan { display: none; }
+@media (prefers-reduced-motion: reduce) { .lx-neural, .lx-glyphs { display: none !important; } .lx-chip-c, .lx-chip-scan::after, .lx-ico-n { animation: none !important; } }
+/* dark-only remap of legacy light palette */
+.light, .sp-body, main article { --light: transparent; --light-2: color-mix(in srgb, var(--lx-surface) 80%, transparent); --ink: var(--lx-ink); --muted-l: var(--lx-muted); --line-l: color-mix(in srgb, var(--lx-gold) 18%, transparent); background: transparent !important; color: var(--lx-ink); }
+.light a, .light .kicker, .light .idx, .now-n, .faq-icon { color: var(--lx-gold) !important; }
+.sp-problem { border-inline-start-color: var(--lx-gold) !important; }
+.sp-list li { background: color-mix(in srgb, var(--lx-surface) 78%, transparent) !important; color: var(--lx-ink) !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--lx-gold) 16%, transparent) !important; backdrop-filter: blur(8px); }
+.sp-list li::before { background: var(--lx-gold) !important; }
+.lx-dark-fixed { background-color: color-mix(in srgb, var(--lx-surface) 82%, transparent) !important; color: var(--lx-ink) !important; border-color: color-mix(in srgb, var(--lx-gold) 20%, transparent) !important; backdrop-filter: blur(8px); }
+.btn-ghost.lx-dark-fixed { background-color: transparent !important; border: 1px solid color-mix(in srgb, var(--lx-gold) 45%, transparent) !important; color: var(--lx-ink) !important; }
+.btn-ghost.lx-dark-fixed:hover { background-color: color-mix(in srgb, var(--lx-gold) 12%, transparent) !important; }
+table.cmp th, table.cmp td { border-color: color-mix(in srgb, var(--lx-gold) 16%, transparent) !important; color: var(--lx-ink); }
+table.cmp thead th { background: color-mix(in srgb, var(--lx-gold) 10%, transparent) !important; color: var(--lx-gold) !important; }
+.skip-link { background: var(--lx-gold) !important; color: #11100e !important; }
+.btn-ghost { background: transparent !important; border: 1px solid color-mix(in srgb, var(--lx-gold) 45%, transparent) !important; color: var(--lx-ink) !important; }
+.btn-ghost:hover { background: color-mix(in srgb, var(--lx-gold) 12%, transparent) !important; }
+:root, input, progress { accent-color: var(--lx-gold); }
+#try { background: transparent !important; }
+/* legacy v2 navy/blue palette -> LignoX black & gold */
+:root { --night: #0f0e0c; --navy: #11100e; --deep: #1b1814; --panel: #1b1814; --line-d: rgba(228,185,116,.16); --text-d: #faf4e9; --muted-d: #c4b8a4;
+  --blue: #e4b974; --blue-2: #efc98a; --cyan: #e4b974; --violet: #c9a66b; --glow: 0 0 90px -10px rgba(228,185,116,.35); }
+.dark { background: transparent !important; }
+.device, .concept, .dark .card { background: linear-gradient(160deg, rgba(34,29,22,.88), rgba(17,16,14,.9)) !important; box-shadow: 0 0 0 1px var(--line-d), 0 40px 80px -40px rgba(0,0,0,.8) !important; }
+.trust { background: linear-gradient(90deg, transparent, rgba(228,185,116,.06), transparent) !important; }
+.dark .card li { color: var(--lx-ink) !important; }
+.dark a.card:hover { box-shadow: 0 0 0 1px var(--lx-gold), 0 20px 40px -20px rgba(228,185,116,.4) !important; }
+.dark .st-beta { background: rgba(228,185,116,.12) !important; color: #efc98a !important; }
