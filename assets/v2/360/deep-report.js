@@ -84,6 +84,42 @@
     return { byId, recs, ranked, shown, enough, strengths, weaknesses, confirmed, pending, gantt, kpis, maturityDist, insufficient, DIMS, OWNER };
   }
 
+  /* ---------- per-domain practical analysis (deterministic, template-driven) ---------- */
+  const fill = (str, o) => String(str || "").replace(/\{(\w+)\}/g, (m, k) => (o[k] == null ? "" : o[k]));
+  function analyzeAll(R, D, ctx) {
+    const TP = ctx.templates || { general: {}, domains: {} }, G = TP.general || {}, rules = ctx.rules || [];
+    const L = Object.assign({ current: "وضعیت فعلی", cause: "ریشهٔ احتمالی", impact: "اثر بر کسب‌وکار", todo: "چه باید کرد", kpi: "شاخص پیگیری", example: "مثال کارگاهی" }, G.labels || {});
+    const wk = x => fill(G.weeks || "هفته {from} تا {to}", { from: fa(x.from), to: fa(x.to) });
+    const out = {};
+    D.shown.forEach(d => {
+      const T = (TP.domains || {})[d.id] || {}, owner = T.owner || OWNER[d.id] || "مدیرعامل";
+      const o = { name: d.name, score: d.enough ? fa(d.score) : "", level: d.maturity ? d.maturity.label : INS, valid: fa(d.answered), total: fa(d.applicable), min: fa(R.domainMinValid), owner, dk: fa(d.dontKnow) };
+      const mkSteps = arr => (arr || []).map(x => ({ text: fill(x.text, o), owner: fill(x.owner || owner, o), weeks: wk(x) }));
+      const kpi = T.kpi ? { name: T.kpi.name, how: T.kpi.how } : null;
+      if (!d.enough) {
+        out[d.id] = { enough: false, labels: L, insufficient: fill(G.insufficient || "برای تحلیل این حوزه داده کافی نیست ({valid} از {total} پاسخ معتبر).", o),
+          steps: [{ text: fill(G.insufficientStep || "پرسش‌های «نمی‌دانم» این حوزه را تکمیل کنید.", o), owner, weeks: wk({ from: 1, to: 2 }) }], kpi };
+        return;
+      }
+      const valid = d.questions.filter(q => q.state === "valid");
+      const weak = valid.filter(q => q.score <= 50).sort((a, b) => a.score - b.score).slice(0, 2);
+      const strong = valid.filter(q => q.score >= 75).sort((a, b) => b.score - a.score).slice(0, 1);
+      const qs = {}; d.questions.forEach(q => { if (q.state === "valid") qs[q.id] = q.score; });
+      let causes = R.hypotheses.filter(h => h.domain === d.id).slice(0, 2).map(h => ({ text: h.hypothesis, note: h.strength + " · " + h.evidenceText }));
+      if (!causes.length && d.score < 75) {
+        const cand = rules.filter(r => r.domain === d.id).map(r => { const v = r.questions.map(id => qs[id]).filter(x => x !== undefined); return { r, n: v.length, avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : 101 }; })
+          .filter(x => x.n >= 1 && x.avg < 60).sort((a, b) => a.avg - b.avg);
+        if (cand.length) causes = [{ lead: G.causeWeakSignal || "", text: cand[0].r.hypothesis, note: "" }];
+      }
+      const strongDom = d.score >= 75;
+      out[d.id] = { enough: true, labels: L, current: fill(G.current || "امتیاز {name} {score} از ۱۰۰ است.", o), weak, strong,
+        weakLead: G.weakLead || "ضعیف‌ترین رویه‌ها:", strongLead: G.strongLead || "رویه‌های قوت:", noWeak: G.noWeak || "رویه ضعیف مشخصی دیده نشد.",
+        dkNote: d.dontKnow >= 2 ? fill(G.dkNote || "", o) : "", causes, causeNone: G.causeNone || "",
+        impact: (T.impact || []).slice(0, strongDom ? 1 : 3), steps: mkSteps(strongDom && G.strongSteps ? G.strongSteps : (T.steps || []).slice(0, 5)), kpi, example: strongDom ? "" : (T.example || "") };
+    });
+    return out;
+  }
+
   /* ---------- HTML helpers ---------- */
   const lvlN = d => (d && d.maturity ? d.maturity.level : 0);
   const fig = (id, title, sub, alt, table, h, cls) => `<figure class="dr-fig${cls ? " " + cls : ""}" aria-labelledby="${id}-t">
@@ -179,18 +215,30 @@
     const mini = d => `<div class="dr-mini" role="img" aria-label="${esc("پاسخ‌های " + d.name + ": " + d.countText)}">${d.questions.map(q => {
       const t = q.state === "valid" ? fa(q.score) : q.state === "dk" ? "نمی‌دانم" : q.state === "na" ? "موضوعیت ندارد" : "بی‌پاسخ";
       return `<span class="q-${q.state}" title="${esc(q.id + " — " + t)}"><i style="height:${q.state === "valid" ? Math.max(4, q.score) : 100}%"></i></span>`; }).join("")}</div>`;
-    const domHtml = sec("domains", "۷", "جزئیات حوزه‌ها", `<div class="dr-doms">${dom.map(d => {
-      const H = hypBy[d.id] || [], Rr = recsBy[d.id] || [], K = kpiBy[d.id] || [];
+    const AN = analyzeAll(R, D, ctx);
+    const steps = A => `<ol class="dr-steps">${A.steps.map(x => `<li><span>${esc(x.text)}</span><small>${esc(x.owner)} · ${esc(x.weeks)}</small></li>`).join("")}</ol>`;
+    const anBody = (d, A) => {
+      const L = A.labels;
+      if (!A.enough) return `<div class="dr-an dr-an-na"><p class="dr-an-ins"><b>${esc(INS)}.</b> ${esc(A.insufficient)}</p>
+        <div class="dr-an-c"><h5>${esc(L.todo)}</h5>${steps(A)}</div>${A.kpi ? `<p class="dr-an-k"><b>${esc(L.kpi)}:</b> ${esc(A.kpi.name)} — <span>${esc(A.kpi.how)}</span></p>` : ""}</div>`;
+      return `<div class="dr-an">
+        <div class="dr-an-c"><h5>${esc(L.current)}</h5><p>${esc(A.current)}</p>
+          ${A.weak.length ? `<p class="dr-an-q"><b>${esc(A.weakLead)}</b> ${A.weak.map(q => `«${esc(q.text)}» <span class="dr-qs">امتیاز ${fa(q.score)}</span>`).join("؛ ")}</p>` : `<p class="dr-an-q">${esc(A.noWeak)}</p>`}
+          ${A.strong.length ? `<p class="dr-an-q"><b>${esc(A.strongLead)}</b> ${A.strong.map(q => `«${esc(q.text)}» <span class="dr-qs">امتیاز ${fa(q.score)}</span>`).join("؛ ")}</p>` : ""}
+          ${A.dkNote ? `<p class="dr-an-q dr-muted">${esc(A.dkNote)}</p>` : ""}
+          <h5>${esc(L.cause)}</h5>${A.causes.length ? `<ul class="dr-an-l">${A.causes.map(c => `<li>${c.lead ? esc(c.lead) + " " : ""}<b>${esc(c.text)}</b>${c.note ? ` <small>${esc(c.note)}</small>` : ""}</li>`).join("")}</ul>` : `<p>${esc(A.causeNone)}</p>`}
+          <h5>${esc(L.impact)}</h5><ul class="dr-an-l">${A.impact.map(i => `<li><b>${esc(i.area)}:</b> ${esc(i.text)}</li>`).join("")}</ul></div>
+        <div class="dr-an-c"><h5>${esc(L.todo)}</h5>${steps(A)}
+          ${A.kpi ? `<h5>${esc(L.kpi)}</h5><p class="dr-an-k"><b>${esc(A.kpi.name)}</b> — ${esc(A.kpi.how)}</p>` : ""}
+          ${A.example ? `<p class="dr-an-ex"><b>${esc(L.example)}:</b> ${esc(A.example)}</p>` : ""}</div></div>`;
+    };
+    const domHtml = sec("domains", "۷", "تحلیل عملی حوزه‌ها", `<div class="dr-doms">${dom.map(d => {
+      const A = AN[d.id];
       return `<details class="dr-dom"><summary><span class="dr-dn">${esc(d.name)}</span><span class="dr-ds">${d.enough ? fa(d.score) : `<span class="dr-na">${INS}</span>`}</span><span class="dr-dl">${d.maturity ? "سطح " + fa(d.maturity.level) : ""}</span></summary>
         <div class="dr-dom-b">
-          <p class="dr-muted">${esc(d.maturity ? d.maturity.label : INS)} · ${esc(d.countText)}${d.dontKnow ? " · " + fa(d.dontKnow) + " «نمی‌دانم»" : ""}</p>
-          ${mini(d)}
-          <p class="dr-legend"><span class="q-valid"></span>پاسخ معتبر (ارتفاع = امتیاز) <span class="q-dk"></span>نمی‌دانم <span class="q-unanswered"></span>بی‌پاسخ</p>
-          ${H.length ? `<h5>فرضیه‌های ریشه‌ای</h5><ul>${H.map(h => `<li><b>${esc(h.hypothesis)}</b><small>${esc(h.strength)} · ${esc(h.evidenceText)}${h.evidence.length ? " · شواهد: " + h.evidence.map(e => `<bdi dir="ltr">${esc(e.id)}</bdi>`).join("، ") : ""}</small></li>`).join("")}</ul>` : ""}
-          ${Rr.length ? `<h5>توصیه‌ها</h5><ul>${Rr.map(r => `<li>${esc(r.text)}<small>${esc(r.owner)} · ${esc(r.timeframe)} · گام اول: ${esc(r.firstStep)}</small></li>`).join("")}</ul>` : ""}
-          ${K.length ? `<h5>شاخص‌ها</h5><ul>${K.map(k => `<li>${esc(k.name)} <small>${k.dir === "کاهش" ? "↓" : "↑"} ${esc(k.dir)}</small></li>`).join("")}</ul>` : ""}
-          ${!H.length && !Rr.length ? `<p class="dr-muted">${d.enough ? "برای این حوزه فرضیه یا توصیه اولویت‌داری استخراج نشد." : "برای تحلیل این حوزه دست‌کم " + fa(R.domainMinValid) + " پاسخ معتبر لازم است."}</p>` : ""}
-        </div></details>`; }).join("")}</div>`);
+          <div class="dr-dom-meta"><p class="dr-muted">${esc(d.maturity ? d.maturity.label : INS)} · ${esc(d.countText)}${d.dontKnow ? " · " + fa(d.dontKnow) + " «نمی‌دانم»" : ""}</p>${mini(d)}</div>
+          ${anBody(d, A)}
+        </div></details>`; }).join("")}</div>`, "هر حوزه: آنچه پاسخ‌ها نشان می‌دهند، ریشهٔ احتمالی، اثر بر کسب‌وکار، گام‌های عملی با مسئول و هفته، و شاخص پیگیری. متن‌ها قاعده‌محورند (بدون مدل زبانی) و باید در جلسه مدیریت تأیید شوند.");
 
     const hidden = R.domains.filter(d => d.status === "hidden").map(d => d.name);
     const notes = sec("notes", "۸", "یادداشت‌ها و محدودیت‌ها", `<p>${esc(R.aiAdvice.text)}</p>
@@ -210,5 +258,5 @@
     return { html: `<article class="dr" lang="fa" dir="rtl">${head}${summary}${chartsHtml}${blockersHtml}${roadHtml}${actHtml}${kpiHtml}${domHtml}${notes}</article>`, derived: D };
   }
 
-  root.LX360DeepReport = { render, derive, kpiDir };
+  root.LX360DeepReport = { render, derive, kpiDir, analyzeAll };
 })(typeof self !== "undefined" ? self : this);

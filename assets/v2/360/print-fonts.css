@@ -1,0 +1,12 @@
+/* LignoX 360 reports — static (non-variable) Vazirmatn instances.
+ * Chrome embeds variable fonts in PDFs as Type 3 glyph programs (tens of MB); static instances embed as
+ * small TrueType subsets, so the browser's own Save-as-PDF stays a few hundred KB. */
+@font-face{font-family:"LX Vazir";src:url("/assets/fonts/Vazirmatn-Static-400-sub.woff2") format("woff2");font-weight:100 549;font-display:swap}
+@font-face{font-family:"LX Vazir";src:url("/assets/fonts/Vazirmatn-Static-700-sub.woff2") format("woff2");font-weight:550 799;font-display:swap}
+@font-face{font-family:"LX Vazir";src:url("/assets/fonts/Vazirmatn-Static-900-sub.woff2") format("woff2");font-weight:800 1000;font-display:swap}
+.dr,.dr *,#report,#report *:not(.mono){font-family:"LX Vazir",Tahoma,sans-serif!important}
+@media print{
+ html body,html body *:not(.mono){font-family:"LX Vazir",Tahoma,sans-serif!important}
+ body::after,body::before,canvas.lx-neural,.lx-orbs,.lx-glyphs,.lx-cursor-dot,.lx-cursor-ring,#lx-boot,.lx-foot-glow{display:none!important}
+ *{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}

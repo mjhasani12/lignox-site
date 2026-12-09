@@ -6,7 +6,7 @@
 (function (root) {
   "use strict";
   const FA = "۰۱۲۳۴۵۶۷۸۹", fa = n => String(n).replace(/\d/g, d => FA[d]);
-  const FONT = "Vazirmatn, Tahoma, sans-serif";
+  const FONT = "\"LX Vazir\", Vazirmatn, Tahoma, sans-serif";
   const C = { ink: "#0d0607", muted: "#6e6e73", acc: "#9a6a2a", dec: "#be9055", grid: "rgba(13,6,7,.07)", ref: "rgba(13,6,7,.45)", na: "#ececef", naLine: "#c4c4ca", soft: "#f6f1ea", ink2: "#2a2021" };
   const LV = ["#efe3d1", "#dcc09a", "#be9055", "#9a6a2a", "#5c3f17"]; // maturity level 1..5
   const LVTXT = ["#0d0607", "#0d0607", "#0d0607", "#ffffff", "#ffffff"];
@@ -36,15 +36,15 @@
         data: [{ value: s, name: R.overall.maturity ? R.overall.maturity.label : "" }] }] });
     },
     maturity(R, D) {
-      const cats = D.maturityDist.map(m => "سطح " + fa(m.level)).concat(D.insufficient.length ? [small() ? "داده کافی\nنیست" : INS] : []);
+      const cats = D.maturityDist.map(m => "سطح " + fa(m.level)).concat(D.insufficient.length ? ["داده\nکافی نیست"] : []);
       const data = D.maturityDist.map((m, i) => ({ value: m.count, itemStyle: { color: LV[i], borderRadius: [4, 4, 0, 0] } }))
         .concat(D.insufficient.length ? [{ value: D.insufficient.length, itemStyle: { color: C.na, decal: DECAL, borderRadius: [4, 4, 0, 0] } }] : []);
       const mx = Math.max(1, ...data.map(d => d.value));
-      return Object.assign(base(), { grid: { left: 12, right: 30, top: 26, bottom: small() ? 40 : 30 },
+      return Object.assign(base(), { grid: { left: 12, right: 30, top: 26, bottom: 44 },
         tooltip: Object.assign(base().tooltip, { trigger: "item", formatter: p => p.name + "<br>" + fa(p.value) + " حوزه" + (D.maturityDist[p.dataIndex] ? "<br>" + (D.maturityDist[p.dataIndex].domains.join("، ") || "") : "") }),
-        xAxis: { type: "category", data: cats, inverse: true, axisTick: { show: false }, axisLine: { lineStyle: { color: C.grid } }, axisLabel: Object.assign({}, axisTxt, { interval: 0, fontSize: small() ? 10 : 11.5 }) },
+        xAxis: { type: "category", data: cats, inverse: true, axisTick: { show: false }, axisLine: { lineStyle: { color: C.grid } }, axisLabel: Object.assign({}, axisTxt, { interval: 0, hideOverlap: false, margin: 8, lineHeight: 15, fontSize: small() ? 10 : 11 }) },
         yAxis: { type: "value", position: "right", minInterval: 1, max: mx + 1, splitLine: { lineStyle: { color: C.grid } }, axisLabel: Object.assign({}, axisTxt, { formatter: v => fa(v) }) },
-        series: [{ type: "bar", data, barMaxWidth: 46, label: { show: true, position: "top", fontFamily: FONT, fontWeight: 700, color: C.ink, formatter: p => fa(p.value) } }] });
+        series: [{ type: "bar", data, barMaxWidth: 40, barCategoryGap: "38%", label: { show: true, position: "top", fontFamily: FONT, fontWeight: 700, color: C.ink, formatter: p => fa(p.value) } }] });
     },
     radar(R, D) {
       const ds = D.shown, sm = small(), tgt = R.target;

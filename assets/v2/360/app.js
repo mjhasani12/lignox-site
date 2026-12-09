@@ -12,6 +12,7 @@
   const save = () => { try { if (state && state.demo) sessionStorage.setItem("lx360.demo", JSON.stringify(state)); else localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ } };
   const fresh = () => ({ v: 1, assessmentId: LX.newAssessmentId(), createdAt: new Date().toISOString(), intake: {}, answers: {}, current: null, completedAt: null, lead: {} });
 
+  if (window.LX360Site) window.LX360Site.price(document);
   let startNow = null, pendingStart = false;
   document.getElementById("btnStart").addEventListener("click", e => { e.preventDefault(); e.stopPropagation();
     if (startNow) startNow(); else { pendingStart = true; view.innerHTML = '<div class="x-card"><p>در حال آماده‌سازی پرسشنامه…</p></div>'; toApp(); } });
@@ -261,6 +262,19 @@
     }).catch(() => { document.querySelectorAll(".x-cv").forEach(el => (el.innerHTML = `<p class="x-empty">نمودار بارگذاری نشد؛ جدول داده را باز کنید.</p>`)); });
   }
 
+  /* ---------------- assessment submission for consulting follow-up (only with contact consent) ---------------- */
+  const CONSENT_TEXT = "اطلاعات و پاسخ‌های شما برای پیگیری و مشاوره برای تیم LignoX ارسال می‌شود.";
+  function sendAssessment(L) {
+    if (!window.LX360Site || !L || !L.contact || state.demo || !state.completedAt) return Promise.resolve("skipped");
+    let r = null; try { r = compute(); } catch (e) { r = null; }
+    const I = (r && r.indices) || {}, idx = {}; Object.keys(I).forEach(k => { idx[k] = I[k] && Number.isFinite(I[k].value) ? Math.round(I[k].value) : null; });
+    const doms = {}; Object.values((r && r.domains) || {}).forEach(d => { doms[d.id] = d.status === "ok" && Number.isFinite(d.score) ? Math.round(d.score) : null; });
+    const lead = {}; ["name", "org", "position", "mobile", "email", "orgPhone", "city", "website", "notes"].forEach(k => { if (L[k]) lead[k] = L[k]; });
+    return window.LX360Site.submit({ type: "scan", assessmentId: state.assessmentId, intake: state.intake, lead, answers: state.answers,
+      summary: { indices: idx, maturityLevel: r && r.maturity ? r.maturity.level || null : null, domains: doms, findings: r ? r.findings.slice(0, 5).map(f => f.title) : [] },
+      modelVersion: state.modelVersion || (config && config.version) || null, completedAt: state.completedAt, consent: true, consentText: CONSENT_TEXT, consentAt: new Date().toISOString(), source: location.origin + "/360/" });
+  }
+
   /* ---------------- lead form (§27) ---------------- */
   function leadForm(r) {
     const L = state.lead || {}, api = window.LIGNOX_API_URL;
@@ -280,7 +294,8 @@
         <label class="x-field x-wide"><span>توضیحات تکمیلی <small>(اختیاری)</small></span><textarea name="notes" rows="2">${esc(L.notes || "")}</textarea></label>
       </div>
       <label class="x-consent"><input type="checkbox" name="cEmail" ${L.email_ok ? "checked" : ""}/> <span>مایلم نسخه کامل گزارش عارضه‌یابی به ایمیل من ارسال شود.</span></label>
-      <label class="x-consent"><input type="checkbox" name="cContact" ${L.contact ? "checked" : ""}/> <span>مایلم تیم LignoX نتایج ارزیابی سازمان من را بررسی کرده و برای ارائه راهکار و مشاوره تخصصی با من تماس بگیرد.</span></label>
+      <label class="x-consent"><input type="checkbox" name="cContact" aria-describedby="cContactNote" ${L.contact ? "checked" : ""}/> <span>مایلم تیم LignoX نتایج ارزیابی سازمان من را بررسی کرده و برای ارائه راهکار و مشاوره تخصصی با من تماس بگیرد.</span></label>
+      <p class="x-hint" id="cContactNote">${CONSENT_TEXT}</p>
       <p class="x-hint">با انتخاب گزینه دوم، خلاصه نتایج و اطلاعات تماس شما برای بررسی تخصصی به تیم LignoX ارسال می‌شود. عدم رضایت تماس، مانع دریافت گزارش نیست. <a href="/privacy/#lignox-360">سیاست حریم خصوصی LignoX 360</a></p>
       <p class="x-err" id="leadErr" role="alert" hidden></p><p class="x-ok" id="leadOk" role="status" hidden></p>
       <div class="actions"><a class="btn btn-primary" href="/360/report/${state.demo ? "?demo=1" : ""}">دانلود PDF</a><button class="btn btn-ghost" type="submit">${api ? "ثبت درخواست" : "ثبت درخواست (پس از فعال‌شدن ارسال آنلاین)"}</button>
@@ -299,8 +314,11 @@
       const errors = LX.validateLead(L, consents);
       if (Object.keys(errors).length) { err.hidden = false; err.textContent = Object.values(errors).join(" "); return; }
       const payload = LX.buildLeadPayload(compute(), state.intake, L, consents, { assessmentId: state.assessmentId, createdAt: state.createdAt, consentAt: new Date().toISOString() });
+      const siteP = consents.contact ? sendAssessment(L) : Promise.resolve("skipped");
       const res = await LX.submitLead(payload, { endpoint: window.LIGNOX_API_URL, storage: localStorage });
-      if (res.status === "not_configured") { ok.hidden = false; ok.innerHTML = `ارسال آنلاین در این نسخه سایت فعال نیست و <b>اطلاعات شما برای کسی ارسال نشد</b>. گزارش را از «دانلود PDF» بگیرید${consents.contact ? ` و برای بررسی تخصصی با <a href="tel:${window.LIGNOX_CONTACT_TEL}"><span class="ltr">${window.LIGNOX_CONTACT_TEL_FA}</span></a> تماس بگیرید` : ""}.`; }
+      const sres = await siteP;
+      if (res.status === "not_configured" && sres === "sent") { ok.hidden = false; ok.textContent = "اطلاعات و پاسخ‌های شما برای پیگیری و مشاوره به تیم LignoX ارسال شد."; }
+      else if (res.status === "not_configured") { ok.hidden = false; ok.innerHTML = `ارسال آنلاین در این نسخه سایت فعال نیست و <b>اطلاعات شما برای کسی ارسال نشد</b>. گزارش را از «دانلود PDF» بگیرید${consents.contact ? ` و برای بررسی تخصصی با <a href="tel:${window.LIGNOX_CONTACT_TEL}"><span class="ltr">${window.LIGNOX_CONTACT_TEL_FA}</span></a> تماس بگیرید` : ""}.`; }
       else if (res.status === "sent") { ok.hidden = false; ok.textContent = consents.email ? "درخواست ثبت شد. گزارش به ایمیل شما ارسال خواهد شد." : "درخواست ثبت شد."; }
       else { err.hidden = false; err.textContent = "ارسال در حال حاضر ممکن نشد. درخواست روی همین دستگاه نگه داشته شد تا دوباره تلاش کنید؛ گزارش PDF همچنان قابل دانلود است."; }
     });
