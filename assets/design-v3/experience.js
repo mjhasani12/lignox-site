@@ -106,7 +106,7 @@
     steps.forEach((button, index) => button.addEventListener("click", () => select(index)));
     select(0);
     addEventListener("scroll", () => {
-      if (scheduled || reduced.matches || small.matches) return;
+      if (scheduled || small.matches) return;
       scheduled = true;
       requestAnimationFrame(() => {
         scheduled = false;

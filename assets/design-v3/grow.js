@@ -22,8 +22,8 @@
       for (const a of N) { ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.arc(a.x, a.y, 1.8 + Math.sin(t / 900 + a.p) * .6, 0, 6.283); ctx.fill(); }
       for (let i = pulses.length - 1; i >= 0; i--) { const p = pulses[i]; p.k += .012 * dt; if (p.k >= 1) { pulses.splice(i, 1); continue; }
         const x = p.a.x + (p.b.x - p.a.x) * p.k, y = p.a.y + (p.b.y - p.a.y) * p.k;
-        ctx.fillStyle = "rgba(245,77,52,.9)"; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 6.283); ctx.fill();
-        ctx.fillStyle = "rgba(245,77,52,.18)"; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.283); ctx.fill(); }
+        ctx.fillStyle = "rgba(190,144,85,.9)"; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 6.283); ctx.fill();
+        ctx.fillStyle = "rgba(190,144,85,.18)"; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.283); ctx.fill(); }
     };
     requestAnimationFrame(tick);
   }
@@ -47,4 +47,25 @@
       .from(".lx-g-stat, .lx-g-item", { y: 40, opacity: 0, duration: .8, stagger: .15 }, .9)
 ;
   }, { once: true });
+})();
+/* order trip: scroll completes the stages */
+(() => {
+  const sec = document.querySelector(".lx-trip"); if (!sec) return;
+  const steps = [...sec.querySelectorAll("[data-trip-step]")], pct = sec.querySelector("[data-trip-pct]"), list = sec.querySelector(".lx-trip-steps");
+  const set = p => { p = Math.max(0, Math.min(1, p)); sec.style.setProperty("--p", p.toFixed(4)); list.style.setProperty("--p", p.toFixed(4));
+    const idx = Math.min(steps.length - 1, Math.floor(p * steps.length * .999));
+    steps.forEach((s, i) => { s.classList.toggle("is-done", i < idx || p >= .999); s.classList.toggle("is-now", i === idx && p < .999); });
+    if (pct) pct.textContent = Math.round(p * 100) + "%"; };
+  set(0);
+  const desk = matchMedia("(min-width: 981px)").matches;
+  const go = () => {
+    const g = window.gsap, ST = window.ScrollTrigger;
+    if (g && ST && desk) { g.registerPlugin(ST);
+      ST.create({ trigger: sec, start: "top top", end: "+=" + Math.round(innerHeight * 2.2), pin: sec.querySelector(".lx-trip-pin"), scrub: .6, onUpdate: s => set(s.progress) });
+    } else {
+      const f = () => { const r = list.getBoundingClientRect(); set((innerHeight * .6 - r.top) / r.height); };
+      addEventListener("scroll", f, { passive: true }); f();
+    }
+  };
+  document.readyState === "complete" ? go() : addEventListener("load", go, { once: true });
 })();

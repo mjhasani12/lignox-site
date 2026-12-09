@@ -8,16 +8,20 @@ if (reduced) document.documentElement.classList.add("lx-calm");
 const fine = matchMedia("(pointer: fine)").matches;
 const root = document.documentElement;
 
-/* intro curtain: once per session */
-if (!reduced && !sessionStorage.getItem("lx-intro")) {
-  sessionStorage.setItem("lx-intro", "1");
+/* intro: LignoX logo builds, then the curtain rises. Once per session (?intro=1 forces it). */
+if (!motionOff && (!sessionStorage.getItem("lx-intro2") || /[?&]intro=1/.test(location.search))) {
+  sessionStorage.setItem("lx-intro2", "1");
   const c = document.createElement("div");
-  c.className = "lx-intro"; c.setAttribute("aria-hidden", "true");
-  c.innerHTML = '<div class="lx-intro-core"><img src="/assets/p7/logo-lignox-ink.webp" alt="" width="190" height="61"><i></i><small dir="ltr">INITIALISING FACTORY INTELLIGENCE</small></div>';
-  document.body.append(c);
-  requestAnimationFrame(() => c.classList.add("is-run"));
-  setTimeout(() => c.classList.add("is-out"), 1500);
-  setTimeout(() => c.remove(), 2400);
+  c.className = "lx-intro2"; c.setAttribute("aria-hidden", "true");
+  c.innerHTML = '<div class="lx-i2-logo"><img class="lx-i2-ink" src="/assets/p7/intro-ink.webp" alt="" width="720" height="230"><img class="lx-i2-gold" src="/assets/p7/intro-gold.webp" alt="" width="720" height="230"></div><i class="lx-i2-line"></i>';
+  root.classList.add("lx-intro-on");
+  (document.body || root).append(c);
+  const imgs = [...c.querySelectorAll("img")];
+  const start = () => { requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add("is-run")));
+    setTimeout(() => { c.classList.add("is-out"); root.classList.remove("lx-intro-on"); }, 1900);
+    setTimeout(() => c.remove(), 2900); };
+  Promise.all(imgs.map(i => i.decode ? i.decode().catch(() => {}) : 0)).then(start);
+  setTimeout(() => c.isConnected && !c.classList.contains("is-run") && start(), 1200);
 }
 
 /* dissolving aurora orbs (all devices, cheap CSS) */
@@ -76,7 +80,7 @@ if (!motionOff) {
   let W = 0, H = 0, nodes = [], edges = [], pulses = [];
   const SPR = document.createElement("canvas"); SPR.width = SPR.height = 16;
   { const s = SPR.getContext("2d"), g = s.createRadialGradient(8, 8, 0, 8, 8, 8);
-    g.addColorStop(0, "rgba(245,77,52,1)"); g.addColorStop(.35, "rgba(245,77,52,.5)"); g.addColorStop(1, "rgba(245,77,52,0)");
+    g.addColorStop(0, "rgba(190,144,85,1)"); g.addColorStop(.35, "rgba(190,144,85,.5)"); g.addColorStop(1, "rgba(190,144,85,0)");
     s.fillStyle = g; s.fillRect(0, 0, 16, 16); }
   const COUNT = small ? 34 : innerWidth > 1600 ? 96 : 76;
   function build() {
@@ -168,7 +172,7 @@ if (!motionOff) {
     for (const n of nodes) {
       const a = .25 + n.fire * .75;
       if (n.hub || n.fire > .2) {
-        ctx.strokeStyle = `rgba(213,37,21,${.16 + n.fire * .5})`;
+        ctx.strokeStyle = `rgba(154,106,42,${.16 + n.fire * .5})`;
         ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4 + n.fire * 6, 0, 6.283); ctx.stroke();
       }
       ctx.fillStyle = `rgba(${n.fire > .3 ? "213,37,21" : "80,70,70"},${a * .8})`;

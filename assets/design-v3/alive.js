@@ -28,7 +28,6 @@
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  if (reduced) return;
 
   /* ambient particle network: replaced by alive-fx neural canvas */
   if (false) {
@@ -244,7 +243,7 @@
   if (hero) {
     const h1 = hero.querySelector("h1");
     const words = h1 ? split(h1) : [];
-    const introDelay = sessionStorage.getItem("lx-intro") ? 0 : 1.65;
+    const introDelay = document.documentElement.classList.contains("lx-intro-on") ? 1.9 : 0;
     const tl = gsap.timeline({ delay: introDelay, defaults: { ease: "power4.out" } });
     tl.from(words, { yPercent: 115, rotate: 4, duration: 1.1, stagger: .07 })
       .from(hero.querySelectorAll(".lx-command-copy > p:not(.lx-eyebrow), .lede, h1 + p"), { y: 24, opacity: 0, filter: "blur(6px)", duration: .9, clearProps: "filter" }, "-=.75")
