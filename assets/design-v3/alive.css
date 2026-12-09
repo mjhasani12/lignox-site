@@ -143,7 +143,7 @@ main { background: transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   .lx-ambient, .lx-progress { display: none; }
-  *, *::before, *::after { animation: none !important; }
+  main *:not(.lx-ico-wrap *):not(.lx-chip-scan), main *:not(.lx-ico-wrap *)::before, main *:not(.lx-ico-wrap *)::after, .lx-site-header *, .lx-foot * { animation: none !important; }
   .lx-command-window { translate: none; }
 }
 @media (max-width: 680px) {
@@ -247,7 +247,7 @@ a.has-ico:hover .lx-ico path, a.has-ico:hover .lx-ico rect, a.has-ico:hover .lx-
   .lx-foot-brand { grid-column: 1 / -1; }
   .lx-foot-bottom { flex-direction: column; align-items: flex-start; }
 }
-@media (prefers-reduced-motion: reduce) { .lx-wave, .lx-orbs, .lx-intro, .lx-cursor-dot, .lx-cursor-ring { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .lx-intro, .lx-cursor-dot, .lx-cursor-ring { display: none !important; } }
 @media (max-width: 680px) { body::after { display: none; } .lx-orbs i { filter: blur(60px); } }
 
 /* ===== v3: dark-only, neural background, chip icons ===== */
@@ -286,7 +286,12 @@ a.has-ico:hover .lx-chip-c { animation-duration: 1.2s; }
 .lx-mega a.has-ico .lx-ico-wrap, .lx-route-jump .lx-ico-wrap, .lx-route-plate .lx-ico-wrap, .lx-rail > a.has-ico .lx-ico-wrap, .sp-related .lx-ico-wrap { width: 2.2rem !important; height: 2.2rem !important; }
 .lx-mega a.has-ico .lx-ico-wrap > .lx-ico, .lx-route-jump .lx-ico-wrap > .lx-ico, .lx-route-plate .lx-ico-wrap > .lx-ico, .lx-rail .lx-ico-wrap > .lx-ico, .sp-related .lx-ico-wrap > .lx-ico { width: 1.05rem !important; height: 1.05rem !important; }
 .lx-mega .lx-chip-scan, .lx-route-jump .lx-chip-scan { display: none; }
-@media (prefers-reduced-motion: reduce) { .lx-neural, .lx-glyphs { display: none !important; } .lx-chip-c, .lx-chip-scan::after, .lx-ico-n { animation: none !important; } }
+/* calm mode for OS reduce-motion: ambient stays alive, slower */
+.lx-calm .lx-glyph { animation-duration: calc(var(--d) * 2.2) !important; }
+.lx-calm .lx-glyph.is-spin svg { animation-duration: 48s !important; }
+.lx-calm .lx-chip-c { animation-duration: 9s !important; }
+.lx-calm .lx-chip-scan::after { animation-duration: 7s !important; }
+.lx-calm .lx-ico-n { animation-duration: 5s !important; }
 /* dark-only remap of legacy light palette */
 .light, .sp-body, main article { --light: transparent; --light-2: color-mix(in srgb, var(--lx-surface) 80%, transparent); --ink: var(--lx-ink); --muted-l: var(--lx-muted); --line-l: color-mix(in srgb, var(--lx-gold) 18%, transparent); background: transparent !important; color: var(--lx-ink); }
 .light a, .light .kicker, .light .idx, .now-n, .faq-icon { color: var(--lx-gold) !important; }

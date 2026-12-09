@@ -1,6 +1,10 @@
 /* LignoX FX: WebGL data-wave field, intro curtain, cursor, dissolving orbs. ES module, progressive. */
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const small = matchMedia("(max-width: 680px)").matches;
+/* Ambient background runs even with OS "reduce motion" (common default on Windows laptops), but slower and without cursor/intro effects. ?motion=off disables it. */
+const motionOff = /[?&]motion=off/.test(location.search);
+const calm = reduced ? 0.4 : 1;
+if (reduced) document.documentElement.classList.add("lx-calm");
 const fine = matchMedia("(pointer: fine)").matches;
 const root = document.documentElement;
 
@@ -17,7 +21,7 @@ if (!reduced && !sessionStorage.getItem("lx-intro")) {
 }
 
 /* dissolving aurora orbs (all devices, cheap CSS) */
-if (!reduced) {
+if (!motionOff) {
   const orbs = document.createElement("div");
   orbs.className = "lx-orbs"; orbs.setAttribute("aria-hidden", "true");
   orbs.innerHTML = "<i></i><i></i><i></i><i></i>";
@@ -59,7 +63,7 @@ if (!reduced && fine) {
 }
 
 /* WebGL data-wave field (desktop/tablet; replaces 2D canvas) */
-if (!reduced && !small && !navigator.connection?.saveData) {
+if (!motionOff && !small && !navigator.connection?.saveData) {
   try {
     const THREE = await import("/assets/vendor/three/three.module.min.js");
     const canvas = document.createElement("canvas");
@@ -115,7 +119,7 @@ if (!reduced && !small && !navigator.connection?.saveData) {
     function tick(now) {
       if (!run) return;
       mouse.lerp(target, .06);
-      mat.uniforms.uT.value = (now - t0) / 1000;
+      mat.uniforms.uT.value = (now - t0) / 1000 * calm;
       mat.uniforms.uMouse.value.copy(mouse);
       const max = root.scrollHeight - innerHeight;
       const s = max > 0 ? scrollY / max : 0;
@@ -132,7 +136,7 @@ if (!reduced && !small && !navigator.connection?.saveData) {
 for (const el of document.querySelectorAll(".lx-command-window, .lx-architecture, .lx-journey-board, .lx-mini-console, .lx-assessment-map, .lx-video-frame, .try-box, .lx-route-plate")) el.classList.add("lx-beam");
 
 /* ===== Neural network layer: AI + production + technology ===== */
-if (!reduced) {
+if (!motionOff) {
   const cv = document.createElement("canvas");
   cv.className = "lx-neural"; cv.setAttribute("aria-hidden", "true");
   document.body.prepend(cv);
@@ -179,7 +183,7 @@ if (!reduced) {
     if (!run) return;
     if (small && now - last < 32) { requestAnimationFrame(frame); return; }
     last = now;
-    const t = now / 1000, sy = scrollY * .06;
+    const t = now / 1000 * calm, sy = scrollY * .06;
     ctx.clearRect(0, 0, W, H);
     for (const n of nodes) {
       n.x = n.bx + Math.sin(t * n.sp + n.ph) * 14;
@@ -196,10 +200,10 @@ if (!reduced) {
       ctx.strokeStyle = `rgba(228,185,116,${k * (1 - d / 260)})`;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
-    if (pulses.length < (small ? 10 : 28) && Math.random() < .35) spawn();
+    if (pulses.length < (small ? 10 : 28) && Math.random() < .35 * calm) spawn();
     for (let p = pulses.length - 1; p >= 0; p--) {
       const q = pulses[p], a = nodes[q.a], b = nodes[q.b];
-      q.t += q.v;
+      q.t += q.v * calm;
       if (q.t >= 1 || Math.abs(a.y - b.y) > H * .5) {
         b.fire = Math.min(1, b.fire + .7);
         pulses.splice(p, 1);
