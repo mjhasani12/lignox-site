@@ -218,98 +218,98 @@
   function compute() { return dropAsked(LX.computeAll(bank, registry, state.completedAt && !state.modelVersion ? legacyConfig : state.modelVersion === "0.2.0" ? priorConfig : config, state.intake, state.answers, { contactConsent: hasContact() })); }
   const hasContact = () => !!(state && state.lead && (state.lead.mobile || state.lead.email || state.lead.contact));
   function dropAsked(r) { if (r && r.erp && Array.isArray(r.erp.missing)) r.erp.missing = r.erp.missing.filter(m => m !== "حجم تراکنش‌ها و سفارش‌های ماهانه"); return r; }
-  const STLABEL = { ok: "", insufficient: "اطلاعات ناکافی", "not-applicable": "موضوعیت ندارد", "multi-respondent-only": "فقط در ارزیابی چندپاسخ‌دهنده" };
+  const NA = "داده کافی نیست";
+  const STLABEL = { ok: "", insufficient: NA, "not-applicable": "موضوعیت ندارد", "multi-respondent-only": NA };
+  const STSUB = { "multi-respondent-only": "نیازمند ارزیابی چندپاسخ‌دهنده" };
   function tile(i, sub) {
+    if (!i) return "";
     const v = i.value;
-    return `<div class="x-tile"><p class="x-tk mono">${i.key}</p><p class="x-tn">${esc(i.name)}</p><p class="x-tv">${v == null ? `<span class="x-na">${STLABEL[i.status] || "—"}</span>` : fa(v) + '<small>/۱۰۰</small>'}</p>${sub ? `<p class="x-ts">${sub}</p>` : ""}</div>`;
+    return `<div class="x-tile"><p class="x-tk mono">${i.key}</p><p class="x-tn">${esc(i.name)}</p><p class="x-tv">${v == null ? `<span class="x-na">${STLABEL[i.status] || NA}</span>` : fa(v) + '<small>/۱۰۰</small>'}</p>${sub || (v == null && STSUB[i.status]) ? `<p class="x-ts">${sub || STSUB[i.status]}</p>` : ""}</div>`;
   }
   function chartBox(id, title, desc, table, tall) {
     return `<figure class="x-chart"><figcaption><b>${title}</b>${desc ? `<span>${desc}</span>` : ""}</figcaption><div class="x-cv ${tall ? "tall" : ""}" id="${id}" dir="ltr" role="img" aria-label="${esc(title)}"></div>
       ${table ? `<details class="x-tbl"><summary>نمایش جدول داده</summary>${table}</details>` : ""}</figure>`;
   }
+  /* Scan results = the same scope as the Scan PDF (/360/report/) and the site's «Scan رایگان در برابر Deep» table:
+     20 domain scores; root causes only for the main findings; critical answers only (no severity / data status);
+     a general roadmap up to 90 days with owner (no Gantt, no first step); 3 issues + 5 immediate actions + 30-day plan (no RACI, no 30–365 roadmap). */
+  const faD = x => String(x == null ? "" : x).replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+  // isolate Latin runs with spaces/parentheses («BOM (MRP)», «(TOC)») so they do not flip inside Persian text
+  const LATIN = /\(?[A-Za-z][A-Za-z0-9 ()\/&+.\-]*[A-Za-z0-9)]/g;
+  const tb = x => { const str = String(x == null ? "" : x); let out = "", last = 0; for (const m of str.matchAll(LATIN)) { const y = m[0].trim(); const ok = (y.match(/\(/g) || []).length === (y.match(/\)/g) || []).length && /[ ()]/.test(y); out += esc(str.slice(last, m.index)) + (ok ? `<bdi dir="ltr">${esc(m[0])}</bdi>` : esc(m[0])); last = m.index + m[0].length; } return out + esc(str.slice(last)); };
+  const HZW = [[0, 7], [0, 30], [30, 90], [90, 180], [180, 365]];
+  const PRIO = p => ({ P0: 0, P1: 1, P2: 2, P3: 3 }[p] ?? 4);
   function renderResults() {
-    const r = compute(), I = r.indices, ST = registry.statusLabels;
-    const typeLabels = bank.solutionTypes;
+    const r = compute(), I = r.indices;
     const date = new Date(state.completedAt || Date.now()).toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" });
     const isDemo = !!state.demo;
-    const hz = ["فوری", "۳۰ روزه", "۹۰ روزه", "۱۸۰ روزه", "۳۶۵ روزه"];
+    const topFind = r.findings.slice(0, 4);
+    const road = (r.roadmap || []).map(x => ({ ...x, w: Array.isArray(x.window) && x.window.length === 2 ? x.window : HZW[Math.max(0, Math.min(4, x.horizonIndex || 0))] }))
+      .filter(x => x.w[1] <= 90).sort((a, b) => PRIO(a.priority) - PRIO(b.priority) || a.w[0] - b.w[0]).slice(0, 10);
+    const kpis = [...new Set(r.findings.flatMap(f => f.kpis || []))].slice(0, 10);
+    const nec = v => (v >= 70 ? "ضرورت بالا" : v >= 45 ? "ضرورت متوسط" : "ضرورت پایین");
     view.innerHTML = `
     ${isDemo ? `<p class="x-demo">داده نمایشی — این نتایج از یک سازمان فرضی است و فقط برای آشنایی با خروجی ارائه می‌شود. <button class="btn btn-primary btn-sm" data-go="intake">شروع ارزیابی واقعی</button></p>` : ""}
     <div class="x-card x-rhead">
-      <div><p class="kicker">مرحله ۳ از ۳ — نتایج</p><h2 class="h2s">نتیجه عارضه‌یابی اولیه${state.intake.orgName ? " — " + esc(state.intake.orgName) : ""}</h2>
+      <div><p class="kicker">مرحله ۳ از ۳ — نتایج Scan رایگان</p><h2 class="h2s">نتیجه عارضه‌یابی اولیه${state.intake.orgName ? " — " + esc(state.intake.orgName) : ""}</h2>
       <p class="x-label">${esc(r.label)}</p>
-      ${isDemo ? "" : `<p class="x-send-note">${SEND_NOTE}</p>`}
       <p class="x-ids"><span>شناسه: <b class="mono">${esc(state.assessmentId)}</b></span><span>تاریخ: ${date}</span><span>نسخه مدل: <span class="mono">${esc(r.modelId)} ${esc(r.modelVersion)}</span></span><span>تعداد سؤال‌ها: ${fa(r.asked)}</span></p></div>
       <div class="actions"><a class="btn btn-primary" href="/360/report/${isDemo ? "?demo=1" : ""}" id="btnReport">مشاهده و دانلود گزارش PDF</a>${isDemo ? "" : `<a class="btn lx-btn-deep" href="/360/deep/">گام بعد: ارزیابی تخصصی Deep <small>· ۲۴۰ سؤال</small></a>`}<button class="btn btn-ghost" id="btnEdit">ویرایش پاسخ‌ها</button><button class="btn btn-ghost" data-go="intake">ارزیابی جدید</button></div>
     </div>
-    <div class="x-tiles">${tile(I.OHI)}${tile(I.OMI, r.maturity.level ? `سطح ${fa(r.maturity.level)}: ${esc(r.maturity.name)}` : "")}${tile(I.DMI)}${tile(I.ENI, "ضرورت، جدا از آمادگی")}${tile(I.ERI, I.ERI.blockers && I.ERI.blockers.length ? "دارای مانع حیاتی" : "")}${tile(I.ARI)}${tile(I.LFI, esc(r.fit.title))}${tile({ key: "DCI", name: "شاخص اطمینان تشخیص", value: r.confidence.value, status: "ok" }, "اطمینان: " + r.confidence.level)}</div>
-    ${CH.reliability(r)}
-    <p class="x-note">شاخص‌ها مستقل از هم محاسبه می‌شوند؛ امتیاز سلامت سازمان به تناسب LignoX وابسته نیست و ضرورت ERP با آمادگی استقرار یکسان نیست. EGI (شکاف ادراک) فقط در ارزیابی چندپاسخ‌دهنده محاسبه می‌شود. دقت این اعداد در حد یک برآورد اولیه است.</p>
-    <div class="x-card x-sum"><h3>جمع‌بندی صریح</h3><ul>${r.statements.map(s => `<li>${esc(s)}</li>`).join("") || "<li>نتیجه‌گیری صریحی از این پاسخ‌ها به دست نیامد.</li>"}</ul>
-      ${r.criticalIssues.length ? `<div class="x-crit"><b>عارضه‌های بحرانی (فارغ از میانگین‌ها):</b><ul>${r.criticalIssues.map(c => `<li>${esc(c.domainName)}: ${esc(c.text)} — <i>${esc(c.answer)}</i></li>`).join("")}</ul></div>` : ""}</div>
+    <h3 class="x-h3">۱. خلاصه مدیریتی</h3>
+    <div class="x-tiles">${tile(I.OHI)}${tile(I.OMI, r.maturity.level ? `سطح ${fa(r.maturity.level)}: ${esc(r.maturity.name)}` : "")}${tile(I.DMI)}${tile(I.ERI, I.ERI && I.ERI.blockers && I.ERI.blockers.length ? "دارای مانع حیاتی" : "")}${tile(I.ENI, I.ENI && I.ENI.value != null ? nec(I.ENI.value) : "")}${tile(I.ARI)}${tile(I.LFI, esc(r.fit.title))}${tile(I.EGI)}</div>
+    <p class="x-note">شاخص‌ها مستقل از هم محاسبه می‌شوند؛ ضرورت ERP با آمادگی استقرار یکسان نیست. این نتیجه دیدگاه یک پاسخ‌دهنده و در حد برآورد اولیه است.</p>
+    <div class="x-card x-sum"><h3>جمع‌بندی صریح</h3><ul>${r.statements.slice(0, 5).map(s => `<li>${esc(s)}</li>`).join("") || "<li>نتیجه‌گیری صریحی از این پاسخ‌ها به دست نیامد.</li>"}</ul>
+      ${r.criticalIssues.length ? `<div class="x-crit"><b>پاسخ‌های بحرانی:</b><ul>${r.criticalIssues.slice(0, 6).map(c => `<li>${esc(c.domainName)}: ${esc(c.text)} — <i>${esc(c.answer)}</i></li>`).join("")}</ul></div>` : ""}</div>
+    <h3 class="x-h3">۲. سه عارضه اصلی، اقدام فوری و برنامه ۳۰ روزه</h3>
     <div class="x-card sx-card" id="sxScan" aria-busy="true"><p class="muted">در حال آماده‌سازی راهکارهای عملی…</p></div>
-    <h3 class="x-h3">داشبورد تحلیلی</h3>
-    <div class="x-charts">
-      ${r.radarGroups ? r.radarGroups.filter(group => CH.opts.radar(r, true, group)).map(group => chartBox("c-radar-" + group.id, group.name, "", null, true)).join("") : chartBox("c-radar", "نمودار راداری حوزه‌ها", "وضعیت فعلی در برابر سطح هدفی که انتخاب کردید", CH.tables.domains(r), true)}
-      ${chartBox("c-heat", "نقشه حرارتی سلامت سازمان", "حوزه‌ها × ابعاد (تعریف، اندازه‌گیری، اجرا، بهبود)؛ «—» یعنی سؤالی در این بعد پرسیده نشده", CH.tables.heatmap(r), true)}
-      ${chartBox("c-gap", "تحلیل شکاف", `فاصله هر حوزه تا هدف ${fa(r.target.score)}`, null, true)}
-      ${chartBox("c-mat", "سطح بلوغ سازمانی", r.maturity.level ? `سطح فعلی: ${fa(r.maturity.level)} — ${esc(r.maturity.name)}` : "اطلاعات ناکافی")}
-      ${CH.opts.erpMatrix(r) ? chartBox("c-erp", "ضرورت در برابر آمادگی ERP", "دو شاخص مستقل؛ ضرورت بالا به معنای آمادگی نیست") : ""}
-      ${chartBox("c-conf", "اطمینان به تحلیل", esc(r.confidence.reasons.join(" · ")))}
-      ${r.findings.length >= 2 ? chartBox("c-pareto", "پارتو عارضه‌ها", "اولویت بر اساس شدت؛ فراوانی واقعی در ارزیابی تخصصی سنجیده می‌شود", CH.tables.findings(r)) : ""}
-      ${r.findings.length ? chartBox("c-iu", "ماتریس اثر و فوریت", "برآورد مدل بر پایه شدت و بحرانی‌بودن پاسخ‌ها") : ""}
-      ${Object.keys(r.solutionsDistribution).length ? chartBox("c-sol", "توزیع اقدامات پیشنهادی", "سهم انواع اقدام در پیشنهادها؛ نه درصد تضمینی حل مشکل") : ""}
-      ${r.alternatives.length ? chartBox("c-alt", "گزینه‌های فناورانه", "تناسب هر گزینه با وضعیت فعلی، مستقل از برند", CH.tables.alternatives(r)) : ""}
-      ${r.fit.needs.length && r.fit.code !== "INSUFFICIENT" ? chartBox("c-fit", "پوشش نیازها توسط قابلیت‌های LignoX", "★ نیاز حیاتی اعلام‌شده توسط شما · فقط قابلیت‌های عملیاتی و نسخه اولیه پوشش حساب می‌شوند", CH.tables.fit(r), true) : ""}
-    </div>
-    ${r.confidence.contradictions.length ? `<div class="x-card"><h3>ناسازگاری‌های احتمالی در پاسخ‌ها</h3><ul class="x-ul">${r.confidence.contradictions.map(c => `<li>${esc(c.text)}</li>`).join("")}</ul><p class="muted mt8">این موارد اطمینان تحلیل را کاهش داده‌اند و در ارزیابی تخصصی باید بررسی شوند.</p></div>` : ""}
-    <h3 class="x-h3">مهم‌ترین عارضه‌ها</h3>
-    ${r.findings.length ? r.findings.slice(0, 6).map((f, k) => `<details class="x-find" ${k === 0 ? "open" : ""}><summary><span class="x-sev" style="--s:${f.severity}">${fa(f.severity)}</span><b>${esc(f.title)}</b>${f.critical ? '<em>بحرانی</em>' : ""}<small>اطمینان: ${esc(f.confidenceLabel)}</small></summary>
-      <div class="x-fb"><p>${esc(f.description)}</p>
-      <div class="x-cols"><div><h4>شواهد (پاسخ‌های شما)</h4><ul>${f.evidence.map(e => `<li>${esc(e.text)} — <i>${esc(e.answer)}</i></li>`).join("")}</ul>
-      ${f.missingInfo.length ? `<h4>اطلاعات ناقص</h4><ul>${f.missingInfo.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}</div>
-      <div><h4>ریشه‌های احتمالی (فرضیه)</h4><ul>${f.hypotheses.map(h => `<li>${esc(h)}</li>`).join("")}</ul><p class="x-hint">${esc(f.hypothesisNote)}</p></div>
-      <div><h4>راهکارهای اصلاحی</h4><ul>${f.solutions.map(s => `<li><span class="x-ty">${esc(typeLabels[s.type])}</span> ${esc(s.text)}</li>`).join("")}</ul>
-      <h4>KPI مرتبط</h4><p class="kpis">${f.kpis.map(k => `<span>${esc(k)}</span>`).join("")}</p>
-      <h4>برای اعتبارسنجی</h4><ul>${f.validation.map(v => `<li>${esc(v)}</li>`).join("")}</ul></div></div></div></details>`).join("")
-      : `<div class="x-card"><p>عارضه‌ای با شدت قابل توجه در پاسخ‌ها دیده نشد. این به معنای نبود مسئله نیست؛ ارزیابی تخصصی می‌تواند تصویر دقیق‌تری بدهد.</p></div>`}
-    ${r.strengths.length ? `<div class="x-card"><h3>نقاط قوت</h3><p class="kpis">${r.strengths.map(s => `<span>${esc(s.name)} · ${fa(s.score)}</span>`).join("")}</p></div>` : ""}
+    <h3 class="x-h3">۳. ERP و تناسب LignoX</h3>
     <div class="x-two">
       <div class="x-card"><p class="kicker">تشخیص ضرورت ERP — مستقل از برند</p><h3>${esc(r.erp.title)}</h3>
-        <h4>چرا؟</h4><ul class="x-ul">${r.erp.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
-        ${r.erp.evidence.length ? `<details class="x-tbl"><summary>شواهد</summary><ul class="x-ul">${r.erp.evidence.map(w => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}
-        <h4>گزینه‌های دیگر</h4><ul class="x-ul">${r.erp.alternatives.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
-        <h4>برای تصمیم قطعی کم است</h4><ul class="x-ul">${r.erp.missing.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
-        <h4>اقدام بعدی</h4><p>${esc(r.erp.next)}</p></div>
-      <div class="x-card"><p class="kicker">تناسب واقعی LignoX</p><h3>${esc(r.fit.title)}${r.fit.coverage != null ? ` <small class="mono">LFI ${fa(r.fit.coverage)}</small>` : ""}</h3>
-        <ul class="x-ul">${r.fit.notes.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
-        ${r.fit.needs.length ? `<h4>محدودیت‌ها و پیش‌نیازهای مرتبط</h4><ul class="x-ul">${r.fit.needs.flatMap(n => n.capabilities.filter(c => c.limitations && c.limitations !== "—").map(c => `<li><span class="badge st-${({ Available: "available", Beta: "beta", Partial: "partial", "In Development": "dev", Planned: "planned", Unsupported: "unsupported", Unverified: "unverified" })[c.status]}">${esc(ST[c.status])}</span> ${esc(c.name)}: ${esc(c.limitations)}</li>`)).slice(0, 6).join("")}</ul>` : ""}
-        <p class="x-hint">وضعیت قابلیت‌ها از فهرست قابلیت‌های LignoX (نسخه ${esc(registry.version)}) خوانده می‌شود. قابلیت‌های برنامه‌ریزی‌شده، در حال توسعه یا تأییدنشده پوشش حساب نمی‌شوند.</p></div>
+        <p>ضرورت <bdi dir="ltr">ERP (ENI)</bdi>: <b>${I.ENI && I.ENI.value != null ? fa(I.ENI.value) : NA}</b> · آمادگی استقرار <bdi dir="ltr">(ERI)</bdi>: <b>${I.ERI && I.ERI.value != null ? fa(I.ERI.value) : NA}</b></p>
+        <ul class="x-ul">${r.erp.why.slice(0, 3).map(w => `<li>${esc(w)}</li>`).join("")}</ul>
+        ${r.erp.next ? `<p><b>اقدام بعدی:</b> ${esc(r.erp.next)}</p>` : ""}</div>
+      <div class="x-card"><p class="kicker">تناسب واقعی LignoX</p><h3>${esc(r.fit.title)}</h3>
+        <ul class="x-ul">${r.fit.notes.slice(0, 3).map(w => `<li>${esc(w)}</li>`).join("")}</ul>
+        <p class="x-hint">قابلیت‌های برنامه‌ریزی‌شده یا در حال توسعه در پوشش نیاز حساب نمی‌شوند. بررسی سایر تأمین‌کنندگان نیز توصیه می‌شود.</p></div>
     </div>
-    ${r.consulting.length ? `<div class="x-card"><p class="kicker">خدمات مشاوره‌ای مرتبط</p><h3>حوزه‌هایی که احتمالاً به کمک تخصصی نیاز دارند</h3><div class="x-cons">${r.consulting.map(c => `<div><b>${esc(c.name)}</b><p>${esc(c.domains.join("، "))}</p><p class="kpis">${c.items.map(i => `<span>${esc(i)}</span>`).join("")}</p></div>`).join("")}</div>
-      ${r.referrals.length ? `<h4>ارجاع به متخصص</h4><ul class="x-ul">${r.referrals.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-      <div class="actions"><a class="btn btn-ghost" href="/consulting/">آشنایی با خدمات مشاوره</a></div></div>` : ""}
-    <div class="x-card"><p class="kicker">نقشه راه اولیه</p><h3>اقدامات پیشنهادی بر اساس افق زمانی</h3>
-      <div class="table-wrap"><table class="rt"><thead><tr><th>افق</th><th>اقدام</th><th>نوع</th><th>اولویت</th><th>مسئول پیشنهادی</th><th>KPI</th></tr></thead><tbody>
-      ${r.roadmap.slice(0, 18).map(x => `<tr><td>${esc(x.horizon)}</td><td>${esc(x.title)}</td><td>${esc(x.stageLabel || typeLabels[x.type] || x.type)}</td><td class="mono">${x.priority}</td><td>${esc(x.owner)}</td><td>${esc(x.kpi)}</td></tr>`).join("")}</tbody></table></div>
-      <p class="x-hint">نقشه راه فقط شامل خرید نرم‌افزار نیست؛ اقدامات مدیریتی و فرایندی معمولاً مقدم‌اند. هزینه و زمان دقیق نیازمند اطلاعات بیشتر است.</p></div>
+    <h3 class="x-h3">۴. امتیاز ۲۰ حوزه و چهار بُعد بلوغ</h3>
+    <div class="x-charts">
+      ${r.radarGroups ? r.radarGroups.filter(group => CH.opts.radar(r, true, group)).map(group => chartBox("c-radar-" + group.id, group.name, "", null, true)).join("") : chartBox("c-radar", "نمودار راداری حوزه‌ها", "وضعیت فعلی در برابر سطح هدفی که انتخاب کردید", CH.tables.domains(r), true)}
+      ${chartBox("c-heat", "امتیاز حوزه‌ها در چهار بُعد", "تعریف، اندازه‌گیری، اجرا، بهبود؛ «—» یعنی پاسخ معتبر کافی نیست", CH.tables.heatmap(r), true)}
+      ${chartBox("c-gap", "فاصله تا هدف", `فاصله هر حوزه تا امتیاز هدف ${fa(r.target.score)}`, null, true)}
+      ${chartBox("c-mat", "سطح بلوغ سازمانی", r.maturity.level ? `سطح فعلی: ${fa(r.maturity.level)} — ${esc(r.maturity.name)}` : NA)}
+    </div>
+    ${r.strengths.length ? `<div class="x-card"><h3>نقاط قوت</h3><p class="kpis">${r.strengths.map(s => `<span>${esc(s.name)} · ${fa(s.score)}</span>`).join("")}</p></div>` : ""}
+    <h3 class="x-h3">۵. یافته‌های اصلی، ریشه‌ها و اقدام</h3>
+    <p class="x-hint">ریشه‌یابی در Scan فقط برای یافته‌های اصلی انجام می‌شود؛ ریشه‌ها فرضیه‌اند و پیش از اقدام باید با داده تأیید شوند.</p>
+    ${topFind.length ? topFind.map((f, k) => `<details class="x-find" ${k === 0 ? "open" : ""}><summary><span class="x-sev" style="--s:${f.severity}">${fa(f.severity)}</span><b>${esc(f.title)}</b>${f.critical ? '<em>بحرانی</em>' : ""}<small>${esc(f.domainName)}</small></summary>
+      <div class="x-fb"><p>${esc(f.description)}</p>
+      <div class="x-cols"><div><h4>شواهد از پاسخ‌ها</h4><ul>${(f.evidence || []).slice(0, 3).map(e => `<li>${esc(e.text)} — <i>${esc(e.answer)}</i></li>`).join("") || `<li>${NA}</li>`}</ul></div>
+      <div><h4>ریشه‌های احتمالی (فرضیه)</h4><ul>${(f.hypotheses || []).slice(0, 3).map(h => `<li>${tb(h)}</li>`).join("") || `<li>${NA}</li>`}</ul></div>
+      <div><h4>اقدام پیشنهادی</h4><ul>${(f.solutions || []).slice(0, 3).map(s => `<li>${tb(s.text)}</li>`).join("") || `<li>${NA}</li>`}</ul></div></div></div></details>`).join("")
+      : `<div class="x-card"><p>عارضه‌ای با شدت قابل توجه در پاسخ‌ها دیده نشد. این به معنای نبود مسئله نیست؛ ارزیابی تخصصی می‌تواند تصویر دقیق‌تری بدهد.</p></div>`}
+    <div class="x-card"><p class="kicker">۶. نقشه راه کلی ۹۰ روزه</p><h3>اقدامات اولویت‌دار با مسئول پیشنهادی</h3>
+      ${road.length ? `<div class="table-wrap"><table class="rt"><thead><tr><th>اولویت</th><th>اقدام</th><th>بازه</th><th>مسئول پیشنهادی</th><th>شاخص</th></tr></thead><tbody>
+      ${road.map(x => `<tr><td class="mono">${esc(x.priority || "—")}</td><td>${tb(x.title)}</td><td>${faD(esc(x.horizon || `روز ${x.w[0]} تا ${x.w[1]}`))}</td><td>${esc(x.owner || "—")}</td><td>${esc(x.kpi || "—")}</td></tr>`).join("")}</tbody></table></div>` : `<p>اقدامی برای نقشه راه استخراج نشد.</p>`}
+      ${kpis.length ? `<h4>شاخص‌های پیشنهادی</h4><p class="kpis">${kpis.map(k => `<span>${esc(k)}</span>`).join("")}</p>` : ""}
+      <p class="x-hint">نقشه راه کلی Scan؛ گانت ۱۳ هفته‌ای، قدم اول هر اقدام، RACI و نقشه راه ۳۰ تا ۳۶۵ روزه در ارزیابی تخصصی Deep ارائه می‌شود.</p></div>
     ${sendCard()}
     <p class="disclaimer">${esc(r.label)}. تمام نمودارها فقط از پاسخ‌های همین ارزیابی ساخته شده‌اند. ریشه‌ها فرضیه‌اند، نه علت قطعی.</p>`;
     document.getElementById("btnEdit").addEventListener("click", () => { state.completedAt = null; state.current = null; save(); go("quiz"); });
     loadSol().then(() => { const el = document.getElementById("sxScan"); if (!el) return; const out = scanSolution(r);
       el.removeAttribute("aria-busy");
       el.innerHTML = out ? window.LX360Solutions.renderScan(out, { deepNote: isDemo ? "" : "برای ریشه‌یابی کامل، وابستگی میان حوزه‌ها، نقشه راه ۳۶۵ روزه و RACI، ارزیابی تخصصی Deep را انجام دهید." }) : `<p class="muted">بارگذاری راهکارها ممکن نشد؛ صفحه را دوباره باز کنید.</p>`; });
-    drawCharts(r, typeLabels);
+    drawCharts(r);
   }
 
   function loadEcharts() {
     if (window.echarts) return Promise.resolve();
     return new Promise((res, rej) => { const s = document.createElement("script"); s.src = "/assets/vendor/echarts/echarts.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   }
-  function drawCharts(r, typeLabels) {
+  function drawCharts(r) {
     const compact = innerWidth < 640;
-    const map = { ...Object.fromEntries((r.radarGroups || []).map(group => ["c-radar-" + group.id, CH.opts.radar(r, compact, group)])), "c-radar": CH.opts.radar(r, compact), "c-heat": CH.opts.heatmap(r, compact), "c-gap": CH.opts.gap(r, compact), "c-mat": CH.opts.maturity(r), "c-erp": CH.opts.erpMatrix(r),
-      "c-conf": CH.opts.confidence(r), "c-pareto": CH.opts.pareto(r), "c-iu": CH.opts.impactUrgency(r), "c-sol": CH.opts.solutions(r, typeLabels), "c-alt": CH.opts.alternatives(r), "c-fit": CH.opts.fit(r, compact) };
+    const map = { ...Object.fromEntries((r.radarGroups || []).map(group => ["c-radar-" + group.id, CH.opts.radar(r, compact, group)])), "c-radar": CH.opts.radar(r, compact), "c-heat": CH.opts.heatmap(r, compact), "c-gap": CH.opts.gap(r, compact), "c-mat": CH.opts.maturity(r) };
     Promise.all([loadEcharts(), document.fonts ? document.fonts.ready : Promise.resolve()]).then(() => {
       Object.entries(map).forEach(([id, o]) => {
         const el = document.getElementById(id); if (!el) return;
@@ -342,7 +342,7 @@
     if (S.reportSent("scan", state.assessmentId, state.completedAt)) return;
     pdfBusy = true;
     const id = state.assessmentId, at = state.completedAt;
-    const run = () => (window.LX360Pdf ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "/assets/v2/360/report-pdf.js?v=2"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }))
+    const run = () => (window.LX360Pdf ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "/assets/v2/360/report-pdf.js?v=3"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }))
       .then(() => window.LX360Pdf.fromPage("/360/report/", { margins: [13, 12, 13, 12], title: "LignoX 360 Scan — " + (state.intake.orgName || id) }))
       .then(pdf => loadSol().then(() => pdf))
       .then(pdf => (!state || state.assessmentId !== id || state.completedAt !== at ? "stale" : S.submitReport(reportMeta("report"), pdf)))
@@ -356,7 +356,7 @@
     const L = state.lead || {}, rows = [["نام", L.name], ["موبایل", L.mobile], ["ایمیل", L.email], ["شهر", L.city]].filter(x => x[1]);
     return `<div class="x-card x-lead">
       <p class="kicker">گزارش کامل</p><h3>گزارش اختصاصی سازمان شما آماده است.</h3>
-      ${state.demo ? `<p class="muted">این نتیجه نمایشی است و برای کسی ارسال نمی‌شود.</p>` : `<p class="x-send-note">${SEND_NOTE}</p>`}
+      ${state.demo ? `<p class="muted">داده نمایشی — این نتیجه از یک سازمان فرضی است.</p>` : ""}
       <p class="x-hint">برای دانلود PDF به اطلاعات تماس نیازی نیست. <a href="/privacy/#lignox-360">حریم خصوصی LignoX 360</a> · تماس: <a href="tel:${window.LIGNOX_CONTACT_TEL}"><span class="ltr">${window.LIGNOX_CONTACT_TEL_FA}</span></a></p>
       <div class="actions"><a class="btn btn-primary" href="/360/report/${state.demo ? "?demo=1" : ""}">دانلود PDF</a></div>
     </div>`;

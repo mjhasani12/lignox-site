@@ -10,7 +10,7 @@
 (function (root) {
   "use strict";
   const LIBS = ["/assets/vendor/html2canvas-pro/html2canvas-pro.min.js?v=2.6.6", "/assets/vendor/jspdf/jspdf.umd.min.js?v=4.2.1"];
-  const SELF = "/assets/v2/360/report-pdf.js?v=1";
+  const SELF = "/assets/v2/360/report-pdf.js?v=3";
   const A4W = 210, A4H = 297, PX_PER_MM = 96 / 25.4;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const idle = () => new Promise(r => (root.requestIdleCallback ? root.requestIdleCallback(() => r(), { timeout: 1500 }) : setTimeout(r, 50)));
