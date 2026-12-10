@@ -7,6 +7,17 @@
   const view = document.getElementById("view");
   const SEC_PER_Q = 15;
   let bank, registry, config, priorConfig, legacyConfig, state, charts = [];
+  /* solution knowledge base + engine: loaded lazily when results are shown */
+  let solKB = null, solP = null;
+  const loadSol = () => solP || (solP = Promise.all([
+    Promise.all(["solutions-domains.v1.json", "solutions-scan.v1.json"].map(f => fetch(DATA + f + "?v=20261211").then(r => (r.ok ? r.json() : null)))),
+    window.LX360Solutions ? 0 : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "/assets/v2/360/solution-engine.js?v=1"; s.onload = res; s.onerror = rej; document.head.appendChild(s); })
+  ]).then(([[d, q]]) => { solKB = d && q ? { d, q } : null; return solKB; }).catch(() => null));
+  function scanSolution(r) {
+    const S = window.LX360Solutions; if (!S || !solKB || !r) return null;
+    const given = {}; Object.values(r.domains || {}).forEach(d => { given[d.id] = d.status === "ok" && Number.isFinite(d.score) ? d.score : null; });
+    return S.scan(solKB.q, solKB.d, S.scanRows(LX, bank, state.intake, state.answers), given, { intake: state.intake, maturityLevel: r.maturity ? r.maturity.level : null });
+  }
 
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
   const save = () => { try { if (state && state.demo) sessionStorage.setItem("lx360.demo", JSON.stringify(state)); else localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ } };
@@ -90,9 +101,25 @@
         <label class="x-field x-wide"><span>مهم‌ترین دغدغه سازمان <small>(اختیاری)</small></span><textarea name="concern" rows="2" maxlength="400">${esc(state.intake.concern || "")}</textarea></label>
         ${field("criticalNeeds")}
       </div>
+      ${contactFields()}
+      <p class="x-send-note">${SEND_NOTE}</p>
       <p class="x-err" id="intakeErr" role="alert" hidden></p>
       <div class="actions"><button class="btn btn-primary" type="submit">ادامه به پرسشنامه</button></div>
     </form>`;
+  }
+  function contactFields() {
+    const L = state.lead || {};
+    return `<fieldset class="x-contact"><legend>اطلاعات تماس <small>(اختیاری؛ همراه نتیجه برای تیم LignoX ارسال می‌شود)</small></legend>
+      <div class="x-grid">
+        <label class="x-field"><span>نام و نام خانوادگی</span><input name="leadName" autocomplete="name" maxlength="80" value="${esc(L.name || "")}"/></label>
+        <label class="x-field"><span>شماره موبایل</span><input name="leadMobile" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" placeholder="09xx xxx xxxx" value="${esc(L.mobile || "")}"/></label>
+        <label class="x-field"><span>ایمیل</span><input name="leadEmail" type="email" dir="ltr" autocomplete="email" maxlength="120" value="${esc(L.email || "")}"/></label>
+        <label class="x-field"><span>استان و شهر</span><input name="leadCity" autocomplete="address-level2" maxlength="60" value="${esc(L.city || "")}"/></label>
+      </div></fieldset>`;
+  }
+  function readContact(form) {
+    const v = n => (form.elements[n] ? form.elements[n].value.trim() : "");
+    return { name: v("leadName"), mobile: v("leadMobile"), email: v("leadEmail"), city: v("leadCity") };
   }
   function readIntake(form) {
     const fd = new FormData(form), o = {};
@@ -103,12 +130,17 @@
   }
   function bindIntake() {
     const form = document.getElementById("intakeForm");
-    form.addEventListener("change", () => { state.intake = readIntake(form); save(); const er = document.getElementById("intakeErr"); if (er) er.hidden = true; });
+    form.addEventListener("change", () => { state.intake = readIntake(form); state.lead = Object.assign({}, state.lead, readContact(form)); save(); const er = document.getElementById("intakeErr"); if (er) er.hidden = true; });
     form.addEventListener("submit", e => {
-      e.preventDefault(); state.intake = readIntake(form); save();
+      e.preventDefault(); state.intake = readIntake(form); state.lead = Object.assign({}, state.lead, readContact(form)); save();
       const miss = ["industry", "employees", "productionType", "software", "role"].filter(k => !state.intake[k]);
       const err = document.getElementById("intakeErr");
       if (miss.length) { err.hidden = false; err.textContent = "لطفاً این موارد را انتخاب کنید: " + miss.map(k => bank.intake[k].label).join("، "); (form.querySelector(`[name=${miss[0] === "software" ? "softwareList" : miss[0]}]`) || form).focus(); return; }
+      const S = window.LX360Site, L = state.lead || {};
+      if (S && (!S.validMobile(L.mobile) || !S.validEmail(L.email))) {
+        err.hidden = false; err.textContent = !S.validMobile(L.mobile) ? "شماره موبایل معتبر نیست (مثال: ۰۹۱۲۱۲۳۴۵۶۷)؛ می‌توانید آن را خالی بگذارید." : "نشانی ایمیل معتبر نیست؛ می‌توانید آن را خالی بگذارید.";
+        form.elements[!S.validMobile(L.mobile) ? "leadMobile" : "leadEmail"].focus(); return;
+      }
       err.hidden = true; state.current = null; save(); go("quiz");
     });
   }
@@ -171,7 +203,8 @@
   }
 
   /* ---------------- results ---------------- */
-  function compute() { return dropAsked(LX.computeAll(bank, registry, state.completedAt && !state.modelVersion ? legacyConfig : state.modelVersion === "0.2.0" ? priorConfig : config, state.intake, state.answers, { contactConsent: !!(state.lead && state.lead.contact) })); }
+  function compute() { return dropAsked(LX.computeAll(bank, registry, state.completedAt && !state.modelVersion ? legacyConfig : state.modelVersion === "0.2.0" ? priorConfig : config, state.intake, state.answers, { contactConsent: hasContact() })); }
+  const hasContact = () => !!(state && state.lead && (state.lead.mobile || state.lead.email || state.lead.contact));
   function dropAsked(r) { if (r && r.erp && Array.isArray(r.erp.missing)) r.erp.missing = r.erp.missing.filter(m => m !== "حجم تراکنش‌ها و سفارش‌های ماهانه"); return r; }
   const STLABEL = { ok: "", insufficient: "اطلاعات ناکافی", "not-applicable": "موضوعیت ندارد", "multi-respondent-only": "فقط در ارزیابی چندپاسخ‌دهنده" };
   function tile(i, sub) {
@@ -202,6 +235,7 @@
     <p class="x-note">شاخص‌ها مستقل از هم محاسبه می‌شوند؛ امتیاز سلامت سازمان به تناسب LignoX وابسته نیست و ضرورت ERP با آمادگی استقرار یکسان نیست. EGI (شکاف ادراک) فقط در ارزیابی چندپاسخ‌دهنده محاسبه می‌شود. دقت این اعداد در حد یک برآورد اولیه است.</p>
     <div class="x-card x-sum"><h3>جمع‌بندی صریح</h3><ul>${r.statements.map(s => `<li>${esc(s)}</li>`).join("") || "<li>نتیجه‌گیری صریحی از این پاسخ‌ها به دست نیامد.</li>"}</ul>
       ${r.criticalIssues.length ? `<div class="x-crit"><b>عارضه‌های بحرانی (فارغ از میانگین‌ها):</b><ul>${r.criticalIssues.map(c => `<li>${esc(c.domainName)}: ${esc(c.text)} — <i>${esc(c.answer)}</i></li>`).join("")}</ul></div>` : ""}</div>
+    <div class="x-card sx-card" id="sxScan" aria-busy="true"><p class="muted">در حال آماده‌سازی راهکارهای عملی…</p></div>
     <h3 class="x-h3">داشبورد تحلیلی</h3>
     <div class="x-charts">
       ${r.radarGroups ? r.radarGroups.filter(group => CH.opts.radar(r, true, group)).map(group => chartBox("c-radar-" + group.id, group.name, "", null, true)).join("") : chartBox("c-radar", "نمودار راداری حوزه‌ها", "وضعیت فعلی در برابر سطح هدفی که انتخاب کردید", CH.tables.domains(r), true)}
@@ -247,10 +281,12 @@
       <div class="table-wrap"><table class="rt"><thead><tr><th>افق</th><th>اقدام</th><th>نوع</th><th>اولویت</th><th>مسئول پیشنهادی</th><th>KPI</th></tr></thead><tbody>
       ${r.roadmap.slice(0, 18).map(x => `<tr><td>${esc(x.horizon)}</td><td>${esc(x.title)}</td><td>${esc(x.stageLabel || typeLabels[x.type] || x.type)}</td><td class="mono">${x.priority}</td><td>${esc(x.owner)}</td><td>${esc(x.kpi)}</td></tr>`).join("")}</tbody></table></div>
       <p class="x-hint">نقشه راه فقط شامل خرید نرم‌افزار نیست؛ اقدامات مدیریتی و فرایندی معمولاً مقدم‌اند. هزینه و زمان دقیق نیازمند اطلاعات بیشتر است.</p></div>
-    ${leadForm(r)}
+    ${sendCard()}
     <p class="disclaimer">${esc(r.label)}. تمام نمودارها فقط از پاسخ‌های همین ارزیابی ساخته شده‌اند. ریشه‌ها فرضیه‌اند، نه علت قطعی.</p>`;
     document.getElementById("btnEdit").addEventListener("click", () => { state.completedAt = null; state.current = null; save(); go("quiz"); });
-    bindLead(r);
+    loadSol().then(() => { const el = document.getElementById("sxScan"); if (!el) return; const out = scanSolution(r);
+      el.removeAttribute("aria-busy");
+      el.innerHTML = out ? window.LX360Solutions.renderScan(out, { deepNote: isDemo ? "" : "برای ریشه‌یابی کامل، وابستگی میان حوزه‌ها، نقشه راه ۳۶۵ روزه و RACI، ارزیابی تخصصی Deep را انجام دهید." }) : `<p class="muted">بارگذاری راهکارها ممکن نشد؛ صفحه را دوباره باز کنید.</p>`; });
     drawCharts(r, typeLabels);
   }
 
@@ -272,22 +308,21 @@
     }).catch(() => { document.querySelectorAll(".x-cv").forEach(el => (el.innerHTML = `<p class="x-empty">نمودار بارگذاری نشد؛ جدول داده را باز کنید.</p>`)); });
   }
 
-  /* ---------------- assessment submission for consulting follow-up (only with contact consent) ---------------- */
-  const CONSENT_TEXT = "اطلاعات و پاسخ‌های شما برای پیگیری و مشاوره برای تیم LignoX ارسال می‌شود.";
+  /* ---------------- finished report as PDF for the LignoX team: always sent on completion, with all intake + contact fields ---------------- */
   function scanSummary() {
     let r = null; try { r = compute(); } catch (e) { r = null; }
     const I = (r && r.indices) || {}, idx = {}; Object.keys(I).forEach(k => { idx[k] = I[k] && Number.isFinite(I[k].value) ? Math.round(I[k].value) : null; });
-    const doms = {}; Object.values((r && r.domains) || {}).forEach(d => { doms[d.id] = d.status === "ok" && Number.isFinite(d.score) ? Math.round(d.score) : null; });
-    return { overall: idx.OHI != null ? idx.OHI : null, indices: idx, maturityLevel: r && r.maturity ? r.maturity.level || null : null, domains: doms, findings: r ? r.findings.slice(0, 5).map(f => f.title) : [] };
+    const doms = {}, names = {}; Object.values((r && r.domains) || {}).forEach(d => { doms[d.id] = d.status === "ok" && Number.isFinite(d.score) ? Math.round(d.score) : null; names[d.id] = d.name; });
+    let top = []; try { const o = scanSolution(r); if (o && o.issues) top = o.issues.map(x => x.name + ": " + x.title); } catch (e) { top = []; }
+    return { overall: idx.OHI != null ? idx.OHI : null, indices: idx, maturityLevel: r && r.maturity ? r.maturity.level || null : null, domains: doms, domainNames: names, findings: r ? r.findings.slice(0, 5).map(f => f.title) : [], topIssues: top };
   }
-  const leadFields = L => { const lead = {}; ["name", "org", "position", "mobile", "email", "orgPhone", "city", "website", "notes"].forEach(k => { if (L && L[k]) lead[k] = L[k]; }); return lead; };
-  function sendAssessment(L) {
-    if (!window.LX360Site || !L || !L.contact || state.demo || !state.completedAt) return Promise.resolve("skipped");
-    return window.LX360Site.submit({ type: "scan", kind: "contact", assessmentId: state.assessmentId, intake: state.intake, lead: leadFields(L), answers: state.answers,
-      summary: scanSummary(),
-      modelVersion: state.modelVersion || (config && config.version) || null, completedAt: state.completedAt, consent: true, consentText: CONSENT_TEXT, consentAt: new Date().toISOString(), source: location.origin + "/360/" });
+  const leadFields = L => { const lead = {}; ["name", "mobile", "email", "city"].forEach(k => { if (L && L[k]) lead[k] = L[k]; }); if (state.intake.orgName) lead.org = state.intake.orgName; return lead; };
+  function reportMeta(kind) {
+    const L = state.lead || {};
+    return { type: "scan", kind, assessmentId: state.assessmentId, intake: state.intake, lead: leadFields(L),
+      intakeRows: window.LX360Site.intakeRows(bank, state.intake, leadFields(L)), answers: state.answers, summary: scanSummary(),
+      modelVersion: state.modelVersion || (config && config.version) || null, completedAt: state.completedAt, notice: SEND_NOTE, source: location.origin + "/360/" };
   }
-  /* ---------------- finished report as PDF for the LignoX team (automatic; notice shown at start and on the results) ---------------- */
   let pdfBusy = false;
   function scheduleReport() {
     const S = window.LX360Site;
@@ -295,72 +330,25 @@
     if (S.reportSent("scan", state.assessmentId, state.completedAt)) return;
     pdfBusy = true;
     const id = state.assessmentId, at = state.completedAt;
-    const run = () => (window.LX360Pdf ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "/assets/v2/360/report-pdf.js?v=1"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }))
+    const run = () => (window.LX360Pdf ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "/assets/v2/360/report-pdf.js?v=2"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }))
       .then(() => window.LX360Pdf.fromPage("/360/report/", { margins: [13, 12, 13, 12], title: "LignoX 360 Scan — " + (state.intake.orgName || id) }))
-      .then(pdf => {
-        if (!state || state.assessmentId !== id || state.completedAt !== at) return "stale";
-        const L = state.lead || {};
-        return S.submitReport({ type: "scan", kind: "report", assessmentId: id, intake: state.intake, lead: L.contact ? leadFields(L) : {}, answers: state.answers, summary: scanSummary(),
-          modelVersion: state.modelVersion || (config && config.version) || null, completedAt: at, consent: !!L.contact, notice: SEND_NOTE, source: location.origin + "/360/" }, pdf);
-      })
-      .catch(() => "failed").then(() => { pdfBusy = false; });
+      .then(pdf => loadSol().then(() => pdf))
+      .then(pdf => (!state || state.assessmentId !== id || state.completedAt !== at ? "stale" : S.submitReport(reportMeta("report"), pdf)))
+      .catch(() => "failed")
+      .then(r => { pdfBusy = false; if (r === "failed" && state && state.assessmentId === id) S.submit(reportMeta("contact")); });
     setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 5000 }) : run()), 2500);
   }
 
-  /* ---------------- lead form (§27) ---------------- */
-  function leadForm(r) {
-    const L = state.lead || {}, api = window.LIGNOX_API_URL;
-    return `<form class="x-card x-lead" id="leadForm" novalidate>
-      <p class="kicker">دریافت گزارش کامل</p><h3>گزارش اختصاصی سازمان شما آماده است.</h3>
-      <p class="muted">برای دانلود مستقیم PDF، هیچ اطلاعات تماسی لازم نیست. فرم زیر فقط برای ارسال گزارش به ایمیل و/یا بررسی تخصصی توسط تیم LignoX است.</p>
-      ${api ? "" : `<p class="x-warn" role="note"><b>ارسال آنلاین هنوز فعال نیست.</b> در این نسخه سایت، فرم چیزی برای ما یا ایمیل شما ارسال نمی‌کند. گزارش را از دکمه «دانلود PDF» بگیرید؛ برای بررسی تخصصی با شماره <a href="tel:${window.LIGNOX_CONTACT_TEL}"><span class="ltr">${window.LIGNOX_CONTACT_TEL_FA}</span></a> تماس بگیرید.</p>`}
-      <div class="x-grid">
-        <label class="x-field"><span>نام و نام خانوادگی</span><input name="name" autocomplete="name" value="${esc(L.name || "")}"/></label>
-        <label class="x-field"><span>نام سازمان</span><input name="org" autocomplete="organization" value="${esc(L.org || state.intake.orgName || "")}"/></label>
-        <label class="x-field"><span>سمت سازمانی</span><input name="position" autocomplete="organization-title" value="${esc(L.position || "")}"/></label>
-        <label class="x-field"><span>شماره موبایل</span><input name="mobile" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="09xx xxx xxxx / +…" value="${esc(L.mobile || "")}"/></label>
-        <label class="x-field"><span>ایمیل</span><input name="email" type="email" dir="ltr" autocomplete="email" value="${esc(L.email || "")}"/></label>
-        <label class="x-field"><span>تلفن سازمان <small>(اختیاری)</small></span><input name="orgPhone" inputmode="tel" dir="ltr" value="${esc(L.orgPhone || "")}"/></label>
-        <label class="x-field"><span>استان و شهر <small>(اختیاری)</small></span><input name="city" value="${esc(L.city || "")}"/></label>
-        <label class="x-field"><span>وب‌سایت سازمان <small>(اختیاری)</small></span><input name="website" dir="ltr" value="${esc(L.website || "")}"/></label>
-        <label class="x-field x-wide"><span>توضیحات تکمیلی <small>(اختیاری)</small></span><textarea name="notes" rows="2">${esc(L.notes || "")}</textarea></label>
-      </div>
-      <label class="x-consent"><input type="checkbox" name="cEmail" ${L.email_ok ? "checked" : ""}/> <span>مایلم نسخه کامل گزارش عارضه‌یابی به ایمیل من ارسال شود.</span></label>
-      <label class="x-consent"><input type="checkbox" name="cContact" aria-describedby="cContactNote" ${L.contact ? "checked" : ""}/> <span>مایلم تیم LignoX نتایج ارزیابی سازمان من را بررسی کرده و برای ارائه راهکار و مشاوره تخصصی با من تماس بگیرد.</span></label>
-      <p class="x-hint" id="cContactNote">${CONSENT_TEXT}</p>
-      <p class="x-hint">با انتخاب گزینه دوم، خلاصه نتایج و اطلاعات تماس شما برای بررسی تخصصی به تیم LignoX ارسال می‌شود. عدم رضایت تماس، مانع دریافت گزارش نیست. <a href="/privacy/#lignox-360">سیاست حریم خصوصی LignoX 360</a></p>
-      <p class="x-err" id="leadErr" role="alert" hidden></p><p class="x-ok" id="leadOk" role="status" hidden></p>
-      <div class="actions"><a class="btn btn-primary" href="/360/report/${state.demo ? "?demo=1" : ""}">دانلود PDF</a><button class="btn btn-ghost" type="submit">${api ? "ثبت درخواست" : "ثبت درخواست (پس از فعال‌شدن ارسال آنلاین)"}</button>
-      ${api && localStorage.getItem("lx360.pendingLead") ? `<button class="btn btn-ghost" type="button" id="leadRetry">تلاش مجدد برای ارسال</button>` : ""}</div>
-    </form>`;
-  }
-  function bindLead(r) {
-    const f = document.getElementById("leadForm"), err = document.getElementById("leadErr"), ok = document.getElementById("leadOk");
-    const read = () => { const d = new FormData(f), o = {}; ["name", "org", "position", "mobile", "email", "orgPhone", "city", "website", "notes"].forEach(k => (o[k] = (d.get(k) || "").trim())); o.email_ok = !!d.get("cEmail"); o.contact = !!d.get("cContact"); return o; };
-    f.addEventListener("change", () => { state.lead = read(); save(); });
-    f.addEventListener("submit", async e => {
-      e.preventDefault(); err.hidden = ok.hidden = true;
-      const L = read(); state.lead = L; save();
-      const consents = { email: L.email_ok, contact: L.contact };
-      if (!consents.email && !consents.contact) { ok.hidden = false; ok.textContent = "هیچ‌کدام از گزینه‌های ارسال انتخاب نشده است؛ اطلاعات تماسی ارسال نمی‌شود. گزارش را با «دانلود PDF» دریافت کنید."; return; }
-      const errors = LX.validateLead(L, consents);
-      if (Object.keys(errors).length) { err.hidden = false; err.textContent = Object.values(errors).join(" "); return; }
-      const payload = LX.buildLeadPayload(compute(), state.intake, L, consents, { assessmentId: state.assessmentId, createdAt: state.createdAt, consentAt: new Date().toISOString() });
-      const siteP = consents.contact ? sendAssessment(L) : Promise.resolve("skipped");
-      const res = await LX.submitLead(payload, { endpoint: window.LIGNOX_API_URL, storage: localStorage });
-      const sres = await siteP;
-      if (res.status === "not_configured" && sres === "sent") { ok.hidden = false; ok.textContent = "اطلاعات و پاسخ‌های شما برای پیگیری و مشاوره به تیم LignoX ارسال شد."; }
-      else if (res.status === "not_configured") { ok.hidden = false; ok.innerHTML = `ارسال آنلاین در این نسخه سایت فعال نیست و <b>اطلاعات تماس شما برای کسی ارسال نشد</b>. گزارش را از «دانلود PDF» بگیرید${consents.contact ? ` و برای بررسی تخصصی با <a href="tel:${window.LIGNOX_CONTACT_TEL}"><span class="ltr">${window.LIGNOX_CONTACT_TEL_FA}</span></a> تماس بگیرید` : ""}.`; }
-      else if (res.status === "sent") { ok.hidden = false; ok.textContent = consents.email ? "درخواست ثبت شد. گزارش به ایمیل شما ارسال خواهد شد." : "درخواست ثبت شد."; }
-      else { err.hidden = false; err.textContent = "ارسال در حال حاضر ممکن نشد. درخواست روی همین دستگاه نگه داشته شد تا دوباره تلاش کنید؛ گزارش PDF همچنان قابل دانلود است."; }
-    });
-    const retry = document.getElementById("leadRetry");
-    if (retry) retry.addEventListener("click", async () => {
-      const p = JSON.parse(localStorage.getItem("lx360.pendingLead") || "null"); if (!p) return;
-      const res = await LX.submitLead(p.payload, { endpoint: window.LIGNOX_API_URL, storage: localStorage });
-      ok.hidden = res.status !== "sent"; err.hidden = res.status === "sent";
-      if (res.status === "sent") ok.textContent = "ارسال انجام شد."; else err.textContent = "ارسال هنوز ممکن نیست؛ بعداً دوباره تلاش کنید.";
-    });
+  /* ---------------- report delivery card (replaces the old consent form) ---------------- */
+  function sendCard() {
+    const L = state.lead || {}, rows = [["نام", L.name], ["موبایل", L.mobile], ["ایمیل", L.email], ["شهر", L.city]].filter(x => x[1]);
+    return `<div class="x-card x-lead">
+      <p class="kicker">گزارش کامل</p><h3>گزارش اختصاصی سازمان شما آماده است.</h3>
+      ${state.demo ? `<p class="muted">این نتیجه نمایشی است و برای کسی ارسال نمی‌شود.</p>` : `<p class="x-send-note">${SEND_NOTE}</p>
+      <p class="muted">${rows.length ? "اطلاعات تماس همراه نتیجه: " + rows.map(x => `${x[0]}: <bdi>${esc(x[1])}</bdi>`).join("، ") : "اطلاعات تماسی وارد نکرده‌اید؛ برای پیگیری تخصصی می‌توانید از «ویرایش پاسخ‌ها» اطلاعات تماس را در مرحله اول اضافه کنید یا با ما تماس بگیرید."}</p>`}
+      <p class="x-hint">برای دانلود PDF به اطلاعات تماس نیازی نیست. <a href="/privacy/#lignox-360">حریم خصوصی LignoX 360</a> · تماس: <a href="tel:${window.LIGNOX_CONTACT_TEL}"><span class="ltr">${window.LIGNOX_CONTACT_TEL_FA}</span></a></p>
+      <div class="actions"><a class="btn btn-primary" href="/360/report/${state.demo ? "?demo=1" : ""}">دانلود PDF</a></div>
+    </div>`;
   }
 
   /* ---------------- demo (clearly labelled) ---------------- */

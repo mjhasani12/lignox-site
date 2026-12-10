@@ -136,3 +136,9 @@
 .x-send-note{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13.5px;font-weight:600;line-height:1.8;color:#5c4a2e}
 .x-send-note::before{content:"";flex:none;width:7px;height:7px;border-radius:2px;transform:rotate(45deg);background:linear-gradient(135deg,#d2a66b,#9a6a2a)}
 .x-rhead .x-send-note{display:flex;margin:4px 0 8px}
+/* optional contact block in the Scan intake (sent with the result) */
+.x-contact{border:0;border-top:1px solid rgba(13,6,7,.1);margin:22px 0 0;padding:16px 0 0;min-width:0}
+.x-contact legend{font-weight:850;font-size:15px;padding:0;color:#0d0607}
+.x-contact legend small{font-weight:500;color:#6e6e73;font-size:13px}
+.x-contact .x-grid{margin-top:10px}
+#intakeForm>.x-send-note{display:flex;margin:14px 0 0}

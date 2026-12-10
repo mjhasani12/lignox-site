@@ -131,6 +131,7 @@
 
   function render(R, ctx) {
     const W = ctx.weights || {}, D = derive(R, W), demo = !!ctx.demo;
+    D.sol = ctx.solution || null;
     const tgt = R.target;
     const sec = (id, k, title, body, note) => `<section class="dr-sec" id="${id}" aria-labelledby="${id}-h"><header class="dr-sh"><span class="dr-k">${k}</span><h3 id="${id}-h">${esc(title)}</h3>${note ? `<p>${esc(note)}</p>` : ""}</header>${body}</section>`;
 
@@ -241,7 +242,8 @@
         </div></details>`; }).join("")}</div>`, "هر حوزه: آنچه پاسخ‌ها نشان می‌دهند، ریشهٔ احتمالی، اثر بر کسب‌وکار، گام‌های عملی با مسئول و هفته، و شاخص پیگیری. متن‌ها قاعده‌محورند (بدون مدل زبانی) و باید در جلسه مدیریت تأیید شوند.");
 
     const hidden = R.domains.filter(d => d.status === "hidden").map(d => d.name);
-    const notes = sec("notes", "۸", "یادداشت‌ها و محدودیت‌ها", `<p>${esc(R.aiAdvice.text)}</p>
+    const SX = root.LX360Solutions && ctx.solution ? root.LX360Solutions.renderDeep(ctx.solution, { names: Object.fromEntries(R.domains.map(d => [d.id, d.name])), k1: "۸", k2: "۹", k3: "۱۰", k4: "۱۱", k5: "۱۲" }) : { html: "", toc: [] };
+    const notes = sec("notes", SX.html ? "۱۳" : "۸", "یادداشت‌ها و محدودیت‌ها", `<p>${esc(R.aiAdvice.text)}</p>
       <ul class="dr-flags"><li>${esc(R.statements.qc)}</li><li>${esc(R.statements.aeis)}</li><li>AI: فقط دستیار، با تأیید انسانی</li></ul>
       <p class="dr-muted">${esc(R.statements.ai)} حوزه‌ای که کمتر از ${fa(R.domainMinValid)} پاسخ معتبر دارد «${INS}» نشان داده می‌شود؛ امتیاز کلی فقط با دست‌کم ${fa(R.overallMinDomains)} حوزه دارای داده کافی محاسبه می‌شود. «نمی‌دانم» صفر حساب نمی‌شود.${hidden.length ? " برای نوع کسب‌وکار شما پرسیده نشد: " + esc(hidden.join("، ")) + "." : ""}</p>
       <p class="dr-warn">این گزارش بر پایه دیدگاه پاسخ‌دهنده است و جایگزین ممیزی یا ارزیابی میدانی نیست.</p>`);
@@ -251,14 +253,15 @@
         ${ctx.activatedFor ? `<p class="dr-act-for">فعال‌شده برای <bdi dir="ltr">${esc(ctx.activatedFor)}</bdi></p>` : ctx.founder ? `<p class="dr-act-for">پیش‌نمایش بنیان‌گذار</p>` : ""}
         <h2 class="dr-title">نتیجه ارزیابی عمیق${ctx.orgName ? " — " + esc(ctx.orgName) : ""}</h2>
         ${ctx.intake ? (() => { const I = ctx.intake, row = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : "";
-          return `<dl class="dr-org">${row("صنعت", I.industry)}${row("نوع کسب‌وکار", I.businessType)}${row("تعداد کارکنان", I.employees)}${row("نوع تولید یا خدمات", I.productionType)}${row("شعب / سایت‌ها", I.branches)}${row("واحدهای سازمانی", I.units)}${row("نرم‌افزارهای فعلی", I.software)}${row("سطح بلوغ هدف", I.targetLevel)}${row("پاسخ‌دهنده", I.role)}${ctx.assessmentId ? `<div><dt>شناسه</dt><dd class="dr-id" dir="ltr">${esc(ctx.assessmentId)}</dd></div>` : ""}</dl>
+          const C = I.contact || {};
+          return `<dl class="dr-org">${row("نام و نام خانوادگی", C.name)}${row("موبایل", C.mobile)}${row("ایمیل", C.email)}${row("استان و شهر", C.city)}${row("صنعت", I.industry)}${row("نوع کسب‌وکار", I.businessType)}${row("تعداد کارکنان", I.employees)}${row("نوع تولید یا خدمات", I.productionType)}${row("شعب / سایت‌ها", I.branches)}${row("واحدهای سازمانی", I.units)}${row("نرم‌افزارهای فعلی", I.software)}${row("سطح بلوغ هدف", I.targetLevel)}${row("پاسخ‌دهنده", I.role)}${ctx.assessmentId ? `<div><dt>شناسه</dt><dd class="dr-id" dir="ltr">${esc(ctx.assessmentId)}</dd></div>` : ""}</dl>
             ${I.concern ? `<p class="dr-concern"><b>دغدغه اعلام‌شده:</b> ${esc(I.concern)}</p>` : ""}${I.criticalNeeds && I.criticalNeeds.length ? `<p class="dr-concern"><b>قابلیت‌های حیاتی اعلام‌شده:</b> ${esc(I.criticalNeeds.join("، "))}</p>` : ""}`; })() : ""}
         ${ctx.sendNote ? `<p class="x-send-note dp-noprint">${esc(ctx.sendNote)}</p>` : ""}
         ${demo ? `<p class="dr-demo" role="note"><b>داده نمایشی</b> — این گزارش از پاسخ‌های فرضی ساخته شده و درباره هیچ سازمان واقعی نیست.</p>` : ""}
         <div class="dp-actions dp-noprint"><button class="btn btn-primary" data-act="print">چاپ / ذخیره PDF</button><button class="btn btn-ghost dp-ghost" data-act="new">ارزیابی جدید</button></div>
-        <nav class="dr-toc dp-noprint" aria-label="بخش‌های گزارش"><a href="#charts">نمودارها</a><a href="#blockers">موانع</a><a href="#roadmap">نقشه راه</a><a href="#actions">اقدامات</a><a href="#kpis">شاخص‌ها</a><a href="#domains">حوزه‌ها</a></nav>
+        <nav class="dr-toc dp-noprint" aria-label="بخش‌های گزارش"><a href="#charts">نمودارها</a><a href="#blockers">موانع</a><a href="#roadmap">نقشه راه</a><a href="#actions">اقدامات</a><a href="#kpis">شاخص‌ها</a><a href="#domains">حوزه‌ها</a>${SX.toc.map(([id, l]) => `<a href="#${id}">${esc(l)}</a>`).join("")}</nav>
       </header>`;
-    return { html: `<article class="dr" lang="fa" dir="rtl">${head}${summary}${chartsHtml}${blockersHtml}${roadHtml}${actHtml}${kpiHtml}${domHtml}${notes}<div class="lx-rbar lx-rbar-bot" aria-hidden="true"><span dir="ltr" lang="en">lignox.ir</span></div></article>`, derived: D };
+    return { html: `<article class="dr" lang="fa" dir="rtl">${head}${summary}${chartsHtml}${blockersHtml}${roadHtml}${actHtml}${kpiHtml}${domHtml}${SX.html}${notes}<div class="lx-rbar lx-rbar-bot" aria-hidden="true"><span dir="ltr" lang="en">lignox.ir</span></div></article>`, derived: D };
   }
 
   root.LX360DeepReport = { render, derive, kpiDir, analyzeAll };

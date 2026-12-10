@@ -24,7 +24,7 @@
   const loadState = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
   const INCLUDED = ["۲۴۰ سؤال در ۲۰ حوزه سازمانی؛ پاسخ «نمی‌دانم» صفر حساب نمی‌شود", "خلاصه مدیریتی یک‌صفحه‌ای: امتیاز کلی، سطح بلوغ، سه قوت، سه ضعف و سه اقدام نخست", "تحلیل عملی هر حوزه: وضعیت فعلی، ریشهٔ احتمالی، اثر بر کسب‌وکار، گام‌های عملی با مسئول و هفته، و شاخص پیگیری",
     "۹ نمودار: امتیاز کلی، نیم‌رخ راداری ۲۰ حوزه، فاصله تا هدف، توزیع سطوح بلوغ، نقشه حرارتی حوزه × بُعد، کامل بودن داده، ماتریس اولویت، گراف وابستگی حوزه‌ها و گانت ۹۰ روزه",
-    "موانع بحرانی با شدت، و فرضیه‌های ریشه‌ای با شماره پرسش‌های شاهد", "اقدامات اولویت‌دار با مسئول، بازه زمانی و گام اول", "جدول شاخص‌های پایش با جهت مطلوب و مسئول", "گزارش حدود ۲۰ صفحه A4، قابل ذخیره به PDF"];
+    "موانع بحرانی با شدت، و فرضیه‌های ریشه‌ای با شماره پرسش‌های شاهد", "اقدامات اولویت‌دار با مسئول، بازه زمانی و گام اول", "جدول شاخص‌های پایش با جهت مطلوب و مسئول", "موتور راهکار: ریشه‌یابی، پیوند عارضه‌ها، نقشه راه ۳۰ تا ۳۶۵ روزه، ماتریس اثر × تلاش، RACI، شاخص‌ها، ریسک‌ها و پیش‌نیازهای تحول دیجیتال", "گزارش حدود ۳۰ صفحه A4، قابل ذخیره به PDF"];
 
   /* ---------- reveal on scroll (respects reduced motion) ---------- */
   function reveal(scope) {
@@ -120,27 +120,28 @@
   const scanState = () => { try { return JSON.parse(localStorage.getItem(SCAN_KEY)) || {}; } catch (e) { return {}; } };
   const scanIntake = () => { const I = scanState().intake || {}; const o = {}; Object.keys(I).forEach(k => { if (k !== "monthlyOrders") o[k] = Array.isArray(I[k]) ? I[k].slice() : I[k]; }); return o; };
   const newId = () => "D-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-  const scanLead = () => { const L = scanState().lead || {}; return { name: L.name || "", org: L.org || "", mobile: L.mobile || "" }; };
-  const fresh = () => ({ v: 2, assessmentId: newId(), createdAt: new Date().toISOString(), intake: scanIntake(), lead: Object.assign({ consent: false }, scanLead()), answers: {}, q: -1, completedAt: null, demo: false, codeId: activation ? activation.id : null });
-  const CONSENT_TEXT = "اطلاعات و پاسخ‌های شما برای پیگیری و مشاوره برای تیم LignoX ارسال می‌شود.";
+  const scanLead = () => { const L = scanState().lead || {}; return { name: L.name || "", mobile: L.mobile || "", email: L.email || "", city: L.city || "" }; };
+  const fresh = () => ({ v: 2, assessmentId: newId(), createdAt: new Date().toISOString(), intake: scanIntake(), lead: scanLead(), answers: {}, q: -1, completedAt: null, demo: false, codeId: activation ? activation.id : null });
   const faToEn = v => String(v || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s-]/g, "");
-  const validMobile = v => /^(\+?[1-9]\d{9,14}|0?9\d{9})$/.test(faToEn(v));
+  const validMobile = v => !v || /^(\+?[1-9]\d{9,14}|0?9\d{9})$/.test(faToEn(v));
+  const validEmail = v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim());
+  const leadOut = () => { const L = state.lead || {}, o = {}; if (L.name) o.name = L.name; if (L.mobile) o.mobile = faToEn(L.mobile); if (L.email) o.email = String(L.email).trim(); if (L.city) o.city = L.city; if (state.intake.orgName) o.org = state.intake.orgName; return o; };
 
   function deepMeta(kind) {
     const L = state.lead || {};
     let R = null; try { R = E.compute(bank, cfg, state.intake, state.answers); } catch (e) { R = null; }
-    const doms = {}; ((R && R.domains) || []).forEach(d => { doms[d.id] = d.enough ? d.score : null; });
-    return { type: "deep", kind, assessmentId: state.assessmentId, intake: state.intake,
-      lead: L.consent === true ? { name: L.name || "", org: L.org || state.intake.orgName || "", mobile: faToEn(L.mobile) } : {},
-      answers: state.answers, summary: R ? { overall: R.overall.score, maturityLevel: R.overall.maturity ? R.overall.maturity.level : null, domains: doms,
-        blockers: R.blockers.filter(b => b.confirmed).map(b => b.text), completeness: { valid: R.completeness.valid, total: R.completeness.total, dontKnow: R.completeness.dontKnow } } : null,
-      modelVersion: cfg.version, completedAt: state.completedAt, consent: L.consent === true, consentText: L.consent === true ? CONSENT_TEXT : null, consentAt: L.consent === true ? L.consentAt || null : null,
+    const doms = {}, names = {}; ((R && R.domains) || []).forEach(d => { doms[d.id] = d.enough ? d.score : null; names[d.id] = d.name; });
+    void L;
+    return { type: "deep", kind, assessmentId: state.assessmentId, intake: state.intake, lead: leadOut(),
+      intakeRows: window.LX360Site && window.LX360Site.intakeRows ? window.LX360Site.intakeRows(bank, state.intake, leadOut()) : [],
+      answers: state.answers, summary: R ? { overall: R.overall.score, maturityLevel: R.overall.maturity ? R.overall.maturity.level : null, domains: doms, domainNames: names,
+        blockers: R.blockers.filter(b => b.confirmed).map(b => b.text), topIssues: lastSolution && lastSolution.issues ? lastSolution.issues.slice(0, 3).map(i => i.name + ": " + i.title) : [], completeness: { valid: R.completeness.valid, total: R.completeness.total, dontKnow: R.completeness.dontKnow } } : null,
+      modelVersion: cfg.version, completedAt: state.completedAt,
       notice: SEND_NOTE, source: location.origin + "/360/deep/", codeId: activation ? activation.id : null, device: activation && A.device ? A.device() : null };
   }
-  /** Contact follow-up as JSON — only with consent; used when the PDF could not be built. */
+  /** Result + intake as JSON; used when the PDF could not be built. */
   function submitDeep() {
-    const L = state.lead || {};
-    if (!window.LX360Site || state.demo || !state.completedAt || L.consent !== true || !activation) return;
+    if (!window.LX360Site || state.demo || !state.completedAt || !activation) return;
     window.LX360Site.submit(deepMeta("contact"));
   }
   /** The finished Deep report as a PDF for the LignoX team — automatic on completion (notice shown on start and intake).
@@ -176,7 +177,7 @@
     if (!state) state = fresh();
     if (!state.intake || !Object.keys(state.intake).length) state.intake = scanIntake();
     if (!state.assessmentId) state.assessmentId = newId();
-    if (!state.lead) state.lead = Object.assign({ consent: false }, scanLead());
+    if (!state.lead) state.lead = scanLead();
     if (activation && !state.completedAt) state.codeId = activation.id;
     if (state.q == null) { // v1 state (one domain per page) -> resume at the first unanswered question
       const qs = flat(); const i = qs.findIndex(q => state.answers[q.id] === undefined);
@@ -299,13 +300,13 @@
         <label class="x-field x-wide"><span>مهم‌ترین دغدغه سازمان <small>(اختیاری)</small></span><textarea name="concern" rows="2" maxlength="400">${esc(state.intake.concern || "")}</textarea></label>
         ${field("criticalNeeds")}
       </div>
-      <fieldset class="dp-contact"><legend>اطلاعات تماس <small>(اختیاری؛ فقط برای پیگیری و مشاوره)</small></legend>
+      <fieldset class="dp-contact"><legend>اطلاعات تماس <small>(اختیاری؛ همراه نتیجه برای تیم LignoX ارسال می‌شود)</small></legend>
         <div class="x-grid">
           <label class="x-field"><span>نام و نام خانوادگی</span><input name="leadName" autocomplete="name" maxlength="80" value="${esc(L.name || "")}"/></label>
           <label class="x-field"><span>شماره موبایل</span><input name="leadMobile" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" placeholder="09xx xxx xxxx" value="${esc(L.mobile || "")}" aria-describedby="dpLeadErr"/></label>
+          <label class="x-field"><span>ایمیل</span><input name="leadEmail" type="email" dir="ltr" autocomplete="email" maxlength="120" value="${esc(L.email || "")}" aria-describedby="dpLeadErr"/></label>
+          <label class="x-field"><span>استان و شهر</span><input name="leadCity" autocomplete="address-level2" maxlength="60" value="${esc(L.city || "")}"/></label>
         </div>
-        <label class="dp-consent"><input type="checkbox" name="leadConsent" aria-describedby="dpConsentNote" ${L.consent ? "checked" : ""}/> <span>مایلم تیم LignoX نتایج این ارزیابی را بررسی کرده و برای پیگیری و مشاوره با من تماس بگیرد.</span></label>
-        <p class="dp-note" id="dpConsentNote">${CONSENT_TEXT} بدون این رضایت، اطلاعات تماس ارسال نمی‌شود.</p>
         <p class="dp-err" id="dpLeadErr" role="alert"></p>
       </fieldset>
       <p class="x-err" id="intakeErr" role="alert" hidden></p>
@@ -321,7 +322,7 @@
   }
   function readLead(form) {
     const v = n => (form.elements[n] ? form.elements[n].value.trim() : "");
-    return { name: v("leadName"), mobile: v("leadMobile"), org: state.intake.orgName || "", consent: !!(form.elements.leadConsent && form.elements.leadConsent.checked) };
+    return { name: v("leadName"), mobile: v("leadMobile"), email: v("leadEmail"), city: v("leadCity") };
   }
   function bindIntake() {
     const form = document.getElementById("intakeForm");
@@ -333,12 +334,11 @@
       if (miss.length) { err.hidden = false; err.textContent = "لطفاً این موارد را انتخاب کنید: " + miss.map(k => bank.intake[k].label).join("، "); (form.querySelector(`[name=${miss[0] === "software" ? "softwareList" : miss[0]}]`) || form).focus(); return; }
       err.hidden = true;
       const L = readLead(form), er = document.getElementById("dpLeadErr");
-      if (L.consent && (!L.name || !validMobile(L.mobile))) {
-        er.textContent = !L.name ? "برای ارسال اطلاعات تماس، نام را وارد کنید؛ یا تیک رضایت را بردارید." : "شماره موبایل معتبر نیست (مثال: ۰۹۱۲۱۲۳۴۵۶۷)؛ یا تیک رضایت را بردارید.";
-        const bad = !L.name ? form.elements.leadName : form.elements.leadMobile; bad.setAttribute("aria-invalid", "true"); bad.focus(); return;
+      if (!validMobile(L.mobile) || !validEmail(L.email)) {
+        er.textContent = !validMobile(L.mobile) ? "شماره موبایل معتبر نیست (مثال: ۰۹۱۲۱۲۳۴۵۶۷)؛ می‌توانید آن را خالی بگذارید." : "نشانی ایمیل معتبر نیست؛ می‌توانید آن را خالی بگذارید.";
+        const bad = !validMobile(L.mobile) ? form.elements.leadMobile : form.elements.leadEmail; bad.setAttribute("aria-invalid", "true"); bad.focus(); return;
       }
-      ["leadName", "leadMobile"].forEach(n => form.elements[n].removeAttribute("aria-invalid")); er.textContent = "";
-      L.consentAt = L.consent ? (state.lead && state.lead.consent && state.lead.consentAt) || new Date().toISOString() : null;
+      ["leadName", "leadMobile", "leadEmail"].forEach(n => form.elements[n].removeAttribute("aria-invalid")); er.textContent = "";
       state.lead = L;
       const qs = flat(); if (state.q < 0 || state.q >= qs.length) { const i = qs.findIndex(q => state.answers[q.id] === undefined); state.q = i < 0 ? 0 : i; }
       save(); render("question"); top(); focusQ();
@@ -409,10 +409,14 @@
   }
 
   /* ---------- report ---------- */
-  let libs = null, templates = null;
+  let libs = null, templates = null, solKB = null;
   const loadScript = src => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
   function loadLibs() {
-    if (!libs) libs = Promise.all([fetch(DATA + "deep-analysis-templates.v1.json?v=20261210").then(r => (r.ok ? r.json() : null)).catch(() => null).then(t => { templates = t; }), window.LX360DeepReport ? 0 : loadScript("/assets/v2/360/deep-report.js?v=6"), window.LX360DeepCharts ? 0 : loadScript("/assets/v2/360/deep-charts.js?v=4"),
+    const J = f => fetch(DATA + f + "?v=20261211").then(r => (r.ok ? r.json() : null)).catch(() => null);
+    if (!libs) libs = Promise.all([J("deep-analysis-templates.v1.json").then(t => { templates = t; }),
+      Promise.all([J("solutions-domains.v1.json"), J("solutions-deep.v1.json")]).then(([d, q]) => { solKB = d && q ? { d, q } : null; }),
+      window.LX360Solutions ? 0 : loadScript("/assets/v2/360/solution-engine.js?v=1").catch(() => 0),
+      window.LX360DeepReport ? 0 : loadScript("/assets/v2/360/deep-report.js?v=7"), window.LX360DeepCharts ? 0 : loadScript("/assets/v2/360/deep-charts.js?v=5"),
       window.echarts ? 0 : loadScript("/assets/vendor/echarts/echarts.min.js").catch(() => 0)]);
     return libs;
   }
@@ -423,17 +427,25 @@
     const sw = (I.softwareList || (I.software ? [I.software] : [])).map(v => optLabel("software", v)).filter(Boolean).join("، ");
     return { industry: optLabel("industry", I.industry), businessType: optLabel("businessType", I.businessType), employees: optLabel("employees", I.employees), branches: optLabel("branches", I.branches), units: optLabel("units", I.units),
       productionType: optLabel("productionType", I.productionType), role: optLabel("role", I.role), software: sw, targetLevel: optLabel("targetLevel", I.targetLevel), concern: I.concern || "",
-      criticalNeeds: (I.criticalNeeds || []).map(v => optLabel("criticalNeeds", v)).filter(Boolean) };
+      criticalNeeds: (I.criticalNeeds || []).map(v => optLabel("criticalNeeds", v)).filter(Boolean), contact: leadOut() };
   }
   function reportView() {
     setTimeout(mountReport, 0);
     return `<div class="dr-loading" aria-busy="true"><p>در حال آماده‌سازی گزارش…</p></div>`;
   }
+  let lastSolution = null;
   function mountReport() {
     delete document.documentElement.dataset.ready;
     loadLibs().then(() => {
       const R = E.compute(bank, cfg, state.intake, state.answers);
-      const out = window.LX360DeepReport.render(R, { activatedFor: activation ? A.mask(activation.mobile) : "", founder: !activation, demo: state.demo, weights: cfg.domainWeights, templates, rules: cfg.hypothesisRules,
+      let solution = null;
+      try {
+        const S = window.LX360Solutions;
+        if (S && solKB) { const given = {}; R.domains.forEach(d => { if (d.status !== "hidden") given[d.id] = d.enough ? d.score : null; });
+          solution = S.deep(solKB.q, solKB.d, S.deepRows(R), given, { intake: state.intake, maturityLevel: R.overall.maturity ? R.overall.maturity.level : null, foundationOrder: cfg.foundationOrder, weights: cfg.domainWeights }); }
+      } catch (e) { solution = null; }
+      lastSolution = solution;
+      const out = window.LX360DeepReport.render(R, { solution, activatedFor: activation ? A.mask(activation.mobile) : "", founder: !activation, demo: state.demo, weights: cfg.domainWeights, templates, rules: cfg.hypothesisRules,
         orgName: state.intake.orgName, date: faDate(state.completedAt), assessmentId: state.assessmentId, intake: intakeInfo(), sendNote: activation && !state.demo ? SEND_NOTE : "" });
       view.innerHTML = out.html;
       window.LX360DeepCharts.mountAll(view, R, out.derived);

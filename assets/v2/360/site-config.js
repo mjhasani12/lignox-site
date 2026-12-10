@@ -1,10 +1,10 @@
 /* LignoX 360 — site config + assessment submission (client only, no secrets).
  * LX360Site.config()  -> Promise<{deepPrice, submitEndpoint, botUrl, ...}> (cached; falls back to defaults offline)
  * LX360Site.submit(p) -> Promise<"sent"|"skipped"|"failed">; never throws, never blocks the report.
- *   Sends only when p.consent === true and submitEndpoint is set. One retry after 3 s. (Contact/follow-up request, JSON.)
+ *   JSON fallback (used when the PDF could not be built). Sent whenever submitEndpoint is set; never for demo data. One retry after 3 s.
  * LX360Site.submitReport(meta, pdfBlob) -> Promise<"sent"|"skipped"|"failed">; the finished report as a PDF for the LignoX team
- *   (multipart: field "meta" = JSON, field "pdf" = application/pdf). Sent on completion without the contact checkbox
- *   (the assessment shows a notice line); contact fields are included only with consent. Never for demo data. One retry.
+ *   (multipart: field "meta" = JSON, field "pdf" = application/pdf). Always sent on completion (the assessment shows the notice
+ *   «با تکمیل ارزیابی، نتیجه برای تیم LignoX ارسال می‌شود.»), with all intake + contact fields. Never for demo data. One retry.
  * LX360Site.price(el) fills [data-deep-price] elements inside el (or document).
  */
 (function (root) {
@@ -27,7 +27,7 @@
   function submit(payload) {
     return config().then(c => {
       const url = String(c.submitEndpoint || "").trim();
-      if (!payload || payload.consent !== true || !url || !/^https:\/\//.test(url)) return "skipped";
+      if (!payload || payload.demo || !payload.assessmentId || !url || !/^https:\/\//.test(url)) return "skipped";
       const key = payload.type + ":" + payload.assessmentId + ":" + (payload.completedAt || "");
       if (sentIds().includes(key)) return "skipped";
       const body = JSON.stringify(payload);
@@ -73,7 +73,8 @@
     ["نقشه راه ۹۰ روزه (گانت)", ["p", "نقشه راه کلی، بدون گانت"], ["y", "۱۳ هفته"], 1],
     ["جدول KPI", ["p", "فهرست شاخص‌ها"], ["y", "با جهت مطلوب و مسئول"], 0],
     ["اقدام با مسئول و قدم اول", ["p", "مسئول، بدون قدم اول"], ["y"], 1],
-    ["حجم گزارش PDF", ["t", "حدود ۵ صفحه"], ["t", "حدود ۲۰ صفحه"], 1],
+    ["راهکار عملی و برنامه اقدام", ["p", "۳ عارضه اصلی، ۵ اقدام فوری، برنامه ۳۰ روزه"], ["y", "ریشه‌یابی، RACI، نقشه ۳۰ تا ۳۶۵ روزه"], 1],
+    ["حجم گزارش PDF", ["t", "حدود ۵ صفحه"], ["t", "حدود ۳۰ صفحه"], 1],
     ["قیمت", ["t", "رایگان"], ["price"], 1]
   ];
   const ICON = { y: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg>', n: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17"/></svg>', p: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 12h12"/></svg>' };
@@ -89,5 +90,27 @@
 <thead><tr><th scope="col">ویژگی</th><th scope="col">Scan رایگان</th><th scope="col" class="cmp-deep">Deep تخصصی</th></tr></thead>
 <tbody>${rows.map(r => `<tr><th scope="row">${r[0]}</th><td>${compareCell(r[1], o.price)}</td><td class="cmp-deep">${compareCell(r[2], o.price)}</td></tr>`).join("")}</tbody></table>`;
   }
-  root.LX360Site = { config, submit, submitReport, reportSent, price, compareTable, COMPARE, DEFAULTS: DEF };
+  /* ---------- intake + contact as Persian label/value rows (Telegram summary, PDF header, admin email) ---------- */
+  const CONTACT = [["name", "نام و نام خانوادگی"], ["mobile", "موبایل"], ["email", "ایمیل"], ["city", "استان و شهر"]];
+  const INTAKE = ["industry", "businessType", "employees", "branches", "units", "productionType", "role", "software", "targetLevel", "criticalNeeds"];
+  function intakeRows(bank, intake, lead) {
+    const I = intake || {}, L = lead || {}, B = (bank && bank.intake) || {}, rows = [];
+    const lab = (k, v) => { const f = B[k], o = f && Array.isArray(f.options) ? f.options.find(x => x[0] === v) : null; return o ? o[1] : v; };
+    const push = (k, label, v) => { v = Array.isArray(v) ? v.filter(Boolean).join("، ") : String(v == null ? "" : v).trim(); if (v) rows.push({ k, label, value: v }); };
+    push("orgName", "نام سازمان", I.orgName || L.org);
+    CONTACT.forEach(([k, label]) => push(k, label, L[k]));
+    INTAKE.forEach(k => {
+      const f = B[k], label = f ? f.label.replace(/\s*\(.*\)\s*$/, "") : k;
+      if (k === "software") push(k, label, (I.softwareList || (I.software ? [I.software] : [])).map(v => lab(k, v)));
+      else if (k === "criticalNeeds") push(k, label, (I[k] || []).map(v => lab(k, v)));
+      else push(k, label, I[k] ? lab(k, I[k]) : "");
+    });
+    push("concern", "مهم‌ترین دغدغه", I.concern);
+    return rows;
+  }
+  const validEmail = v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim());
+  const faToEn = v => String(v || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s-]/g, "");
+  const validMobile = v => !v || /^(\+?[1-9]\d{9,14}|0?9\d{9})$/.test(faToEn(v));
+
+  root.LX360Site = { config, submit, submitReport, reportSent, price, compareTable, intakeRows, validEmail, validMobile, faToEn, COMPARE, DEFAULTS: DEF };
 })(typeof self !== "undefined" ? self : this);

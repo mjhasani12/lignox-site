@@ -146,26 +146,39 @@
           left: sm ? 74 : 150, right: sm ? 74 : 150, top: 24, bottom: 24, emphasis: { focus: "adjacency" } }] });
     },
     gantt(R, D) {
-      const sm = small(), G = D.gantt; if (!G.length) return { empty: "اقدامی برای زمان‌بندی وجود ندارد." };
-      const COL = { blocker: C.acc, quick: C.dec, structural: C.ink2, kpi: C.muted };
-      const full = G.map((g, i) => fa(i + 1) + ". " + g.text);
-      // when any task name needs more than two lines (always on phones) the axis shows numbers and the full names are listed under the chart
-      const numeric = sm || maxLines(full, 46) > 2;
-      const lab = numeric ? G.map((g, i) => fa(i + 1)) : full.map(t => short(t, 46));
-      return Object.assign(base(), { _key: numeric ? G.map(g => g.text) : null, _minH: numeric ? needH(lab, 46, 14, 70, 22) : needH(full, 46, 14, 70, 20), grid: { left: 10, right: numeric ? 36 : 330, top: 40, bottom: 26 },
-        tooltip: Object.assign(base().tooltip, { formatter: p => { const g = G[p.dataIndex]; return g.text + "<br>هفته " + fa(g.start) + " تا " + fa(g.end) + (g.domainName ? " · " + g.domainName : ""); } }),
-        xAxis: { type: "value", min: 0, max: 13, interval: 1, inverse: true, position: "top", splitLine: { lineStyle: { color: C.grid } }, axisLabel: Object.assign({}, axisTxt, { formatter: v => (v ? fa(v) : ""), fontSize: 10.5 }) },
-        yAxis: { type: "category", data: lab, inverse: true, position: "right", axisTick: { show: false }, axisLine: { show: false }, axisLabel: Object.assign({}, nameTxt, { fontSize: sm ? 10.5 : 12, lineHeight: sm ? 12 : 14, interval: 0 }) },
-        series: [
-          { type: "bar", stack: "g", silent: true, data: G.map(g => g.start - 1), itemStyle: { color: "transparent" }, barWidth: 12,
-            markArea: { silent: true, label: { fontFamily: FONT, color: C.muted, fontSize: sm ? 10 : 11.5, position: "insideTop", distance: -30 },
-              data: [[{ xAxis: 0, name: sm ? "مرحله ۱" : "مرحله ۱ · تثبیت پایه", itemStyle: { color: "rgba(190,144,85,.07)" } }, { xAxis: 4 }], [{ xAxis: 4, name: sm ? "مرحله ۲" : "مرحله ۲ · استانداردسازی", itemStyle: { color: "rgba(13,6,7,0)" } }, { xAxis: 8 }], [{ xAxis: 8, name: sm ? "مرحله ۳" : "مرحله ۳ · اندازه‌گیری", itemStyle: { color: "rgba(190,144,85,.07)" } }, { xAxis: 13 }]] } },
-          { type: "bar", stack: "g", data: G.map(g => ({ value: g.end - g.start + 1, itemStyle: { color: COL[g.kind], borderRadius: 3 } })), barWidth: 12 }
-        ] });
+      return ganttOpt(D.gantt, 13, [[0, 4, "مرحله ۱", "مرحله ۱ · تثبیت پایه"], [4, 8, "مرحله ۲", "مرحله ۲ · استانداردسازی"], [8, 13, "مرحله ۳", "مرحله ۳ · اندازه‌گیری"]],
+        { blocker: C.acc, quick: C.dec, structural: C.ink2, kpi: C.muted }, "اقدامی برای زمان‌بندی وجود ندارد.");
+    },
+    solgantt(R, D) {
+      const S = D.sol; if (!S || !S.gantt) return { empty: INS };
+      return ganttOpt(S.gantt, 52, [[0, 4, "۳۰", "۳۰ روز"], [4, 8, "۶۰", "۶۰ روز"], [8, 13, "۹۰", "۹۰ روز"], [13, 26, "۱۸۰", "۱۸۰ روز"], [26, 52, "۳۶۵", "۳۶۵ روز"]],
+        { quick: C.dec, action: C.acc, structural: C.ink2 }, "اقدامی برای زمان‌بندی وجود ندارد.");
     }
   };
+  /* Gantt: phase names sit in a band above the plot, week numbers on the bottom axis — the two never share a row
+     (the old layout drew phase labels over the top week axis and they overlapped). */
+  function ganttOpt(G, max, phases, COL, emptyMsg) {
+    const sm = small(); if (!G || !G.length) return { empty: emptyMsg };
+    const full = G.map((g, i) => fa(i + 1) + ". " + g.text);
+    // when any task name needs more than two lines (always on phones) the axis shows numbers and the full names are listed under the chart
+    const numeric = sm || maxLines(full, 46) > 2;
+    const lab = numeric ? G.map((g, i) => fa(i + 1)) : full.map(t => short(t, 46));
+    const step = max > 20 ? 4 : 1;
+    return Object.assign(base(), { _key: numeric ? G.map(g => g.text) : null, _minH: (numeric ? needH(lab, 46, 14, 70, 22) : needH(full, 46, 14, 70, 20)) + 14,
+      grid: { left: 10, right: numeric ? 36 : 330, top: 34, bottom: 40 },
+      tooltip: Object.assign(base().tooltip, { formatter: p => { const g = G[p.dataIndex]; return g.text + "<br>هفته " + fa(g.start) + " تا " + fa(g.end) + (g.domainName ? " · " + g.domainName : ""); } }),
+      xAxis: { type: "value", min: 0, max, interval: step, inverse: true, position: "bottom", name: "هفته", nameLocation: "start", nameGap: 8, nameTextStyle: Object.assign({}, axisTxt, { fontSize: 10.5 }),
+        splitLine: { lineStyle: { color: C.grid } }, axisLabel: Object.assign({}, axisTxt, { formatter: v => (v ? fa(v) : ""), fontSize: sm && max > 20 ? 9 : 10.5, hideOverlap: true }) },
+      yAxis: { type: "category", data: lab, inverse: true, position: "right", axisTick: { show: false }, axisLine: { show: false }, axisLabel: Object.assign({}, nameTxt, { fontSize: sm ? 10.5 : 12, lineHeight: sm ? 12 : 14, interval: 0 }) },
+      series: [
+        { type: "bar", stack: "g", silent: true, data: G.map(g => g.start - 1), itemStyle: { color: "transparent" }, barWidth: 12,
+          markArea: { silent: true, label: { fontFamily: FONT, color: C.muted, fontSize: sm ? 9.5 : 11, position: "top", distance: 6 },
+            data: phases.map(([a, b, shortName, longName], i) => [{ xAxis: a, name: sm || (b - a) * (max > 20 ? 1 : 4) < 12 ? shortName : longName, itemStyle: { color: i % 2 ? "rgba(13,6,7,0)" : "rgba(190,144,85,.07)" } }, { xAxis: b }]) } },
+        { type: "bar", stack: "g", data: G.map(g => ({ value: g.end - g.start + 1, itemStyle: { color: COL[g.kind] || C.acc, borderRadius: 3 } })), barWidth: 12 }
+      ] });
+  }
 
-  const LEG = { gantt: [["رفع مانع", C.acc], ["اقدام سریع", C.dec], ["اقدام ساختاری", C.ink2], ["پایش شاخص", C.muted]], matrix: [["اقدام سریع", C.dec], ["اقدام ساختاری", C.ink2]],
+  const LEG = { gantt: [["رفع مانع", C.acc], ["اقدام سریع", C.dec], ["اقدام ساختاری", C.ink2], ["پایش شاخص", C.muted]], solgantt: [["اقدام فوری (۳۰ روز)", C.dec], ["اقدام اصلاحی", C.acc], ["گام ساختاری", C.ink2]], matrix: [["اقدام سریع", C.dec], ["اقدام ساختاری", C.ink2]],
     graph: [["هر دو حوزه ضعیف", C.acc], ["بدون ضعف هم‌زمان", "rgba(13,6,7,.3)"], [INS, C.naLine, 1]] };
   const inst = [], SMALL_H = { graph: 300, radar: 380 };
   function mountAll(rootEl, R, D) {
