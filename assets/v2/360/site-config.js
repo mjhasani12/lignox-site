@@ -1,7 +1,10 @@
 /* LignoX 360 — site config + assessment submission (client only, no secrets).
  * LX360Site.config()  -> Promise<{deepPrice, submitEndpoint, botUrl, ...}> (cached; falls back to defaults offline)
  * LX360Site.submit(p) -> Promise<"sent"|"skipped"|"failed">; never throws, never blocks the report.
- *   Sends only when p.consent === true and submitEndpoint is set. One retry after 3 s.
+ *   Sends only when p.consent === true and submitEndpoint is set. One retry after 3 s. (Contact/follow-up request, JSON.)
+ * LX360Site.submitReport(meta, pdfBlob) -> Promise<"sent"|"skipped"|"failed">; the finished report as a PDF for the LignoX team
+ *   (multipart: field "meta" = JSON, field "pdf" = application/pdf). Sent on completion without the contact checkbox
+ *   (the assessment shows a notice line); contact fields are included only with consent. Never for demo data. One retry.
  * LX360Site.price(el) fills [data-deep-price] elements inside el (or document).
  */
 (function (root) {
@@ -32,6 +35,27 @@
       return post(url, body).then(ok).catch(() => new Promise(res => setTimeout(res, 3000)).then(() => post(url, body)).then(ok).catch(() => "failed"));
     }).catch(() => "failed");
   }
+  function submitReport(meta, pdf) {
+    return config().then(c => {
+      const url = String(c.submitEndpoint || "").trim();
+      if (!meta || meta.demo || !meta.assessmentId || !pdf || !url || !/^https:\/\//.test(url)) return "skipped";
+      const key = "rpt:" + meta.type + ":" + meta.assessmentId + ":" + (meta.completedAt || "");
+      if (sentIds().includes(key)) return "skipped";
+      const send = () => {
+        const fd = new FormData();
+        fd.append("meta", JSON.stringify(meta));
+        fd.append("pdf", pdf, "report.pdf");
+        const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const t = setTimeout(() => ctl && ctl.abort(), 60000);
+        return fetch(url, { method: "POST", body: fd, mode: "cors", credentials: "omit", signal: ctl ? ctl.signal : undefined })
+          .then(r => { clearTimeout(t); if (!r.ok && r.status !== 409) throw new Error("HTTP " + r.status); return "sent"; });
+      };
+      const ok = () => { try { localStorage.setItem(SENT, JSON.stringify(sentIds().concat(key).slice(-50))); } catch (e) { /* noop */ } return "sent"; };
+      return send().then(ok).catch(() => new Promise(res => setTimeout(res, 5000)).then(send).then(ok).catch(() => "failed"));
+    }).catch(() => "failed");
+  }
+  /** Was this report already delivered from this browser? */
+  function reportSent(type, id, completedAt) { return sentIds().includes("rpt:" + type + ":" + id + ":" + (completedAt || "")); }
   function price(scope) {
     return config().then(c => { (scope || document).querySelectorAll("[data-deep-price]").forEach(el => { el.textContent = c.deepPrice; }); return c; });
   }
@@ -65,5 +89,5 @@
 <thead><tr><th scope="col">ویژگی</th><th scope="col">Scan رایگان</th><th scope="col" class="cmp-deep">Deep تخصصی</th></tr></thead>
 <tbody>${rows.map(r => `<tr><th scope="row">${r[0]}</th><td>${compareCell(r[1], o.price)}</td><td class="cmp-deep">${compareCell(r[2], o.price)}</td></tr>`).join("")}</tbody></table>`;
   }
-  root.LX360Site = { config, submit, price, compareTable, COMPARE, DEFAULTS: DEF };
+  root.LX360Site = { config, submit, submitReport, reportSent, price, compareTable, COMPARE, DEFAULTS: DEF };
 })(typeof self !== "undefined" ? self : this);

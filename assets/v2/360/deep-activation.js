@@ -21,8 +21,10 @@
     future: "تاریخ صدور کد معتبر نیست؛ ساعت دستگاه را بررسی کنید.",
     placeholder: "سامانه فعال‌سازی هنوز راه‌اندازی نشده است؛ برای دریافت کد با ما تماس بگیرید.",
     crypto: "مرورگر شما امکان بررسی امضای کد را ندارد؛ مرورگر را به‌روز کنید.",
-    config: "بارگذاری کلید بررسی کد ممکن نشد؛ اتصال را بررسی کنید."
+    config: "بارگذاری کلید بررسی کد ممکن نشد؛ اتصال را بررسی کنید.",
+    consumed: "این کد فعال‌سازی قبلاً برای یک ارزیابی Deep در این مرورگر استفاده شده است. هر کد برای یک ارزیابی است؛ برای ارزیابی جدید، اعتبار Deep جدید تهیه کنید."
   };
+  const USED_KEY = "lx360.deep.used.v1";
 
   function b64uDecode(s) {
     if (typeof s !== "string" || !/^[A-Za-z0-9_-]+$/.test(s)) throw new Error("format");
@@ -84,6 +86,15 @@
   function stored() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
   function store(res) { try { localStorage.setItem(KEY, JSON.stringify({ code: res.code, id: res.payload.id, mobile: res.payload.mobile, exp: res.payload.exp, at: new Date().toISOString() })); } catch (e) { /* storage blocked */ } }
   function clear() { try { localStorage.removeItem(KEY); } catch (e) { /* noop */ } }
+  /* ---- one code = one Deep assessment on this browser: completed codes are remembered as SHA-256 hashes of the code id ---- */
+  async function idHash(id) {
+    const data = new TextEncoder().encode("lx360-deep:" + String(id));
+    if (root.crypto && root.crypto.subtle) { const h = new Uint8Array(await root.crypto.subtle.digest("SHA-256", data)); return Array.from(h.slice(0, 16), b => b.toString(16).padStart(2, "0")).join(""); }
+    let x = 2166136261; for (const b of data) { x ^= b; x = Math.imul(x, 16777619) >>> 0; } return "f" + x.toString(16); // no WebCrypto: FNV-1a fallback
+  }
+  const usedList = () => { try { const a = JSON.parse(localStorage.getItem(USED_KEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  async function isConsumed(id) { return usedList().includes(await idHash(id)); }
+  async function consume(id) { const h = await idHash(id), a = usedList(); if (!a.includes(h)) { a.push(h); try { localStorage.setItem(USED_KEY, JSON.stringify(a.slice(-200))); } catch (e) { /* noop */ } } return h; }
   /** Re-verify the stored activation (signature + expiry). Clears it when no longer valid. */
   async function current() {
     const s = stored(); if (!s || !s.code) return null;
@@ -92,5 +103,5 @@
     if (r.error !== "config" && r.error !== "crypto") clear();
     return r;
   }
-  return { verify, current, store, clear, stored, mask, faDate, normalize, MSG, KEY };
+  return { verify, current, store, clear, stored, mask, faDate, normalize, isConsumed, consume, idHash, MSG, KEY, USED_KEY };
 });

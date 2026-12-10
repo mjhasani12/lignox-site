@@ -14,23 +14,28 @@
 
   if (window.LX360Site) window.LX360Site.price(document);
   let startNow = null, pendingStart = false;
+  const SEND_NOTE = "با تکمیل ارزیابی، نتیجه برای تیم LignoX ارسال می‌شود.";
+  const unfinished = () => !!(state && !state.completedAt && !state.demo && Object.keys(state.answers || {}).length);
   document.getElementById("btnStart").addEventListener("click", e => { e.preventDefault(); e.stopPropagation();
-    if (startNow) startNow(); else { pendingStart = true; view.innerHTML = '<div class="x-card"><p>در حال آماده‌سازی پرسشنامه…</p></div>'; toApp(); } });
-  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", "model-config.v3.json", "model-config.v2.json", "model-config.v1.json"].map(f => fetch(DATA + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
+    if (startNow) { if (unfinished()) { view.innerHTML = startCard(); toApp(); } else startNow(); } else { pendingStart = true; view.innerHTML = '<div class="x-card"><p>در حال آماده‌سازی پرسشنامه…</p></div>'; toApp(); } });
+  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", "model-config.v3.json", "model-config.v2.json", "model-config.v1.json"].map(f => fetch(DATA + f + "?v=20261210").then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
     .then(([b, r, c, prior, legacy]) => { bank = b; registry = r; config = c; priorConfig = prior; legacyConfig = legacy; init(); })
     .catch(() => { view.innerHTML = `<div class="x-card"><p>بارگذاری مدل ارزیابی ممکن نشد. اتصال اینترنت را بررسی کنید و صفحه را دوباره باز کنید.</p></div>`; });
 
   function init() {
     state = load();
-    const resume = document.getElementById("btnResume");
-    if (state && !state.completedAt && Object.keys(state.answers || {}).length) { resume.hidden = false; resume.addEventListener("click", () => { go("quiz"); }); }
     if (new URLSearchParams(location.search).get("demo") === "1") { state = demoState(); save(); }
     startNow = () => { if (!state || state.completedAt || state.demo) state = fresh(); save(); go("intake"); };
-    if (pendingStart || location.hash === "#intake") { startNow(); }
+    if (pendingStart && unfinished()) { view.innerHTML = startCard(); toApp(); }
+    else if (pendingStart || location.hash === "#intake") { startNow(); }
     else if (state && state.completedAt) render("results");
     else if (location.hash === "#quiz" && state) render("quiz");
     else view.innerHTML = startCard();
-    view.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { e.preventDefault(); if (b.dataset.go === "intake" && (!state || state.completedAt || state.demo)) { state = fresh(); history.replaceState(null, "", "/360/#intake"); } save(); go(b.dataset.go); } });
+    view.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (!b) return; e.preventDefault(); let to = b.dataset.go;
+      if (to === "new") { state = fresh(); to = "intake"; history.replaceState(null, "", "/360/#intake"); }
+      else if (to === "intake" && (!state || state.completedAt || state.demo)) { state = fresh(); history.replaceState(null, "", "/360/#intake"); }
+      save(); go(to); });
+    if (state && state.completedAt) scheduleReport();
   }
   function toApp() { const app = document.getElementById("app"); if (window.lxLenis) window.lxLenis.scrollTo(app, { offset: -80 }); else app.scrollIntoView({ behavior: "smooth" }); }
   function go(v) { render(v); toApp(); }
@@ -40,9 +45,13 @@
     else if (v === "quiz") { history.replaceState(null, "", "#quiz"); renderQuestion(); }
     else if (v === "results") { history.replaceState(null, "", "#results"); renderResults(); }
   }
-  const startCard = () => `<div class="x-card x-start"><div><p class="kicker">آماده شروع؟</p><h2 class="h2s">حدود ۱۰ تا ۱۵ دقیقه زمان لازم است.</h2>
-    <p class="muted mt8">زمان واقعی تکمیل پس از آزمون با کاربران دقیق‌تر اعلام می‌شود. هر لحظه می‌توانید متوقف شوید؛ پاسخ‌ها روی همین دستگاه ذخیره می‌شوند.</p></div>
-    <div class="actions"><button class="btn btn-primary" data-go="intake">شروع عارضه‌یابی رایگان</button><a class="btn btn-ghost" href="/360/?demo=1#results">مشاهده نمونه نمایشی</a></div></div>`;
+  const startCard = () => {
+    const u = unfinished(), n = u ? Object.keys(state.answers).length : 0;
+    return `<div class="x-card x-start"><div><p class="kicker">${u ? "ارزیابی نیمه‌تمام" : "آماده شروع؟"}</p><h2 class="h2s">${u ? `ارزیابی قبلی شما با ${fa(n)} پاسخ ذخیره شده است.` : "حدود ۱۰ تا ۱۵ دقیقه زمان لازم است."}</h2>
+    <p class="muted mt8">هر لحظه می‌توانید متوقف شوید؛ پاسخ‌ها روی همین دستگاه ذخیره می‌شوند.</p>
+    <p class="x-send-note">${SEND_NOTE}</p></div>
+    <div class="actions">${u ? `<button class="btn btn-primary" data-go="quiz" id="btnResumeScan">ادامه ارزیابی قبلی</button><button class="btn btn-ghost" data-go="new">شروع ارزیابی جدید</button>` : `<button class="btn btn-primary" data-go="intake">شروع عارضه‌یابی رایگان</button>`}</div></div>`;
+  };
 
   /* ---------------- intake ---------------- */
   function field(key, required) {
@@ -158,7 +167,7 @@
     const qs = list();
     const missing = qs.filter(q => !state.answers[q.id]);
     if (missing.length) { state.current = missing[0].id; save(); renderQuestion(); return; }
-    state.completedAt = new Date().toISOString(); state.modelVersion = config.version; save(); go("results");
+    state.completedAt = new Date().toISOString(); state.modelVersion = config.version; state.autoSend = true; save(); go("results"); scheduleReport();
   }
 
   /* ---------------- results ---------------- */
@@ -184,8 +193,9 @@
     <div class="x-card x-rhead">
       <div><p class="kicker">مرحله ۳ از ۳ — نتایج</p><h2 class="h2s">نتیجه عارضه‌یابی اولیه${state.intake.orgName ? " — " + esc(state.intake.orgName) : ""}</h2>
       <p class="x-label">${esc(r.label)}</p>
+      ${isDemo ? "" : `<p class="x-send-note">${SEND_NOTE}</p>`}
       <p class="x-ids"><span>شناسه: <b class="mono">${esc(state.assessmentId)}</b></span><span>تاریخ: ${date}</span><span>نسخه مدل: <span class="mono">${esc(r.modelId)} ${esc(r.modelVersion)}</span></span><span>تعداد سؤال‌ها: ${fa(r.asked)}</span></p></div>
-      <div class="actions"><a class="btn btn-primary" href="/360/report/${isDemo ? "?demo=1" : ""}" id="btnReport">مشاهده و دانلود گزارش PDF</a><button class="btn btn-ghost" id="btnEdit">ویرایش پاسخ‌ها</button><button class="btn btn-ghost" data-go="intake">ارزیابی جدید</button></div>
+      <div class="actions"><a class="btn btn-primary" href="/360/report/${isDemo ? "?demo=1" : ""}" id="btnReport">مشاهده و دانلود گزارش PDF</a>${isDemo ? "" : `<a class="btn lx-btn-deep" href="/360/deep/">گام بعد: ارزیابی تخصصی Deep <small>· ۲۴۰ سؤال</small></a>`}<button class="btn btn-ghost" id="btnEdit">ویرایش پاسخ‌ها</button><button class="btn btn-ghost" data-go="intake">ارزیابی جدید</button></div>
     </div>
     <div class="x-tiles">${tile(I.OHI)}${tile(I.OMI, r.maturity.level ? `سطح ${fa(r.maturity.level)}: ${esc(r.maturity.name)}` : "")}${tile(I.DMI)}${tile(I.ENI, "ضرورت، جدا از آمادگی")}${tile(I.ERI, I.ERI.blockers && I.ERI.blockers.length ? "دارای مانع حیاتی" : "")}${tile(I.ARI)}${tile(I.LFI, esc(r.fit.title))}${tile({ key: "DCI", name: "شاخص اطمینان تشخیص", value: r.confidence.value, status: "ok" }, "اطمینان: " + r.confidence.level)}</div>
     ${CH.reliability(r)}
@@ -264,15 +274,37 @@
 
   /* ---------------- assessment submission for consulting follow-up (only with contact consent) ---------------- */
   const CONSENT_TEXT = "اطلاعات و پاسخ‌های شما برای پیگیری و مشاوره برای تیم LignoX ارسال می‌شود.";
-  function sendAssessment(L) {
-    if (!window.LX360Site || !L || !L.contact || state.demo || !state.completedAt) return Promise.resolve("skipped");
+  function scanSummary() {
     let r = null; try { r = compute(); } catch (e) { r = null; }
     const I = (r && r.indices) || {}, idx = {}; Object.keys(I).forEach(k => { idx[k] = I[k] && Number.isFinite(I[k].value) ? Math.round(I[k].value) : null; });
     const doms = {}; Object.values((r && r.domains) || {}).forEach(d => { doms[d.id] = d.status === "ok" && Number.isFinite(d.score) ? Math.round(d.score) : null; });
-    const lead = {}; ["name", "org", "position", "mobile", "email", "orgPhone", "city", "website", "notes"].forEach(k => { if (L[k]) lead[k] = L[k]; });
-    return window.LX360Site.submit({ type: "scan", assessmentId: state.assessmentId, intake: state.intake, lead, answers: state.answers,
-      summary: { indices: idx, maturityLevel: r && r.maturity ? r.maturity.level || null : null, domains: doms, findings: r ? r.findings.slice(0, 5).map(f => f.title) : [] },
+    return { overall: idx.OHI != null ? idx.OHI : null, indices: idx, maturityLevel: r && r.maturity ? r.maturity.level || null : null, domains: doms, findings: r ? r.findings.slice(0, 5).map(f => f.title) : [] };
+  }
+  const leadFields = L => { const lead = {}; ["name", "org", "position", "mobile", "email", "orgPhone", "city", "website", "notes"].forEach(k => { if (L && L[k]) lead[k] = L[k]; }); return lead; };
+  function sendAssessment(L) {
+    if (!window.LX360Site || !L || !L.contact || state.demo || !state.completedAt) return Promise.resolve("skipped");
+    return window.LX360Site.submit({ type: "scan", kind: "contact", assessmentId: state.assessmentId, intake: state.intake, lead: leadFields(L), answers: state.answers,
+      summary: scanSummary(),
       modelVersion: state.modelVersion || (config && config.version) || null, completedAt: state.completedAt, consent: true, consentText: CONSENT_TEXT, consentAt: new Date().toISOString(), source: location.origin + "/360/" });
+  }
+  /* ---------------- finished report as PDF for the LignoX team (automatic; notice shown at start and on the results) ---------------- */
+  let pdfBusy = false;
+  function scheduleReport() {
+    const S = window.LX360Site;
+    if (pdfBusy || !S || !S.submitReport || !state || state.demo || !state.completedAt || !state.autoSend || new URLSearchParams(location.search).has("lxpdf")) return;
+    if (S.reportSent("scan", state.assessmentId, state.completedAt)) return;
+    pdfBusy = true;
+    const id = state.assessmentId, at = state.completedAt;
+    const run = () => (window.LX360Pdf ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "/assets/v2/360/report-pdf.js?v=1"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }))
+      .then(() => window.LX360Pdf.fromPage("/360/report/", { margins: [13, 12, 13, 12], title: "LignoX 360 Scan — " + (state.intake.orgName || id) }))
+      .then(pdf => {
+        if (!state || state.assessmentId !== id || state.completedAt !== at) return "stale";
+        const L = state.lead || {};
+        return S.submitReport({ type: "scan", kind: "report", assessmentId: id, intake: state.intake, lead: L.contact ? leadFields(L) : {}, answers: state.answers, summary: scanSummary(),
+          modelVersion: state.modelVersion || (config && config.version) || null, completedAt: at, consent: !!L.contact, notice: SEND_NOTE, source: location.origin + "/360/" }, pdf);
+      })
+      .catch(() => "failed").then(() => { pdfBusy = false; });
+    setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 5000 }) : run()), 2500);
   }
 
   /* ---------------- lead form (§27) ---------------- */
@@ -310,7 +342,7 @@
       e.preventDefault(); err.hidden = ok.hidden = true;
       const L = read(); state.lead = L; save();
       const consents = { email: L.email_ok, contact: L.contact };
-      if (!consents.email && !consents.contact) { ok.hidden = false; ok.textContent = "هیچ‌کدام از گزینه‌های ارسال انتخاب نشده است؛ چیزی ارسال نمی‌شود. گزارش را با «دانلود PDF» دریافت کنید."; return; }
+      if (!consents.email && !consents.contact) { ok.hidden = false; ok.textContent = "هیچ‌کدام از گزینه‌های ارسال انتخاب نشده است؛ اطلاعات تماسی ارسال نمی‌شود. گزارش را با «دانلود PDF» دریافت کنید."; return; }
       const errors = LX.validateLead(L, consents);
       if (Object.keys(errors).length) { err.hidden = false; err.textContent = Object.values(errors).join(" "); return; }
       const payload = LX.buildLeadPayload(compute(), state.intake, L, consents, { assessmentId: state.assessmentId, createdAt: state.createdAt, consentAt: new Date().toISOString() });
@@ -318,7 +350,7 @@
       const res = await LX.submitLead(payload, { endpoint: window.LIGNOX_API_URL, storage: localStorage });
       const sres = await siteP;
       if (res.status === "not_configured" && sres === "sent") { ok.hidden = false; ok.textContent = "اطلاعات و پاسخ‌های شما برای پیگیری و مشاوره به تیم LignoX ارسال شد."; }
-      else if (res.status === "not_configured") { ok.hidden = false; ok.innerHTML = `ارسال آنلاین در این نسخه سایت فعال نیست و <b>اطلاعات شما برای کسی ارسال نشد</b>. گزارش را از «دانلود PDF» بگیرید${consents.contact ? ` و برای بررسی تخصصی با <a href="tel:${window.LIGNOX_CONTACT_TEL}"><span class="ltr">${window.LIGNOX_CONTACT_TEL_FA}</span></a> تماس بگیرید` : ""}.`; }
+      else if (res.status === "not_configured") { ok.hidden = false; ok.innerHTML = `ارسال آنلاین در این نسخه سایت فعال نیست و <b>اطلاعات تماس شما برای کسی ارسال نشد</b>. گزارش را از «دانلود PDF» بگیرید${consents.contact ? ` و برای بررسی تخصصی با <a href="tel:${window.LIGNOX_CONTACT_TEL}"><span class="ltr">${window.LIGNOX_CONTACT_TEL_FA}</span></a> تماس بگیرید` : ""}.`; }
       else if (res.status === "sent") { ok.hidden = false; ok.textContent = consents.email ? "درخواست ثبت شد. گزارش به ایمیل شما ارسال خواهد شد." : "درخواست ثبت شد."; }
       else { err.hidden = false; err.textContent = "ارسال در حال حاضر ممکن نشد. درخواست روی همین دستگاه نگه داشته شد تا دوباره تلاش کنید؛ گزارش PDF همچنان قابل دانلود است."; }
     });

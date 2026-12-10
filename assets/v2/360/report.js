@@ -91,7 +91,7 @@
   }
   const D = "/assets/v2/360/data/";
   Promise.all(["question-bank.v1.json", "capability-registry.v1.json", ({ "0.2.0": "model-config.v2.json", "0.2.1": "model-config.v3.json" }[state.modelVersion] || "model-config.v1.json")]
-    .map(f => fetch(D + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
+    .map(f => fetch(D + f + "?v=20261210").then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
     .then(([bank, registry, config]) => build(bank, registry, config))
     .catch(err => { console.warn("LignoX 360 report:", err); root.innerHTML = `<section class="rp-wrap rp-empty"><h1>بارگذاری مدل ممکن نشد</h1><p>اتصال را بررسی کنید و صفحه را دوباره باز کنید.</p></section>`; btn.textContent = "خطا در بارگذاری"; });
 
@@ -223,7 +223,7 @@
   <header class="bf-head"><img src="/assets/p7/lignox-logo-sm.webp" alt="LignoX" width="94" height="30"/><div><b>گزارش عارضه‌یابی LignoX 360 — Scan رایگان</b><h1>${t(org)}</h1>
     <p>${date} · ${levelFa} · شناسه <span class="mono">${esc(state.assessmentId)}</span>${roleText ? ` · پاسخ‌دهنده: ${t(roleText)}` : ""}</p></div></header>
   ${isDemo ? `<p class="bf-demo"><b>${DEMO}</b> — همه اعداد این سند از یک سازمان فرضی است.</p>` : ""}
-  <p class="bf-model"><b>مدل پیشنهادی:</b> وزن‌ها و آستانه‌ها هنوز با داده میدانی اعتبارسنجی و کالیبره نشده‌اند؛ این گزارش دیدگاه یک پاسخ‌دهنده است، نه ممیزی.</p>
+  <p class="bf-model">این گزارش دیدگاه یک پاسخ‌دهنده است، نه ممیزی.</p>
   <h2 class="bf-h">۱. خلاصه مدیریتی</h2>
   <div class="bf-idx">${IDX.map(([k]) => { const x = I[k]; if (!x) return ""; const v = x.value; return `<div class="b-${bc(v)}"><span>${t(x.name)} <i class="lt">${k}</i></span><b>${has(v) ? fa(v) : `<span class="na">${NA}</span>`}</b><small>${has(v) ? (k === "ENI" ? nec(v) : band(v)[2]) : x.status === "multi-respondent-only" ? "نیازمند چندپاسخ‌دهنده — " + VISION : x.status === "not-applicable" ? "موضوعیت ندارد" : NA}</small></div>`; }).join("")}</div>
   <div class="bf-2"><div><h3>جمع‌بندی صریح</h3><ol>${(r.statements || []).slice(0, 5).map(x => `<li>${t(x)}</li>`).join("") || `<li>${NA}</li>`}</ol></div>
@@ -250,7 +250,7 @@
   ${roadTop.length ? `<table class="bf-tbl bf-road"><thead><tr><th>اولویت</th><th>اقدام</th><th>بازه</th><th>مسئول پیشنهادی</th><th>شاخص</th></tr></thead><tbody>${roadTop.map(x => `<tr><td class="lt">${esc(x.priority || "—")}</td><th scope="row">${t(x.title)}</th><td>${t(x.horizon || `روز ${x.w[0]} تا ${x.w[1]}`)}</td><td>${t(x.owner || "—")}</td><td>${t(x.kpi || "—")}</td></tr>`).join("")}</tbody></table>
   ${items.length > roadTop.length ? `<p class="bf-cap">${fa(items.length - roadTop.length)} اقدام دیگر در نسخه آنلاین گزارش آمده است.</p>` : ""}` : `<p>اقدامی برای نقشه راه استخراج نشد.</p>`}
   ${kpis.length ? `<h3>شاخص‌های پیشنهادی</h3><p class="bf-kpis">${kpis.slice(0, 10).map(k => `<span>${t(k)}</span>`).join("")}</p>` : ""}
-  <h3>اعتبار و محدودیت‌ها</h3><ul class="bf-lim"><li>دیدگاه یک پاسخ‌دهنده، بدون تأیید با مستندات یا داده عملیاتی؛ عدد شاخص‌ها برآورد اولیه است.</li><li>مدل <span class="mono">${esc(r.modelVersion)}</span> پیشنهادی است و هنوز کالیبره نشده؛ پاسخ «نمی‌دانم» صفر حساب نمی‌شود و حوزه بدون داده «${NA}» است.</li><li>QC: در حال توسعه / تأییدنشده · AEIS: ${VISION} · پیشنهادهای AI فقط دستیارند و با تأیید انسانی اجرا می‌شوند.</li></ul>
+  <h3>اعتبار و محدودیت‌ها</h3><ul class="bf-lim"><li>دیدگاه یک پاسخ‌دهنده، بدون تأیید با مستندات یا داده عملیاتی؛ عدد شاخص‌ها برآورد اولیه است.</li><li>پاسخ «نمی‌دانم» صفر حساب نمی‌شود و حوزه بدون داده «${NA}» است.</li><li>QC: در حال توسعه / تأییدنشده · AEIS: ${VISION} · پیشنهادهای AI فقط دستیارند و با تأیید انسانی اجرا می‌شوند.</li></ul>
 </section>`;
 
     /* ---------- what Deep adds (screen + last page of the PDF) ---------- */
@@ -260,7 +260,6 @@
     <p class="dx-lede">این Scan تصویر اولیه است. Deep برای تصمیم‌گیری عملی ساخته شده: هر حوزه با تحلیل عملی، ریشه‌یابی و گام‌های اجرایی.</p>
     <ul class="dx-list">${DEEP_ITEMS.map(x => `<li>${x}</li>`).join("")}</ul></div>
   <div class="dx-buy"><span>هزینه ارزیابی Deep</span><b data-deep-price>۲٬۹۵۰٬۰۰۰ تومان</b><small>فعال‌سازی با کد پس از پرداخت</small><span class="dx-acts no-print"><button type="button" class="rp-btn lx-btn-deep" data-deep-buy aria-haspopup="dialog">خرید اعتبار Deep</button><a class="rp-btn" href="/360/deep/">جزئیات و فعال‌سازی ${ic("arrow", "sm")}</a></span><span class="print-only dx-url lt">lignox.ir/360/deep</span></div></div>
-  <p class="dx-note">مدل Deep نیز پیشنهادی است و نیازمند اعتبارسنجی و کالیبراسیون؛ تحلیل‌ها قاعده‌محورند و باید در جلسه مدیریت تأیید شوند.</p>
 </section>`;
     root.innerHTML = `
 <section class="rp-print-cover print-only" aria-hidden="true">
@@ -398,10 +397,10 @@ ${isDemo ? `<p class="rp-demo-print print-only"><b>${DEMO}</b> — همه اعد
 </section>
 
 <section class="rp-sec" id="s-rel">
-  ${sh(10, "shield", "اعتبار شاخص‌ها و محدودیت‌ها", "پوشش پاسخ‌ها و دامنه ممکن هر شاخص تصمیم. اعتبار آماری و تأیید میدانی سنجیده نشده‌اند.")}
+  ${sh(10, "shield", "اعتبار شاخص‌ها و محدودیت‌ها", "پوشش پاسخ‌ها و دامنه ممکن هر شاخص تصمیم.")}
   ${relRows ? `<div class="rp-rel">${relRows}</div>` : ""}
   <div class="rp-grid g2" style="margin-top:1rem">
-    <div class="rp-card rv"><h3 class="rp-h3" style="margin-top:0">${ic("info")}ملاحظات این ارزیابی</h3><ul class="rp-list">${(r.confidence && r.confidence.reasons || []).map(x => `<li>${t(x)}</li>`).join("")}<li>این ارزیابی بر دیدگاه یک پاسخ‌دهنده تکیه دارد و با مستندات یا داده عملیاتی تأیید نشده است.</li><li>وزن‌ها و آستانه‌ها شفاف و نسخه‌بندی‌شده‌اند اما هنوز کالیبره نشده‌اند (نسخه مدل <bdi class="mono">${esc(r.modelVersion)}</bdi>).</li><li>اعداد در حد برآورد اولیه‌اند؛ تفاوت‌های کوچک (مثلاً ۵ واحد) معنادار تلقی نشوند.</li><li>Benchmark صنعتی ارائه نشده است، چون حجم نمونه معتبر هنوز وجود ندارد.</li></ul></div>
+    <div class="rp-card rv"><h3 class="rp-h3" style="margin-top:0">${ic("info")}ملاحظات این ارزیابی</h3><ul class="rp-list">${(r.confidence && r.confidence.reasons || []).map(x => `<li>${t(x)}</li>`).join("")}<li>این ارزیابی بر دیدگاه یک پاسخ‌دهنده تکیه دارد و با مستندات یا داده عملیاتی تأیید نشده است.</li><li>اعداد در حد برآورد اولیه‌اند؛ تفاوت‌های کوچک (مثلاً ۵ واحد) معنادار تلقی نشوند.</li></ul></div>
     <div class="rp-card rv"><h3 class="rp-h3" style="margin-top:0">${ic("alert")}ناسازگاری‌های احتمالی در پاسخ‌ها</h3>${r.confidence && r.confidence.contradictions && r.confidence.contradictions.length ? `<ul class="rp-list">${r.confidence.contradictions.map(c => `<li>${t(c.text)}</li>`).join("")}</ul>` : `<p class="rp-muted rp-small">ناسازگاری آشکاری میان پاسخ‌ها شناسایی نشد.</p>`}
       <p class="rp-note">ماتریس ریسک (احتمال × شدت) و شاخص شکاف ادراک به داده رخداد و چند پاسخ‌دهنده نیاز دارند و در این گزارش با داده فرضی ساخته نشده‌اند. <span class="chip vision">${VISION}</span></p></div>
   </div>

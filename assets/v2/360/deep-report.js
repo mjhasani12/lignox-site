@@ -244,15 +244,18 @@
     const notes = sec("notes", "۸", "یادداشت‌ها و محدودیت‌ها", `<p>${esc(R.aiAdvice.text)}</p>
       <ul class="dr-flags"><li>${esc(R.statements.qc)}</li><li>${esc(R.statements.aeis)}</li><li>AI: فقط دستیار، با تأیید انسانی</li></ul>
       <p class="dr-muted">${esc(R.statements.ai)} حوزه‌ای که کمتر از ${fa(R.domainMinValid)} پاسخ معتبر دارد «${INS}» نشان داده می‌شود؛ امتیاز کلی فقط با دست‌کم ${fa(R.overallMinDomains)} حوزه دارای داده کافی محاسبه می‌شود. «نمی‌دانم» صفر حساب نمی‌شود.${hidden.length ? " برای نوع کسب‌وکار شما پرسیده نشد: " + esc(hidden.join("، ")) + "." : ""}</p>
-      <p class="dr-warn">این گزارش بر پایه دیدگاه پاسخ‌دهنده و یک <b>مدل پیشنهادی نیازمند اعتبارسنجی و کالیبراسیون</b> است و جایگزین ممیزی یا ارزیابی میدانی نیست.</p>`);
+      <p class="dr-warn">این گزارش بر پایه دیدگاه پاسخ‌دهنده است و جایگزین ممیزی یا ارزیابی میدانی نیست.</p>`);
 
     const head = `<div class="lx-rbar lx-rbar-top" aria-hidden="true"><img src="/assets/p7/lignox-logo-sm.webp" width="94" height="30" alt=""></div><header class="dr-head">
         <p class="dp-kicker">گزارش LignoX 360 Deep · <bdi dir="ltr">${esc(R.model.id)} ${esc(R.model.version)}</bdi>${ctx.date ? " · " + esc(ctx.date) : ""}</p>
         ${ctx.activatedFor ? `<p class="dr-act-for">فعال‌شده برای <bdi dir="ltr">${esc(ctx.activatedFor)}</bdi></p>` : ctx.founder ? `<p class="dr-act-for">پیش‌نمایش بنیان‌گذار</p>` : ""}
         <h2 class="dr-title">نتیجه ارزیابی عمیق${ctx.orgName ? " — " + esc(ctx.orgName) : ""}</h2>
+        ${ctx.intake ? (() => { const I = ctx.intake, row = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : "";
+          return `<dl class="dr-org">${row("صنعت", I.industry)}${row("نوع کسب‌وکار", I.businessType)}${row("تعداد کارکنان", I.employees)}${row("نوع تولید یا خدمات", I.productionType)}${row("شعب / سایت‌ها", I.branches)}${row("واحدهای سازمانی", I.units)}${row("نرم‌افزارهای فعلی", I.software)}${row("سطح بلوغ هدف", I.targetLevel)}${row("پاسخ‌دهنده", I.role)}${ctx.assessmentId ? `<div><dt>شناسه</dt><dd class="dr-id" dir="ltr">${esc(ctx.assessmentId)}</dd></div>` : ""}</dl>
+            ${I.concern ? `<p class="dr-concern"><b>دغدغه اعلام‌شده:</b> ${esc(I.concern)}</p>` : ""}${I.criticalNeeds && I.criticalNeeds.length ? `<p class="dr-concern"><b>قابلیت‌های حیاتی اعلام‌شده:</b> ${esc(I.criticalNeeds.join("، "))}</p>` : ""}`; })() : ""}
+        ${ctx.sendNote ? `<p class="x-send-note dp-noprint">${esc(ctx.sendNote)}</p>` : ""}
         ${demo ? `<p class="dr-demo" role="note"><b>داده نمایشی</b> — این گزارش از پاسخ‌های فرضی ساخته شده و درباره هیچ سازمان واقعی نیست.</p>` : ""}
-        <p class="dr-model"><b>مدل پیشنهادی:</b> ${esc(R.model.validation)}</p>
-        <div class="dp-actions dp-noprint"><button class="btn btn-primary" data-act="print">چاپ / ذخیره PDF</button><button class="btn btn-ghost dp-ghost" data-act="edit">ویرایش پاسخ‌ها</button><button class="btn btn-ghost dp-ghost" data-act="new">ارزیابی جدید</button></div>
+        <div class="dp-actions dp-noprint"><button class="btn btn-primary" data-act="print">چاپ / ذخیره PDF</button><button class="btn btn-ghost dp-ghost" data-act="new">ارزیابی جدید</button></div>
         <nav class="dr-toc dp-noprint" aria-label="بخش‌های گزارش"><a href="#charts">نمودارها</a><a href="#blockers">موانع</a><a href="#roadmap">نقشه راه</a><a href="#actions">اقدامات</a><a href="#kpis">شاخص‌ها</a><a href="#domains">حوزه‌ها</a></nav>
       </header>`;
     return { html: `<article class="dr" lang="fa" dir="rtl">${head}${summary}${chartsHtml}${blockersHtml}${roadHtml}${actHtml}${kpiHtml}${domHtml}${notes}<div class="lx-rbar lx-rbar-bot" aria-hidden="true"><span dir="ltr" lang="en">lignox.ir</span></div></article>`, derived: D };

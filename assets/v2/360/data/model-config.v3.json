@@ -2,7 +2,7 @@
  "modelId": "LX360-SCAN",
  "version": "0.2.1",
  "status": "proposed-model-requires-validation",
- "label": "ارزیابی اولیه مبتنی بر دیدگاه پاسخ‌دهنده — مدل پیشنهادی و نیازمند اعتبارسنجی",
+ "label": "ارزیابی اولیه مبتنی بر دیدگاه پاسخ‌دهنده",
  "normalization": "likert5: ((a-1)/4)*100 ; reverse: 100 - normalized ; choice: option score ; dontKnow: excluded from score, lowers confidence ; notApplicable: excluded from numerator and denominator",
  "reliability": {
   "critical": {

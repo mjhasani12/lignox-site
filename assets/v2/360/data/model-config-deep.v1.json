@@ -3,7 +3,7 @@
  "version": "0.1.0",
  "modelName": "deep-model",
  "status": "proposed-model-requires-validation",
- "label": "ارزیابی عمیق مبتنی بر پاسخ‌های سازمان — مدل پیشنهادی؛ نیازمند اعتبارسنجی و کالیبراسیون",
+ "label": "ارزیابی عمیق مبتنی بر پاسخ‌های سازمان",
  "bank": "question-bank-deep.v1.json",
  "normalization": "likert5: ((a-1)/4)*100 ; choice: option score ; reverse: 100-x ; dontKnow/unanswered: null (excluded, never 0) ; notApplicable: excluded from numerator and denominator",
  "domainMinValid": 6,
@@ -1678,7 +1678,7 @@
  },
  "statements": {
   "insufficient": "داده کافی نیست",
-  "validation": "این مدل پیشنهادی است و هنوز با داده میدانی اعتبارسنجی و کالیبره نشده است. نتایج برای گفت‌وگوی تخصصی است، نه حکم قطعی.",
+  "validation": "",
   "ai": "پیشنهادهای مرتبط با AI فقط به‌عنوان دستیار و با تأیید انسانی معنا دارند."
  }
 }
