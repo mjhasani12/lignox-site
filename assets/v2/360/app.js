@@ -109,7 +109,7 @@
   }
   function contactFields() {
     const L = state.lead || {};
-    return `<fieldset class="x-contact"><legend>اطلاعات تماس <small>(اختیاری؛ همراه نتیجه برای تیم LignoX ارسال می‌شود)</small></legend>
+    return `<fieldset class="x-contact"><legend>اطلاعات تماس</legend>
       <div class="x-grid">
         <label class="x-field"><span>نام و نام خانوادگی</span><input name="leadName" autocomplete="name" maxlength="80" value="${esc(L.name || "")}"/></label>
         <label class="x-field"><span>شماره موبایل</span><input name="leadMobile" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" placeholder="09xx xxx xxxx" value="${esc(L.mobile || "")}"/></label>
@@ -344,8 +344,7 @@
     const L = state.lead || {}, rows = [["نام", L.name], ["موبایل", L.mobile], ["ایمیل", L.email], ["شهر", L.city]].filter(x => x[1]);
     return `<div class="x-card x-lead">
       <p class="kicker">گزارش کامل</p><h3>گزارش اختصاصی سازمان شما آماده است.</h3>
-      ${state.demo ? `<p class="muted">این نتیجه نمایشی است و برای کسی ارسال نمی‌شود.</p>` : `<p class="x-send-note">${SEND_NOTE}</p>
-      <p class="muted">${rows.length ? "اطلاعات تماس همراه نتیجه: " + rows.map(x => `${x[0]}: <bdi>${esc(x[1])}</bdi>`).join("، ") : "اطلاعات تماسی وارد نکرده‌اید؛ برای پیگیری تخصصی می‌توانید از «ویرایش پاسخ‌ها» اطلاعات تماس را در مرحله اول اضافه کنید یا با ما تماس بگیرید."}</p>`}
+      ${state.demo ? `<p class="muted">این نتیجه نمایشی است و برای کسی ارسال نمی‌شود.</p>` : `<p class="x-send-note">${SEND_NOTE}</p>`}
       <p class="x-hint">برای دانلود PDF به اطلاعات تماس نیازی نیست. <a href="/privacy/#lignox-360">حریم خصوصی LignoX 360</a> · تماس: <a href="tel:${window.LIGNOX_CONTACT_TEL}"><span class="ltr">${window.LIGNOX_CONTACT_TEL_FA}</span></a></p>
       <div class="actions"><a class="btn btn-primary" href="/360/report/${state.demo ? "?demo=1" : ""}">دانلود PDF</a></div>
     </div>`;

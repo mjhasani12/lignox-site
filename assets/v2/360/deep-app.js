@@ -300,7 +300,7 @@
         <label class="x-field x-wide"><span>مهم‌ترین دغدغه سازمان <small>(اختیاری)</small></span><textarea name="concern" rows="2" maxlength="400">${esc(state.intake.concern || "")}</textarea></label>
         ${field("criticalNeeds")}
       </div>
-      <fieldset class="dp-contact"><legend>اطلاعات تماس <small>(اختیاری؛ همراه نتیجه برای تیم LignoX ارسال می‌شود)</small></legend>
+      <fieldset class="dp-contact"><legend>اطلاعات تماس</legend>
         <div class="x-grid">
           <label class="x-field"><span>نام و نام خانوادگی</span><input name="leadName" autocomplete="name" maxlength="80" value="${esc(L.name || "")}"/></label>
           <label class="x-field"><span>شماره موبایل</span><input name="leadMobile" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" placeholder="09xx xxx xxxx" value="${esc(L.mobile || "")}" aria-describedby="dpLeadErr"/></label>
