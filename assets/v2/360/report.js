@@ -91,7 +91,7 @@
   }
   const D = "/assets/v2/360/data/";
   Promise.all(["question-bank.v1.json", "capability-registry.v1.json", ({ "0.2.0": "model-config.v2.json", "0.2.1": "model-config.v3.json" }[state.modelVersion] || "model-config.v1.json")]
-    .map(f => fetch(D + f + "?v=20261210").then(r => { if (!r.ok) throw new Error(f); return r.json(); }))
+    .map(f => fetch(D + f + "?v=20261211").then(r => { if (!r.ok) throw new Error(f); return r.json(); }))
     .concat(["solutions-domains.v1.json", "solutions-scan.v1.json"].map(f => fetch(D + f + "?v=20261211").then(r => (r.ok ? r.json() : null)).catch(() => null))))
     .then(([bank, registry, config, solD, solQ]) => build(bank, registry, config, solD && solQ ? { d: solD, q: solQ } : null))
     .catch(err => { console.warn("LignoX 360 report:", err); root.innerHTML = `<section class="rp-wrap rp-empty"><h1>بارگذاری مدل ممکن نشد</h1><p>اتصال را بررسی کنید و صفحه را دوباره باز کنید.</p></section>`; btn.textContent = "خطا در بارگذاری"; });

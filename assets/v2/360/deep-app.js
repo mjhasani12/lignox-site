@@ -161,7 +161,7 @@
     setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 5000 }) : run()), 2500);
   }
 
-  Promise.all(["question-bank-deep.v1.json", "model-config-deep.v1.json"].map(f => fetch(DATA + f + "?v=20261210").then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
+  Promise.all(["question-bank-deep.v1.json", "model-config-deep.v1.json"].map(f => fetch(DATA + f + "?v=20261211").then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
     .then(([b, c]) => { bank = b; cfg = c; init(); })
     .catch(() => { view.innerHTML = `<div class="x-card"><p>بارگذاری مدل ارزیابی Deep ممکن نشد. اتصال را بررسی کنید و صفحه را دوباره بارگذاری کنید.</p></div>`; });
 

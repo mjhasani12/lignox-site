@@ -29,7 +29,7 @@
   const unfinished = () => !!(state && !state.completedAt && !state.demo && Object.keys(state.answers || {}).length);
   document.getElementById("btnStart").addEventListener("click", e => { e.preventDefault(); e.stopPropagation();
     if (startNow) { if (unfinished()) { view.innerHTML = startCard(); toApp(); } else startNow(); } else { pendingStart = true; view.innerHTML = '<div class="x-card"><p>در حال آماده‌سازی پرسشنامه…</p></div>'; toApp(); } });
-  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", "model-config.v3.json", "model-config.v2.json", "model-config.v1.json"].map(f => fetch(DATA + f + "?v=20261210").then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
+  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", "model-config.v3.json", "model-config.v2.json", "model-config.v1.json"].map(f => fetch(DATA + f + "?v=20261211").then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
     .then(([b, r, c, prior, legacy]) => { bank = b; registry = r; config = c; priorConfig = prior; legacyConfig = legacy; init(); })
     .catch(() => { view.innerHTML = `<div class="x-card"><p>بارگذاری مدل ارزیابی ممکن نشد. اتصال اینترنت را بررسی کنید و صفحه را دوباره باز کنید.</p></div>`; });
 
