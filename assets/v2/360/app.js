@@ -25,7 +25,7 @@
 
   if (window.LX360Site) window.LX360Site.price(document);
   let startNow = null, pendingStart = false;
-  const SEND_NOTE = "با تکمیل ارزیابی، نتیجه برای تیم LignoX ارسال می‌شود.";
+  const SEND_NOTE = "";
   const unfinished = () => !!(state && !state.completedAt && !state.demo && Object.keys(state.answers || {}).length);
   document.getElementById("btnStart").addEventListener("click", e => { e.preventDefault(); e.stopPropagation();
     if (startNow) { if (unfinished()) { view.innerHTML = startCard(); toApp(); } else startNow(); } else { pendingStart = true; view.innerHTML = '<div class="x-card"><p>در حال آماده‌سازی پرسشنامه…</p></div>'; toApp(); } });

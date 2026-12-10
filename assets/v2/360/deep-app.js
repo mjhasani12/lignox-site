@@ -15,7 +15,7 @@
   const view = document.getElementById("view");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const SEND_NOTE = "با تکمیل ارزیابی، نتیجه برای تیم LignoX ارسال می‌شود.";
+  const SEND_NOTE = "";
   const PDF_MODE = params.has("lxpdf");
   let bank, cfg, state;
 

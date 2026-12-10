@@ -433,7 +433,7 @@ ${isDemo ? `<p class="rp-demo-print print-only"><b>${DEMO}</b> — همه اعد
     </div>
     <p class="print-only">${ic("phone", "sm")} تماس: <span class="lt">${tel}</span> — وب‌سایت: <span class="lt">lignox.ir/consulting</span> — <span class="lt">lignox.ir/contact</span></p>
   </div>
-  <div class="rp-colophon"><span>شناسه گزارش: <span class="mono">${esc(state.assessmentId)}</span></span><span>مدل: <span class="mono">${esc(r.modelId)} ${esc(r.modelVersion)}</span> — bank <span class="mono">${esc(r.bankVersion)}</span> — registry <span class="mono">${esc(r.registryVersion)}</span></span><span>این گزارش در مرورگر شما ساخته شده است${isDemo ? " و چون داده نمایشی است برای کسی ارسال نمی‌شود" : "؛ با تکمیل ارزیابی، نتیجه برای تیم LignoX ارسال می‌شود"}.</span>${tel ? `<span>${ic("phone", "sm")} <span class="lt">${tel}</span></span>` : ""}</div>
+  <div class="rp-colophon"><span>شناسه گزارش: <span class="mono">${esc(state.assessmentId)}</span></span><span>مدل: <span class="mono">${esc(r.modelId)} ${esc(r.modelVersion)}</span> — bank <span class="mono">${esc(r.bankVersion)}</span> — registry <span class="mono">${esc(r.registryVersion)}</span></span><span>این گزارش در مرورگر شما ساخته شده است${isDemo ? " و چون داده نمایشی است برای کسی ارسال نمی‌شود" : ""}.</span>${tel ? `<span>${ic("phone", "sm")} <span class="lt">${tel}</span></span>` : ""}</div>
 </section>
 ${deepSec}
 </div>`;

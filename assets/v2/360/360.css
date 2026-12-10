@@ -142,3 +142,4 @@
 .x-contact legend small{font-weight:500;color:#6e6e73;font-size:13px}
 .x-contact .x-grid{margin-top:10px}
 #intakeForm>.x-send-note{display:flex;margin:14px 0 0}
+.x-send-note:empty{display:none!important}
