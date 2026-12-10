@@ -161,7 +161,7 @@
     setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 5000 }) : run()), 2500);
   }
 
-  Promise.all(["question-bank-deep.v1.json", "model-config-deep.v1.json"].map(f => fetch(DATA + f + "?v=20261211").then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
+  Promise.all(["question-bank-deep.v1.json", "model-config-deep.v1.json"].map(f => fetch(DATA + f + "?v=20261211b").then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
     .then(([b, c]) => { bank = b; cfg = c; init(); })
     .catch(() => { view.innerHTML = `<div class="x-card"><p>بارگذاری مدل ارزیابی Deep ممکن نشد. اتصال را بررسی کنید و صفحه را دوباره بارگذاری کنید.</p></div>`; });
 
@@ -176,6 +176,7 @@
     if (state && activation && (state.demo || (state.completedAt && state.codeId !== activation.id))) state = null;
     if (!state) state = fresh();
     if (!state.intake || !Object.keys(state.intake).length) state.intake = scanIntake();
+    normPT(state.intake);
     if (!state.assessmentId) state.assessmentId = newId();
     if (!state.lead) state.lead = scanLead();
     if (activation && !state.completedAt) state.codeId = activation.id;
@@ -263,6 +264,17 @@
 
   /* ---------- intake: same fields, labels, order, validation and markup as the free Scan (app.js) ---------- */
   const REQ = ["industry", "employees", "productionType", "software", "role"];
+  /* productionType: multi-select (intake.productionTypes); intake.productionType stays the single scoring key with the highest model weight */
+  const PT_MAP = { mto: "mto", eto: "mto", ato: "mto", mts: "mts", batch: "mts", continuous: "mts", project: "project", contract: "project", install: "project", trade: "trade", aftersales: "service", service: "service" };
+  const PT_W = { mto: 85, project: 65, mts: 60, trade: 40, service: 20 };
+  const ptList = I => (I && Array.isArray(I.productionTypes) && I.productionTypes.length ? I.productionTypes : I && I.productionType ? [I.productionType] : []);
+  const ptScoreKey = list => list.map(v => PT_MAP[v] || v).filter(k => PT_W[k] != null).sort((a, b) => PT_W[b] - PT_W[a])[0];
+  const normPT = I => { if (I && I.productionType && !(Array.isArray(I.productionTypes) && I.productionTypes.length)) I.productionTypes = [I.productionType]; return I; };
+  function productionTypeField() {
+    const f = bank.intake.productionType, sel = ptList(state.intake);
+    return `<fieldset class="x-field x-wide x-pt"><legend>${esc(f.label)} <i aria-hidden="true">*</i> <small>(چند گزینه را می‌توانید انتخاب کنید)</small></legend><div class="x-checks">${f.options.map(([v, l]) =>
+      `<label class="x-chk"><input type="checkbox" name="productionTypes" value="${esc(v)}" ${sel.includes(v) ? "checked" : ""}/> <span>${esc(l)}</span></label>`).join("")}</div></fieldset>`;
+  }
   const SW_RANK = ["none", "excel", "accounting", "specialized", "erp"];
   function field(key, required) {
     const f = bank.intake[key], val = state.intake[key]; if (!f) return "";
@@ -296,7 +308,7 @@
       ${activation ? `<p class="x-send-note">${esc(SEND_NOTE)}</p>` : ""}</div>
       <div class="x-grid">
         <label class="x-field"><span>نام سازمان <small>(اختیاری؛ فقط روی گزارش شما)</small></span><input name="orgName" type="text" maxlength="80" autocomplete="organization" value="${esc(state.intake.orgName || "")}"/></label>
-        ${field("industry", true)}${field("businessType")}${field("employees", true)}${field("branches")}${field("units")}${field("productionType", true)}${field("role", true)}${softwareField()}${field("targetLevel")}${levelHelp()}
+        ${field("industry", true)}${field("businessType")}${field("employees", true)}${field("branches")}${field("units")}${productionTypeField()}${field("role", true)}${softwareField()}${field("targetLevel")}${levelHelp()}
         <label class="x-field x-wide"><span>مهم‌ترین دغدغه سازمان <small>(اختیاری)</small></span><textarea name="concern" rows="2" maxlength="400">${esc(state.intake.concern || "")}</textarea></label>
         ${field("criticalNeeds")}
       </div>
@@ -315,7 +327,8 @@
   }
   function readIntakeForm(form) {
     const fd = new FormData(form), o = {};
-    for (const k of Object.keys(bank.intake)) { if (k === "software" || k === "monthlyOrders") continue; if (bank.intake[k].multi) o[k] = fd.getAll(k); else { const v = fd.get(k); if (v) o[k] = v; } }
+    for (const k of Object.keys(bank.intake)) { if (k === "software" || k === "productionType" || k === "monthlyOrders") continue; if (bank.intake[k].multi) o[k] = fd.getAll(k); else { const v = fd.get(k); if (v) o[k] = v; } }
+    const pt = fd.getAll("productionTypes"); if (pt.length) { o.productionTypes = pt; o.productionType = ptScoreKey(pt); }
     const sw = fd.getAll("softwareList"); if (sw.length) { o.softwareList = sw; o.software = sw.slice().sort((a, b) => SW_RANK.indexOf(b) - SW_RANK.indexOf(a))[0]; }
     ["orgName", "concern"].forEach(k => { const v = (fd.get(k) || "").trim(); if (v) o[k] = v; });
     return o;
@@ -331,7 +344,7 @@
       e.preventDefault(); state.intake = readIntakeForm(form); save();
       const miss = REQ.filter(k => !state.intake[k]);
       const err = document.getElementById("intakeErr");
-      if (miss.length) { err.hidden = false; err.textContent = "لطفاً این موارد را انتخاب کنید: " + miss.map(k => bank.intake[k].label).join("، "); (form.querySelector(`[name=${miss[0] === "software" ? "softwareList" : miss[0]}]`) || form).focus(); return; }
+      if (miss.length) { err.hidden = false; err.textContent = "لطفاً این موارد را انتخاب کنید: " + miss.map(k => bank.intake[k].label).join("، "); (form.querySelector(`[name=${miss[0] === "software" ? "softwareList" : miss[0] === "productionType" ? "productionTypes" : miss[0]}]`) || form).focus(); return; }
       err.hidden = true;
       const L = readLead(form), er = document.getElementById("dpLeadErr");
       if (!validMobile(L.mobile) || !validEmail(L.email)) {
@@ -398,7 +411,7 @@
     const base = { strategy: 3.4, leadership: 3.9, structure: 2.6, culture: 3.6, hr: 2.4, finance: 3.1, sales: 4.3, marketing: 2.2, customer: 4.1, production: 2.9,
       quality: 2.3, inventory: 1.6, procurement: 2.5, maintenance: 1.9, rnd: 1.7, bpm: 1.8, it: 3.0, data: 2.0, ai: 1.3, risk: 2.6 };
     const dkRate = { ai: 0.8, maintenance: 0.62, risk: 0.2, marketing: 0.16 };
-    state = fresh(); state.intake = Object.assign({ industry: "furniture", productionType: "mto", employees: "10-49", role: "ceo", software: "excel", softwareList: ["excel"], targetLevel: "4" }, state.intake); state.demo = true;
+    state = fresh(); state.intake = Object.assign({ industry: "furniture", productionType: "mto", productionTypes: ["mto", "eto", "install"], employees: "10-49", role: "ceo", software: "excel", softwareList: ["excel"], targetLevel: "4" }, normPT(state.intake)); state.demo = true;
     bank.questions.forEach(q => {
       const r = rnd(); if (r < (dkRate[q.category] || 0.08)) { state.answers[q.id] = "dk"; return; }
       const v = (base[q.category] || 2.5) + (rnd() - 0.5) * 2.2;
@@ -412,7 +425,7 @@
   let libs = null, templates = null, solKB = null;
   const loadScript = src => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
   function loadLibs() {
-    const J = f => fetch(DATA + f + "?v=20261211").then(r => (r.ok ? r.json() : null)).catch(() => null);
+    const J = f => fetch(DATA + f + "?v=20261211b").then(r => (r.ok ? r.json() : null)).catch(() => null);
     if (!libs) libs = Promise.all([J("deep-analysis-templates.v1.json").then(t => { templates = t; }),
       Promise.all([J("solutions-domains.v1.json"), J("solutions-deep.v1.json")]).then(([d, q]) => { solKB = d && q ? { d, q } : null; }),
       window.LX360Solutions ? 0 : loadScript("/assets/v2/360/solution-engine.js?v=1").catch(() => 0),
@@ -426,7 +439,7 @@
     const I = state.intake || {};
     const sw = (I.softwareList || (I.software ? [I.software] : [])).map(v => optLabel("software", v)).filter(Boolean).join("، ");
     return { industry: optLabel("industry", I.industry), businessType: optLabel("businessType", I.businessType), employees: optLabel("employees", I.employees), branches: optLabel("branches", I.branches), units: optLabel("units", I.units),
-      productionType: optLabel("productionType", I.productionType), role: optLabel("role", I.role), software: sw, targetLevel: optLabel("targetLevel", I.targetLevel), concern: I.concern || "",
+      productionType: ptList(I).map(v => optLabel("productionType", v)).filter(Boolean).join("، "), role: optLabel("role", I.role), software: sw, targetLevel: optLabel("targetLevel", I.targetLevel), concern: I.concern || "",
       criticalNeeds: (I.criticalNeeds || []).map(v => optLabel("criticalNeeds", v)).filter(Boolean), contact: leadOut() };
   }
   function reportView() {

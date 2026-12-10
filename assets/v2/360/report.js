@@ -91,8 +91,8 @@
   }
   const D = "/assets/v2/360/data/";
   Promise.all(["question-bank.v1.json", "capability-registry.v1.json", ({ "0.2.0": "model-config.v2.json", "0.2.1": "model-config.v3.json" }[state.modelVersion] || "model-config.v1.json")]
-    .map(f => fetch(D + f + "?v=20261211").then(r => { if (!r.ok) throw new Error(f); return r.json(); }))
-    .concat(["solutions-domains.v1.json", "solutions-scan.v1.json"].map(f => fetch(D + f + "?v=20261211").then(r => (r.ok ? r.json() : null)).catch(() => null))))
+    .map(f => fetch(D + f + "?v=20261211b").then(r => { if (!r.ok) throw new Error(f); return r.json(); }))
+    .concat(["solutions-domains.v1.json", "solutions-scan.v1.json"].map(f => fetch(D + f + "?v=20261211b").then(r => (r.ok ? r.json() : null)).catch(() => null))))
     .then(([bank, registry, config, solD, solQ]) => build(bank, registry, config, solD && solQ ? { d: solD, q: solQ } : null))
     .catch(err => { console.warn("LignoX 360 report:", err); root.innerHTML = `<section class="rp-wrap rp-empty"><h1>بارگذاری مدل ممکن نشد</h1><p>اتصال را بررسی کنید و صفحه را دوباره باز کنید.</p></section>`; btn.textContent = "خطا در بارگذاری"; });
 
@@ -329,7 +329,7 @@ ${isDemo ? `<p class="rp-demo-print print-only"><b>${DEMO}</b> — همه اعد
   <p class="rp-cap">سطح هدف: ${r.target && r.target.level ? fa(r.target.level) : NA}${has(target) ? ` (امتیاز ${fa(target)})` : ""} ${r.target && r.target.source === "user" ? "— انتخاب پاسخ‌دهنده" : "— پیش‌فرض مدل"}</p>` : `<p class="rp-note">${NA}</p>`}
   ${r.criticalIssues.length ? `<h3 class="rp-h3 rv">${ic("alert")}پاسخ‌های بحرانی (فارغ از میانگین‌ها)</h3><div class="rp-card rv"><ul class="rp-ev rp-critical">${r.criticalIssues.map(c => `<li><span><b>${t(c.domainName)}:</b> ${t(c.text)}</span><span class="chip crit">${t(c.answer)}</span></li>`).join("")}</ul></div>` : ""}
   <h3 class="rp-h3 rv">${ic("structure")}مشخصات سازمان</h3>
-  <div class="rp-tbl-w rv"><table class="rp-tbl"><tbody>${contactRows.map(([l, v]) => `<tr><th scope="row">${l}</th><td><bdi>${t(v)}</bdi></td></tr>`).join("")}${["industry", "businessType", "employees", "branches", "units", "productionType", "software"].filter(k => bank.intake && bank.intake[k]).map(k => `<tr><th scope="row">${t(bank.intake[k].label)}</th><td>${k === "software" && Array.isArray(intake.softwareList) && intake.softwareList.length ? intake.softwareList.map(v => t(optLabel(k, v) || v)).join("، ") : optLabel(k, intake[k]) ? t(optLabel(k, intake[k])) : NA}</td></tr>`).join("")}</tbody></table></div>
+  <div class="rp-tbl-w rv"><table class="rp-tbl"><tbody>${contactRows.map(([l, v]) => `<tr><th scope="row">${l}</th><td><bdi>${t(v)}</bdi></td></tr>`).join("")}${["industry", "businessType", "employees", "branches", "units", "productionType", "software"].filter(k => bank.intake && bank.intake[k]).map(k => `<tr><th scope="row">${t(bank.intake[k].label)}</th><td>${k === "software" && Array.isArray(intake.softwareList) && intake.softwareList.length ? intake.softwareList.map(v => t(optLabel(k, v) || v)).join("، ") : k === "productionType" && Array.isArray(intake.productionTypes) && intake.productionTypes.length ? intake.productionTypes.map(v => t(optLabel(k, v) || v)).join("، ") : optLabel(k, intake[k]) ? t(optLabel(k, intake[k])) : NA}</td></tr>`).join("")}</tbody></table></div>
 </section>
 
 <section class="rp-sec" id="s-sol">

@@ -10,7 +10,7 @@
   /* solution knowledge base + engine: loaded lazily when results are shown */
   let solKB = null, solP = null;
   const loadSol = () => solP || (solP = Promise.all([
-    Promise.all(["solutions-domains.v1.json", "solutions-scan.v1.json"].map(f => fetch(DATA + f + "?v=20261211").then(r => (r.ok ? r.json() : null)))),
+    Promise.all(["solutions-domains.v1.json", "solutions-scan.v1.json"].map(f => fetch(DATA + f + "?v=20261211b").then(r => (r.ok ? r.json() : null)))),
     window.LX360Solutions ? 0 : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "/assets/v2/360/solution-engine.js?v=1"; s.onload = res; s.onerror = rej; document.head.appendChild(s); })
   ]).then(([[d, q]]) => { solKB = d && q ? { d, q } : null; return solKB; }).catch(() => null));
   function scanSolution(r) {
@@ -29,12 +29,12 @@
   const unfinished = () => !!(state && !state.completedAt && !state.demo && Object.keys(state.answers || {}).length);
   document.getElementById("btnStart").addEventListener("click", e => { e.preventDefault(); e.stopPropagation();
     if (startNow) { if (unfinished()) { view.innerHTML = startCard(); toApp(); } else startNow(); } else { pendingStart = true; view.innerHTML = '<div class="x-card"><p>در حال آماده‌سازی پرسشنامه…</p></div>'; toApp(); } });
-  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", "model-config.v3.json", "model-config.v2.json", "model-config.v1.json"].map(f => fetch(DATA + f + "?v=20261211").then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
+  Promise.all(["question-bank.v1.json", "capability-registry.v1.json", "model-config.v3.json", "model-config.v2.json", "model-config.v1.json"].map(f => fetch(DATA + f + "?v=20261211b").then(r => { if (!r.ok) throw new Error(f); return r.json(); })))
     .then(([b, r, c, prior, legacy]) => { bank = b; registry = r; config = c; priorConfig = prior; legacyConfig = legacy; init(); })
     .catch(() => { view.innerHTML = `<div class="x-card"><p>بارگذاری مدل ارزیابی ممکن نشد. اتصال اینترنت را بررسی کنید و صفحه را دوباره باز کنید.</p></div>`; });
 
   function init() {
-    state = load();
+    state = load(); if (state) normPT(state.intake);
     if (new URLSearchParams(location.search).get("demo") === "1") { state = demoState(); save(); }
     startNow = () => { if (!state || state.completedAt || state.demo) state = fresh(); save(); go("intake"); };
     if (pendingStart && unfinished()) { view.innerHTML = startCard(); toApp(); }
@@ -76,6 +76,17 @@
     return `<label class="x-field"><span>${esc(f.label)}${required ? ' <i aria-hidden="true">*</i>' : ' <small>(اختیاری)</small>'}</span>
       <select name="${key}" ${required ? "required" : ""}><option value="">انتخاب کنید</option>${f.options.map(([v, l]) => `<option value="${v}" ${val === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
   }
+  /* productionType: multi-select (intake.productionTypes); intake.productionType stays the single scoring key with the highest model weight */
+  const PT_MAP = { mto: "mto", eto: "mto", ato: "mto", mts: "mts", batch: "mts", continuous: "mts", project: "project", contract: "project", install: "project", trade: "trade", aftersales: "service", service: "service" };
+  const PT_W = { mto: 85, project: 65, mts: 60, trade: 40, service: 20 };
+  const ptList = I => (I && Array.isArray(I.productionTypes) && I.productionTypes.length ? I.productionTypes : I && I.productionType ? [I.productionType] : []);
+  const ptScoreKey = list => list.map(v => PT_MAP[v] || v).filter(k => PT_W[k] != null).sort((a, b) => PT_W[b] - PT_W[a])[0];
+  const normPT = I => { if (I && I.productionType && !(Array.isArray(I.productionTypes) && I.productionTypes.length)) I.productionTypes = [I.productionType]; return I; };
+  function productionTypeField() {
+    const f = bank.intake.productionType, sel = ptList(state.intake);
+    return `<fieldset class="x-field x-wide x-pt"><legend>${esc(f.label)} <i aria-hidden="true">*</i> <small>(چند گزینه را می‌توانید انتخاب کنید)</small></legend><div class="x-checks">${f.options.map(([v, l]) =>
+      `<label class="x-chk"><input type="checkbox" name="productionTypes" value="${esc(v)}" ${sel.includes(v) ? "checked" : ""}/> <span>${esc(l)}</span></label>`).join("")}</div></fieldset>`;
+  }
   const SW_RANK = ["none", "excel", "accounting", "specialized", "erp"];
   function softwareField() {
     const f = bank.intake.software, sel = state.intake.softwareList || (state.intake.software ? [state.intake.software] : []);
@@ -97,7 +108,7 @@
       <p class="muted mt8">سؤال‌ها بر اساس این اطلاعات انتخاب می‌شوند؛ برای نمونه، سازمان خدماتی سؤال ماشین‌آلات دریافت نمی‌کند.</p></div>
       <div class="x-grid">
         <label class="x-field"><span>نام سازمان <small>(اختیاری؛ فقط روی گزارش شما)</small></span><input name="orgName" type="text" maxlength="80" autocomplete="organization" value="${esc(state.intake.orgName || "")}"/></label>
-        ${field("industry", true)}${field("businessType")}${field("employees", true)}${field("branches")}${field("units")}${field("productionType", true)}${field("role", true)}${softwareField()}${field("targetLevel")}${levelHelp()}
+        ${field("industry", true)}${field("businessType")}${field("employees", true)}${field("branches")}${field("units")}${productionTypeField()}${field("role", true)}${softwareField()}${field("targetLevel")}${levelHelp()}
         <label class="x-field x-wide"><span>مهم‌ترین دغدغه سازمان <small>(اختیاری)</small></span><textarea name="concern" rows="2" maxlength="400">${esc(state.intake.concern || "")}</textarea></label>
         ${field("criticalNeeds")}
       </div>
@@ -123,7 +134,8 @@
   }
   function readIntake(form) {
     const fd = new FormData(form), o = {};
-    for (const k of Object.keys(bank.intake)) { if (k === "software" || k === "monthlyOrders") continue; if (bank.intake[k].multi) o[k] = fd.getAll(k); else { const v = fd.get(k); if (v) o[k] = v; } }
+    for (const k of Object.keys(bank.intake)) { if (k === "software" || k === "productionType" || k === "monthlyOrders") continue; if (bank.intake[k].multi) o[k] = fd.getAll(k); else { const v = fd.get(k); if (v) o[k] = v; } }
+    const pt = fd.getAll("productionTypes"); if (pt.length) { o.productionTypes = pt; o.productionType = ptScoreKey(pt); }
     const sw = fd.getAll("softwareList"); if (sw.length) { o.softwareList = sw; o.software = sw.slice().sort((a, b) => SW_RANK.indexOf(b) - SW_RANK.indexOf(a))[0]; }
     ["orgName", "concern"].forEach(k => { const v = (fd.get(k) || "").trim(); if (v) o[k] = v; });
     return o;
@@ -135,7 +147,7 @@
       e.preventDefault(); state.intake = readIntake(form); state.lead = Object.assign({}, state.lead, readContact(form)); save();
       const miss = ["industry", "employees", "productionType", "software", "role"].filter(k => !state.intake[k]);
       const err = document.getElementById("intakeErr");
-      if (miss.length) { err.hidden = false; err.textContent = "لطفاً این موارد را انتخاب کنید: " + miss.map(k => bank.intake[k].label).join("، "); (form.querySelector(`[name=${miss[0] === "software" ? "softwareList" : miss[0]}]`) || form).focus(); return; }
+      if (miss.length) { err.hidden = false; err.textContent = "لطفاً این موارد را انتخاب کنید: " + miss.map(k => bank.intake[k].label).join("، "); (form.querySelector(`[name=${miss[0] === "software" ? "softwareList" : miss[0] === "productionType" ? "productionTypes" : miss[0]}]`) || form).focus(); return; }
       const S = window.LX360Site, L = state.lead || {};
       if (S && (!S.validMobile(L.mobile) || !S.validEmail(L.email))) {
         err.hidden = false; err.textContent = !S.validMobile(L.mobile) ? "شماره موبایل معتبر نیست (مثال: ۰۹۱۲۱۲۳۴۵۶۷)؛ می‌توانید آن را خالی بگذارید." : "نشانی ایمیل معتبر نیست؛ می‌توانید آن را خالی بگذارید.";
@@ -353,7 +365,7 @@
   /* ---------------- demo (clearly labelled) ---------------- */
   function demoState() {
     const s = fresh(); s.demo = true; s.modelVersion = config.version; s.assessmentId = "DEMO-0000"; s.completedAt = new Date().toISOString();
-    s.intake = { orgName: "سازمان نمایشی", industry: "furniture", businessType: "b2b", employees: "50-199", branches: "1", units: "4-7", productionType: "mto", monthlyOrders: "300-2000", role: "ceo", software: "excel", targetLevel: "3", criticalNeeds: ["production_planning"] };
+    s.intake = { orgName: "سازمان نمایشی", industry: "furniture", businessType: "b2b", employees: "50-199", branches: "1", units: "4-7", productionType: "mto", productionTypes: ["mto", "eto", "install"], monthlyOrders: "300-2000", role: "ceo", software: "excel", targetLevel: "3", criticalNeeds: ["production_planning"] };
     const spec = { production: 2, inventory: 2, procurement: 2, bpm: 2, sales: 3, data: 2, leadership: 3, strategy: 3, quality: 3, it: 3 };
     for (let g = 0; g < 200; g++) { const q = LX.scanQuestions(bank, s.intake, s.answers).find(x => !s.answers[x.id]); if (!q) break; const h = spec[q.category] || 4; const raw = q.reverseScoring ? 6 - h : h; s.answers[q.id] = { v: q.answerType === "choice" ? raw - 1 : raw }; }
     return s;

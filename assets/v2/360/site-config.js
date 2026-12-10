@@ -102,6 +102,7 @@
     INTAKE.forEach(k => {
       const f = B[k], label = f ? f.label.replace(/\s*\(.*\)\s*$/, "") : k;
       if (k === "software") push(k, label, (I.softwareList || (I.software ? [I.software] : [])).map(v => lab(k, v)));
+      else if (k === "productionType") push(k, label, ((Array.isArray(I.productionTypes) && I.productionTypes.length) ? I.productionTypes : (I.productionType ? [I.productionType] : [])).map(v => lab(k, v)));
       else if (k === "criticalNeeds") push(k, label, (I[k] || []).map(v => lab(k, v)));
       else push(k, label, I[k] ? lab(k, I[k]) : "");
     });
