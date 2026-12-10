@@ -2,8 +2,9 @@
  * Code = base64url(UTF-8 JSON payload {v:1, id, mobile, iat, exp}) + "." + base64url(64-byte Ed25519 signature over the payload bytes).
  * Public key: /assets/v2/360/data/deep-pubkey.json (currently a PLACEHOLDER; no private key lives in this repo).
  * Verification: WebCrypto Ed25519, falling back to vendored tweetnacl (/assets/vendor/tweetnacl/nacl.min.js).
- * TODO(server): add online redemption so one code cannot be shared across devices:
- *   POST /api/deep/redeem { code } -> { ok, token, expiresAt }  (single-use / device-bound, revocation list).
+ * Server binding (lignox-bot worker, KV): claim(code, assessmentId) binds the code to this browser's random device token on
+ *   first activation; another device is refused («این کد قبلاً استفاده شده است.»). consumeRemote() marks it used when the
+ *   assessment is completed. Fail closed: if the server cannot be reached, activation is not allowed (retry message).
  * Browser: window.LX360DeepActivation ; Node (tests): module.exports
  */
 (function (root, factory) {
@@ -22,6 +23,8 @@
     placeholder: "سامانه فعال‌سازی هنوز راه‌اندازی نشده است؛ برای دریافت کد با ما تماس بگیرید.",
     crypto: "مرورگر شما امکان بررسی امضای کد را ندارد؛ مرورگر را به‌روز کنید.",
     config: "بارگذاری کلید بررسی کد ممکن نشد؛ اتصال را بررسی کنید.",
+    claimed: "این کد قبلاً استفاده شده است.",
+    offline: "ارتباط با سرور فعال‌سازی برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.",
     consumed: "این کد فعال‌سازی قبلاً برای یک ارزیابی Deep در این مرورگر استفاده شده است. هر کد برای یک ارزیابی است؛ برای ارزیابی جدید، اعتبار Deep جدید تهیه کنید."
   };
   const USED_KEY = "lx360.deep.used.v1";
@@ -95,6 +98,38 @@
   const usedList = () => { try { const a = JSON.parse(localStorage.getItem(USED_KEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   async function isConsumed(id) { return usedList().includes(await idHash(id)); }
   async function consume(id) { const h = await idHash(id), a = usedList(); if (!a.includes(h)) { a.push(h); try { localStorage.setItem(USED_KEY, JSON.stringify(a.slice(-200))); } catch (e) { /* noop */ } } return h; }
+  /* ---- server-side single use (device-bound) ---- */
+  const DEV_KEY = "lx360.deep.device.v1", API_DEF = "https://lignox-bot.mjhasani12.workers.dev";
+  function device() {
+    let d = null; try { d = localStorage.getItem(DEV_KEY); } catch (e) { /* noop */ }
+    if (d && /^[A-Za-z0-9_-]{22,128}$/.test(d)) return d;
+    const r = new Uint8Array(32); root.crypto.getRandomValues(r);
+    d = Array.from(r, b => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"[b & 63]).join("");
+    try { localStorage.setItem(DEV_KEY, d); } catch (e) { /* noop */ }
+    return d;
+  }
+  function apiBase() {
+    const S = root.LX360Site;
+    return (S ? S.config().catch(() => ({})) : Promise.resolve({})).then(c => { try { return c && c.submitEndpoint ? new URL(c.submitEndpoint).origin : API_DEF; } catch (e) { return API_DEF; } });
+  }
+  async function post(path, body) {
+    const base = await apiBase();
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null, t = setTimeout(() => ctl && ctl.abort(), 12000);
+    try {
+      const r = await fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), mode: "cors", credentials: "omit", cache: "no-store", signal: ctl ? ctl.signal : undefined });
+      let j = null; try { j = await r.json(); } catch (e) { j = null; }
+      if (!j || (r.status >= 500) || r.status === 429) return { ok: false, error: "offline", message: (j && j.message) || MSG.offline };
+      return j;
+    } catch (e) { return { ok: false, error: "offline", message: MSG.offline }; } finally { clearTimeout(t); }
+  }
+  /** -> {ok:true,status} | {ok:false, error:"claimed"|"consumed"|"revoked"|"offline"|…, message, sameDevice?, assessmentId?} */
+  async function claim(code, assessmentId) {
+    const j = await post("/api/code/claim", { code: normalize(code), device: device(), assessmentId: assessmentId || "" });
+    if (!j.ok && !j.message) j.message = MSG[j.error] || MSG.claimed;
+    return j;
+  }
+  async function consumeRemote(code, assessmentId) { return post("/api/code/consume", { code: normalize(code), device: device(), assessmentId: assessmentId || "" }); }
+
   /** Re-verify the stored activation (signature + expiry). Clears it when no longer valid. */
   async function current() {
     const s = stored(); if (!s || !s.code) return null;
@@ -103,5 +138,5 @@
     if (r.error !== "config" && r.error !== "crypto") clear();
     return r;
   }
-  return { verify, current, store, clear, stored, mask, faDate, normalize, isConsumed, consume, idHash, MSG, KEY, USED_KEY };
+  return { verify, current, store, clear, stored, mask, faDate, normalize, isConsumed, consume, idHash, claim, consumeRemote, device, MSG, KEY, USED_KEY };
 });

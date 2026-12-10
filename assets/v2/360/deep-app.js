@@ -20,7 +20,7 @@
   let bank, cfg, state;
 
   const A = window.LX360DeepActivation;
-  let activation = null;
+  let activation = null, activationCode = "";
   const loadState = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
   const INCLUDED = ["۲۴۰ سؤال در ۲۰ حوزه سازمانی؛ پاسخ «نمی‌دانم» صفر حساب نمی‌شود", "خلاصه مدیریتی یک‌صفحه‌ای: امتیاز کلی، سطح بلوغ، سه قوت، سه ضعف و سه اقدام نخست", "تحلیل عملی هر حوزه: وضعیت فعلی، ریشهٔ احتمالی، اثر بر کسب‌وکار، گام‌های عملی با مسئول و هفته، و شاخص پیگیری",
     "۹ نمودار: امتیاز کلی، نیم‌رخ راداری ۲۰ حوزه، فاصله تا هدف، توزیع سطوح بلوغ، نقشه حرارتی حوزه × بُعد، کامل بودن داده، ماتریس اولویت، گراف وابستگی حوزه‌ها و گانت ۹۰ روزه",
@@ -59,31 +59,46 @@
         <div class="dg-links"><a href="${esc(tg)}" target="_blank" rel="noopener">دریافت کد از ربات تلگرام</a><a href="/contact/">تماس برای پرداخت و فعال‌سازی</a><a href="/360/">شروع با Scan رایگان</a></div>
       </form></div>`;
   }
-  function showGate(err) {
+  function showGate(err, code) {
     const site = window.LX360Site ? window.LX360Site.config().catch(() => null) : Promise.resolve(null);
     const key = fetch(DATA + "deep-pubkey.json").then(r => r.json()).catch(() => null);
     Promise.all([key, site]).then(([pk, sc]) => {
       view.innerHTML = gateView(err, pk, sc); reveal(view);
+      if (code) { const ta = document.getElementById("dgCode"), b = view.querySelector("[data-act=activate]"); if (ta) { ta.value = code; ta.removeAttribute("aria-invalid"); } if (b) b.textContent = "تلاش دوباره"; }
       if ((location.hash === "#activate" || err) ) { const ta = document.getElementById("dgCode"); if (ta && location.hash === "#activate") { ta.scrollIntoView({ block: "center" }); ta.focus(); } }
     });
   }
-  /** Is this verified code usable here? A used code may only re-open the report of the assessment it paid for. */
+  /** Is this verified code usable here? The server binds a code to the first device that claims it (fail closed when offline).
+   *  A used code may only re-open the report of the assessment it paid for, on the same device. */
   async function admit(r) {
     if (!r || !r.ok) return { ok: false };
-    if (!A.isConsumed || !(await A.isConsumed(r.payload.id))) return { ok: true };
-    const s = loadState();
-    if (s && s.completedAt && s.codeId === r.payload.id) return { ok: true, reportOnly: true };
-    return { ok: false, error: "consumed" };
+    const s = loadState(), mine = !!(s && s.codeId === r.payload.id);
+    const c = await A.claim(r.code, mine ? s.assessmentId : "");
+    const done = mine && !!s.completedAt;
+    if (c.ok) {
+      if (A.isConsumed && (await A.isConsumed(r.payload.id))) { // completed here before server binding existed: sync it, report only
+        A.consumeRemote(r.code, mine ? s.assessmentId : "");
+        return done ? { ok: true, reportOnly: true } : { ok: false, error: "consumed", message: A.MSG.claimed };
+      }
+      return { ok: true };
+    }
+    if (c.error === "consumed" && c.sameDevice && done) return { ok: true, reportOnly: true };
+    return { ok: false, error: c.error === "offline" ? "offline" : "consumed", message: c.message || A.MSG.claimed };
   }
   function onGateClick(e) {
     const b = e.target.closest("[data-act=activate]"); if (!b || window.LX_DEEP_GATE) return;
     const ta = document.getElementById("dgCode"), er = document.getElementById("dgErr");
     if (!ta.value.trim()) { er.textContent = "کد فعال‌سازی را وارد کنید."; ta.setAttribute("aria-invalid", "true"); ta.focus(); return; }
     b.disabled = true; b.textContent = "در حال بررسی…";
+    b.textContent = "در حال بررسی و ثبت کد…";
     A.verify(ta.value).then(async r => {
       const ad = r.ok ? await admit(r) : { ok: false };
-      if (r.ok && ad.ok) { A.store(r); activation = r.payload; window.LX_DEEP_GATE = true; view.removeEventListener("click", onGateClick); boot(); }
-      else { er.textContent = r.ok ? A.MSG.consumed : r.message; ta.setAttribute("aria-invalid", "true"); b.disabled = false; b.textContent = "فعال‌سازی Deep"; ta.focus(); }
+      if (r.ok && ad.ok) { A.store(r); activation = r.payload; activationCode = r.code; window.LX_DEEP_GATE = true; view.removeEventListener("click", onGateClick); boot(); }
+      else {
+        er.textContent = r.ok ? ad.message || A.MSG.claimed : r.message;
+        if (ad.error === "offline") ta.removeAttribute("aria-invalid"); else ta.setAttribute("aria-invalid", "true");
+        b.disabled = false; b.textContent = ad.error === "offline" ? "تلاش دوباره" : "فعال‌سازی Deep"; (ad.error === "offline" ? b : ta).focus();
+      }
     });
   }
   if (window.LX_DEEP_GATE) boot();
@@ -92,8 +107,9 @@
     view.addEventListener("click", onGateClick);
     const go = async r => {
       const ad = r && r.ok ? await admit(r) : { ok: false };
-      if (ad.ok) { activation = r.payload; window.LX_DEEP_GATE = true; view.removeEventListener("click", onGateClick); boot(); }
-      else { if (ad.error === "consumed") A.clear(); showGate(ad.error === "consumed" ? A.MSG.consumed : r && !r.ok && r.error !== "config" ? r.message : ""); }
+      if (ad.ok) { activation = r.payload; activationCode = r.code; window.LX_DEEP_GATE = true; view.removeEventListener("click", onGateClick); boot(); }
+      else if (ad.error === "offline") showGate(ad.message, r.code); // keep the stored code; the user retries
+      else { if (ad.error === "consumed") A.clear(); showGate(ad.error === "consumed" ? ad.message : r && !r.ok && r.error !== "config" ? r.message : ""); }
     };
     if (A) A.current().then(go, () => go(null)); else showGate("");
   }
@@ -119,7 +135,7 @@
       answers: state.answers, summary: R ? { overall: R.overall.score, maturityLevel: R.overall.maturity ? R.overall.maturity.level : null, domains: doms,
         blockers: R.blockers.filter(b => b.confirmed).map(b => b.text), completeness: { valid: R.completeness.valid, total: R.completeness.total, dontKnow: R.completeness.dontKnow } } : null,
       modelVersion: cfg.version, completedAt: state.completedAt, consent: L.consent === true, consentText: L.consent === true ? CONSENT_TEXT : null, consentAt: L.consent === true ? L.consentAt || null : null,
-      notice: SEND_NOTE, source: location.origin + "/360/deep/" };
+      notice: SEND_NOTE, source: location.origin + "/360/deep/", codeId: activation ? activation.id : null, device: activation && A.device ? A.device() : null };
   }
   /** Contact follow-up as JSON — only with consent; used when the PDF could not be built. */
   function submitDeep() {
@@ -169,6 +185,7 @@
     save();
     view.addEventListener("click", onClick);
     view.addEventListener("keydown", onKey);
+    syncConsume();
     if (state.completedAt) render("report"); else if (state.q >= 0 && Object.keys(state.answers).length) render("start"); else render("start");
   }
   function top() { const a = document.getElementById("app"); if (a) a.scrollIntoView({ behavior: "auto", block: "start" }); }
@@ -181,8 +198,15 @@
   }
   function complete() {
     state.completedAt = new Date().toISOString(); state.autoSend = !state.demo; state.q = Math.max(0, state.q);
-    if (activation && !state.demo) { state.codeId = activation.id; A.consume(activation.id); }
-    save(); render("report"); top();
+    if (activation && !state.demo) { state.codeId = activation.id; A.consume(activation.id); state.consumeSync = "pending"; }
+    save(); syncConsume(); render("report"); top();
+  }
+
+  /** Tell the server this code is used (the report relay does it too). Retried on later visits until it succeeds. */
+  function syncConsume() {
+    if (!activation || !activationCode || !state || !state.completedAt || state.demo || state.consumeSync !== "pending" || PDF_MODE) return;
+    const id = state.assessmentId;
+    A.consumeRemote(activationCode, id).then(j => { if (j && (j.ok || j.error === "not_bound") && state.assessmentId === id) { state.consumeSync = "done"; save(); } });
   }
 
   function onClick(e) {
