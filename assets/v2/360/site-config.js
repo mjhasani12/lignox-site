@@ -1,57 +1,148 @@
-/* LignoX 360 — site config + assessment submission (client only, no secrets).
- * LX360Site.config()  -> Promise<{deepPrice, submitEndpoint, botUrl, ...}> (cached; falls back to defaults offline)
- * LX360Site.submit(p) -> Promise<"sent"|"skipped"|"failed">; never throws, never blocks the report.
- *   JSON fallback (used when the PDF could not be built). Sent whenever submitEndpoint is set; never for demo data. One retry after 3 s.
- * LX360Site.submitReport(meta, pdfBlob) -> Promise<"sent"|"skipped"|"failed">; the finished report as a PDF for the LignoX team
- *   (multipart: field "meta" = JSON, field "pdf" = application/pdf). Always sent on completion (the assessment shows the notice
- *   «با تکمیل ارزیابی، نتیجه برای تیم LignoX ارسال می‌شود.»), with all intake + contact fields. Never for demo data. One retry.
+/* LignoX 360 — site config + assessment delivery (client only, no secrets).
+ * LX360Site.config()  -> Promise<{deepPrice, submitEndpoint, submitEndpoints, botUrl, ...}> (cached; falls back to defaults offline)
+ * Delivery is endpoint-list based: data/site-config.json submitEndpoints = [primary, fallback, ...] (submitEndpoint kept for old pages).
+ *   The last endpoint that worked is tried first. *.workers.dev and *.pages.dev are filtered separately in Iran.
+ * LX360Site.enqueue(payload) -> small JSON (intake + contact + summary) into a persistent localStorage outbox (lx360.outbox.v1),
+ *   sent at once as text/plain (no CORS preflight) with keepalive; retried with backoff while the page is open, on the next page
+ *   load, when the tab becomes visible again and when the device comes back online; sendBeacon on pagehide/hidden.
+ *   The Worker dedupes per assessment, so repeats are harmless. Never for demo data.
+ * LX360Site.ping(type, assessmentId) -> anonymous "started" counter (same outbox, /api/event).
+ * LX360Site.submit(p) -> Promise<"sent"|"queued"|"skipped">; JSON (used by Deep as its fallback) through the outbox.
+ * LX360Site.submitReport(meta, pdfBlob) -> Promise<"sent"|"skipped"|"failed">; the PDF (multipart: meta JSON + pdf), tried on each endpoint.
  * LX360Site.price(el) fills [data-deep-price] elements inside el (or document).
  */
 (function (root) {
   "use strict";
-  const URL_ = "/assets/v2/360/data/site-config.json";
-  const DEF = { deepPrice: "۲٬۹۵۰٬۰۰۰ تومان", submitEndpoint: "", botUrl: "https://t.me/lignoxdeepbot", cardNumber: "", cardBank: "", cardHolder: "" };
+  const URL_ = "/assets/v2/360/data/site-config.json?v=20261212";
+  const DEF = { deepPrice: "۲٬۹۵۰٬۰۰۰ تومان", submitEndpoint: "", submitEndpoints: [], botUrl: "https://t.me/lignoxdeepbot", cardNumber: "", cardBank: "", cardHolder: "" };
   let p = null;
   function config() {
-    if (!p) p = fetch(URL_).then(r => (r.ok ? r.json() : {})).catch(() => ({})).then(c => Object.assign({}, DEF, c || {}));
+    if (!p) p = fetch(URL_, { cache: "no-cache" }).then(r => (r.ok ? r.json() : {})).catch(() => ({})).then(c => Object.assign({}, DEF, c || {}));
     return p;
   }
-  const SENT = "lx360.submitted.v1";
-  const sentIds = () => { try { return JSON.parse(localStorage.getItem(SENT)) || []; } catch (e) { return []; } };
-  function post(url, body) {
+  const LS = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
+  const SENT = "lx360.submitted.v1", OUT = "lx360.outbox.v1", EP = "lx360.ep.v1";
+  const sentIds = () => LS.get(SENT, []);
+  const markSent = key => LS.set(SENT, sentIds().filter(k => k !== key).concat(key).slice(-80));
+  /** submit endpoints in try order (last success first); only https */
+  function endpoints(c) {
+    const list = [].concat(Array.isArray(c.submitEndpoints) ? c.submitEndpoints : [], c.submitEndpoint || []).map(u => String(u || "").trim()).filter(u => /^https:\/\//.test(u));
+    const uniq = list.filter((u, i) => list.indexOf(u) === i), last = LS.get(EP, "");
+    return uniq.includes(last) ? [last].concat(uniq.filter(u => u !== last)) : uniq;
+  }
+  const urlFor = (ep, path) => path === "event" ? ep.replace(/\/api\/(submit|report)\/?$/, "/api/event") : ep;
+  function postText(url, body, ms) {
     const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const t = setTimeout(() => ctl && ctl.abort(), 10000);
-    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body, mode: "cors", credentials: "omit", keepalive: body.length < 60000, signal: ctl ? ctl.signal : undefined })
-      .then(r => { clearTimeout(t); if (!r.ok) throw new Error("HTTP " + r.status); return "sent"; });
+    const t = setTimeout(() => ctl && ctl.abort(), ms || 15000);
+    return fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body, mode: "cors", credentials: "omit", cache: "no-store", keepalive: body.length < 60000, signal: ctl ? ctl.signal : undefined })
+      .then(r => { clearTimeout(t); return r.status; }, e => { clearTimeout(t); throw e; });
+  }
+  /* ---------- persistent outbox ---------- */
+  const MAXAGE = 30 * 864e5, BACKOFF = [0, 4e3, 15e3, 45e3, 120e3, 300e3];
+  const outbox = () => LS.get(OUT, []).filter(x => x && x.k && x.body && Date.now() - (x.c || 0) < MAXAGE);
+  const saveOut = list => LS.set(OUT, list.slice(-25));
+  let flushing = null, timer = null;
+  function enqueueRaw(k, path, bodyObj) {
+    if (sentIds().includes(k)) return false;
+    const list = outbox();
+    if (list.some(x => x.k === k)) { flush(); return true; }
+    let body; try { body = JSON.stringify(bodyObj); } catch (e) { return false; }
+    list.push({ k, path, body, c: Date.now(), n: 0, t: 0 });
+    if (!saveOut(list)) mem.push(list[list.length - 1]); // storage full/blocked: keep it in memory for this page
+    flush();
+    return true;
+  }
+  const mem = [];
+  function sendOne(item, eps) {
+    let i = 0, perm = 0;
+    const next = () => {
+      if (i >= eps.length) return Promise.resolve(perm === eps.length ? "drop" : "retry"); // drop only if every endpoint refused it for good
+      const ep = eps[i++];
+      return postText(urlFor(ep, item.path), item.body).then(st => {
+        if (st >= 200 && st < 300 || st === 409) { LS.set(EP, ep); return "done"; }
+        if (st === 400 || st === 403 || st === 413 || st === 415) perm++;
+        return next(); // 429 / 5xx / blocked: try the next endpoint, then retry later
+      }, () => next());
+    };
+    return next();
+  }
+  function flush() {
+    if (flushing) return flushing;
+    flushing = config().then(c => {
+      const eps = endpoints(c);
+      if (!eps.length) return;
+      const now = Date.now(), due = outbox().concat(mem).filter(x => (x.t || 0) <= now);
+      return due.reduce((pr, item) => pr.then(() => sendOne(item, eps).then(res => {
+        const list = outbox(), j = list.findIndex(x => x.k === item.k), m = mem.findIndex(x => x.k === item.k);
+        if (res === "done" || res === "drop") {
+          if (j >= 0) list.splice(j, 1); if (m >= 0) mem.splice(m, 1);
+          if (res === "done") markSent(item.k);
+        } else {
+          const it = j >= 0 ? list[j] : m >= 0 ? mem[m] : null;
+          if (it) { it.n = (it.n || 0) + 1; it.t = Date.now() + BACKOFF[Math.min(it.n, BACKOFF.length - 1)]; }
+        }
+        saveOut(list);
+      })), Promise.resolve());
+    }).catch(() => {}).then(() => {
+      flushing = null;
+      const rest = outbox().concat(mem);
+      clearTimeout(timer);
+      if (rest.length) { const wait = Math.max(1000, Math.min.apply(null, rest.map(x => (x.t || 0) - Date.now()))); timer = setTimeout(flush, wait); }
+    });
+    return flushing;
+  }
+  /** pagehide / hidden: hand every pending item to sendBeacon (fire-and-forget; stays queued until a fetch confirms). */
+  let cfgNow = null;
+  function beaconAll() {
+    if (!cfgNow || !navigator.sendBeacon) return;
+    const eps = endpoints(cfgNow); if (!eps.length) return;
+    outbox().concat(mem).forEach(x => { try { navigator.sendBeacon(urlFor(eps[0], x.path), new Blob([x.body], { type: "text/plain;charset=UTF-8" })); } catch (e) { /* noop */ } });
+  }
+  if (typeof document !== "undefined" && typeof window !== "undefined" && !/[?&]lxpdf=/.test(location.search)) { // not inside the PDF-render iframe
+    config().then(c => { cfgNow = c; });
+    const kick = () => { if (outbox().length || mem.length) flush(); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kick); else setTimeout(kick, 0);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") kick(); else beaconAll(); });
+    window.addEventListener("pagehide", beaconAll);
+    window.addEventListener("online", kick);
+  }
+  const keyOf = pl => "sum:" + pl.type + ":" + pl.assessmentId + ":" + (pl.completedAt || "");
+  /** Completion summary (intake + contact + scores), queued and sent immediately. */
+  function enqueue(payload) {
+    if (!payload || payload.demo || !payload.assessmentId || !payload.type) return false;
+    if (sentIds().includes("rpt:" + payload.type + ":" + payload.assessmentId + ":" + (payload.completedAt || ""))) return false; // PDF already delivered with its summary
+    return enqueueRaw(keyOf(payload), "submit", payload);
+  }
+  /** Anonymous "started" counter: only type + the random assessment id. */
+  function ping(type, assessmentId) {
+    if (!type || !assessmentId || /^DEMO/.test(assessmentId)) return false;
+    return enqueueRaw("st:" + type + ":" + assessmentId, "event", { type, event: "started", assessmentId });
   }
   function submit(payload) {
-    return config().then(c => {
-      const url = String(c.submitEndpoint || "").trim();
-      if (!payload || payload.demo || !payload.assessmentId || !url || !/^https:\/\//.test(url)) return "skipped";
-      const key = payload.type + ":" + payload.assessmentId + ":" + (payload.completedAt || "");
-      if (sentIds().includes(key)) return "skipped";
-      const body = JSON.stringify(payload);
-      const ok = () => { try { localStorage.setItem(SENT, JSON.stringify(sentIds().concat(key).slice(-50))); } catch (e) { /* noop */ } return "sent"; };
-      return post(url, body).then(ok).catch(() => new Promise(res => setTimeout(res, 3000)).then(() => post(url, body)).then(ok).catch(() => "failed"));
-    }).catch(() => "failed");
+    if (!payload || payload.demo || !payload.assessmentId) return Promise.resolve("skipped");
+    const k = keyOf(payload);
+    if (sentIds().includes(k)) return Promise.resolve("skipped");
+    if (!enqueueRaw(k, "submit", payload)) return Promise.resolve("skipped");
+    return flush().then(() => (sentIds().includes(k) ? "sent" : "queued"));
   }
   function submitReport(meta, pdf) {
     return config().then(c => {
-      const url = String(c.submitEndpoint || "").trim();
-      if (!meta || meta.demo || !meta.assessmentId || !pdf || !url || !/^https:\/\//.test(url)) return "skipped";
+      const eps = endpoints(c);
+      if (!meta || meta.demo || !meta.assessmentId || !pdf || !eps.length) return "skipped";
       const key = "rpt:" + meta.type + ":" + meta.assessmentId + ":" + (meta.completedAt || "");
       if (sentIds().includes(key)) return "skipped";
-      const send = () => {
+      const send = url => {
         const fd = new FormData();
         fd.append("meta", JSON.stringify(meta));
         fd.append("pdf", pdf, "report.pdf");
         const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const t = setTimeout(() => ctl && ctl.abort(), 60000);
+        const t = setTimeout(() => ctl && ctl.abort(), 90000);
         return fetch(url, { method: "POST", body: fd, mode: "cors", credentials: "omit", signal: ctl ? ctl.signal : undefined })
-          .then(r => { clearTimeout(t); if (!r.ok && r.status !== 409) throw new Error("HTTP " + r.status); return "sent"; });
+          .then(r => { clearTimeout(t); if (!r.ok && r.status !== 409) throw new Error("HTTP " + r.status); LS.set(EP, url); return "sent"; });
       };
-      const ok = () => { try { localStorage.setItem(SENT, JSON.stringify(sentIds().concat(key).slice(-50))); } catch (e) { /* noop */ } return "sent"; };
-      return send().then(ok).catch(() => new Promise(res => setTimeout(res, 5000)).then(send).then(ok).catch(() => "failed"));
+      const tryAll = () => eps.reduce((pr, url) => pr.catch(() => send(url)), Promise.reject(new Error("start")));
+      const ok = () => { markSent(key); markSent(keyOf(meta)); return "sent"; };
+      return tryAll().then(ok).catch(() => new Promise(res => setTimeout(res, 8000)).then(tryAll).then(ok).catch(() => "failed"));
     }).catch(() => "failed");
   }
   /** Was this report already delivered from this browser? */
@@ -111,7 +202,9 @@
   }
   const validEmail = v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim());
   const faToEn = v => String(v || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s-]/g, "");
+  /** Iranian mobile -> "09xxxxxxxxx" (English digits) or null. Accepts Persian/Arabic digits, spaces, dashes, +98 / 0098 / 98 / 9xxxxxxxxx. */
+  const irMobile = v => { let d = faToEn(v).replace(/[^\d+]/g, "").replace(/^\+/, ""); if (d.startsWith("0098")) d = d.slice(4); else if (d.startsWith("98") && d.length === 12) d = d.slice(2); if (d.length === 10 && d[0] === "9") d = "0" + d; return /^09\d{9}$/.test(d) ? d : null; };
   const validMobile = v => !v || /^(\+?[1-9]\d{9,14}|0?9\d{9})$/.test(faToEn(v));
 
-  root.LX360Site = { config, submit, submitReport, reportSent, price, compareTable, intakeRows, validEmail, validMobile, faToEn, COMPARE, DEFAULTS: DEF };
+  root.LX360Site = { config, submit, submitReport, enqueue, ping, flush, reportSent, price, compareTable, intakeRows, validEmail, validMobile, irMobile, faToEn, COMPARE, DEFAULTS: DEF };
 })(typeof self !== "undefined" ? self : this);

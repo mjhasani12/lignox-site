@@ -46,7 +46,7 @@
       if (to === "new") { state = fresh(); to = "intake"; history.replaceState(null, "", "/360/#intake"); }
       else if (to === "intake" && (!state || state.completedAt || state.demo)) { state = fresh(); history.replaceState(null, "", "/360/#intake"); }
       save(); go(to); });
-    if (state && state.completedAt) scheduleReport();
+    if (state && state.completedAt) { queueSummary(); scheduleReport(); }
   }
   function toApp() { const app = document.getElementById("app"); if (window.lxLenis) window.lxLenis.scrollTo(app, { offset: -80 }); else app.scrollIntoView({ behavior: "smooth" }); }
   function go(v) { render(v); toApp(); }
@@ -120,13 +120,29 @@
   }
   function contactFields() {
     const L = state.lead || {};
+    const f = (name, label, req, attrs, val) => `<div class="x-field${req ? " x-req" : ""}"><label for="f-${name}">${label}${req ? ' <i aria-hidden="true">*</i><span class="visually-hidden"> (الزامی)</span>' : ' <small>(اختیاری)</small>'}</label>
+          <input id="f-${name}" name="${name}" ${attrs} ${req ? 'required aria-required="true"' : ""} aria-describedby="e-${name}" value="${esc(val || "")}"/><p class="x-ferr" id="e-${name}" hidden></p></div>`;
     return `<fieldset class="x-contact"><legend>اطلاعات تماس</legend>
       <div class="x-grid">
-        <label class="x-field"><span>نام و نام خانوادگی</span><input name="leadName" autocomplete="name" maxlength="80" value="${esc(L.name || "")}"/></label>
-        <label class="x-field"><span>شماره موبایل</span><input name="leadMobile" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" placeholder="09xx xxx xxxx" value="${esc(L.mobile || "")}"/></label>
-        <label class="x-field"><span>ایمیل</span><input name="leadEmail" type="email" dir="ltr" autocomplete="email" maxlength="120" value="${esc(L.email || "")}"/></label>
-        <label class="x-field"><span>استان و شهر</span><input name="leadCity" autocomplete="address-level2" maxlength="60" value="${esc(L.city || "")}"/></label>
+        ${f("leadName", "نام و نام خانوادگی", true, 'type="text" autocomplete="name" maxlength="80"', L.name)}
+        ${f("leadMobile", "شماره تماس (موبایل)", true, 'type="tel" inputmode="tel" dir="ltr" autocomplete="tel" maxlength="20" placeholder="09xx xxx xxxx"', L.mobile)}
+        ${f("leadEmail", "ایمیل", false, 'type="email" dir="ltr" autocomplete="email" maxlength="120"', L.email)}
+        ${f("leadCity", "استان و شهر", false, 'type="text" autocomplete="address-level2" maxlength="60"', L.city)}
       </div></fieldset>`;
+  }
+  /* required contact: name + Iranian mobile (Persian/Arabic digits accepted); email optional but must be valid if given */
+  function contactErrors(L) {
+    const S = window.LX360Site, e = {}, name = String(L.name || "").trim().replace(/\s+/g, " ");
+    if (!name) e.leadName = "لطفاً نام و نام خانوادگی را وارد کنید.";
+    else if (name.replace(/[\s.\-]/g, "").length < 3 || /\d/.test(S ? S.faToEn(name) : name)) e.leadName = "نام و نام خانوادگی را کامل و بدون عدد بنویسید.";
+    if (!String(L.mobile || "").trim()) e.leadMobile = "لطفاً شماره تماس را وارد کنید.";
+    else if (S && !S.irMobile(L.mobile)) e.leadMobile = "شماره موبایل باید ۱۱ رقم باشد و با ۰۹ شروع شود؛ مثال: ۰۹۱۲۱۲۳۴۵۶۷";
+    if (S && L.email && !S.validEmail(L.email)) e.leadEmail = "نشانی ایمیل معتبر نیست؛ آن را اصلاح کنید یا خالی بگذارید.";
+    return e;
+  }
+  function showFieldErrors(form, errs, names) {
+    names.forEach(n => { const el = form.elements[n], p = document.getElementById("e-" + n); if (!el || !p) return;
+      if (errs[n]) { p.textContent = errs[n]; p.hidden = false; el.setAttribute("aria-invalid", "true"); } else { p.textContent = ""; p.hidden = true; el.removeAttribute("aria-invalid"); } });
   }
   function readContact(form) {
     const v = n => (form.elements[n] ? form.elements[n].value.trim() : "");
@@ -142,24 +158,38 @@
   }
   function bindIntake() {
     const form = document.getElementById("intakeForm");
+    const CN = ["leadName", "leadMobile", "leadEmail"];
+    let tried = false;
     form.addEventListener("change", () => { state.intake = readIntake(form); state.lead = Object.assign({}, state.lead, readContact(form)); save(); const er = document.getElementById("intakeErr"); if (er) er.hidden = true; });
+    // errors appear on submit (no blur validation: a message appearing on blur shifts the layout under a tap on the button),
+    // then update live while typing; a fixed field clears its message at once
+    form.addEventListener("input", e => { const n = e.target && e.target.name; if (!CN.includes(n)) return; const errs = contactErrors(readContact(form)); if (tried || !errs[n]) showFieldErrors(form, errs, [n]); });
     form.addEventListener("submit", e => {
-      e.preventDefault(); state.intake = readIntake(form); state.lead = Object.assign({}, state.lead, readContact(form)); save();
+      e.preventDefault(); tried = true; state.intake = readIntake(form); state.lead = Object.assign({}, state.lead, readContact(form)); save();
       const miss = ["industry", "employees", "productionType", "software", "role"].filter(k => !state.intake[k]);
-      const err = document.getElementById("intakeErr");
-      if (miss.length) { err.hidden = false; err.textContent = "لطفاً این موارد را انتخاب کنید: " + miss.map(k => bank.intake[k].label).join("، "); (form.querySelector(`[name=${miss[0] === "software" ? "softwareList" : miss[0] === "productionType" ? "productionTypes" : miss[0]}]`) || form).focus(); return; }
-      const S = window.LX360Site, L = state.lead || {};
-      if (S && (!S.validMobile(L.mobile) || !S.validEmail(L.email))) {
-        err.hidden = false; err.textContent = !S.validMobile(L.mobile) ? "شماره موبایل معتبر نیست (مثال: ۰۹۱۲۱۲۳۴۵۶۷)؛ می‌توانید آن را خالی بگذارید." : "نشانی ایمیل معتبر نیست؛ می‌توانید آن را خالی بگذارید.";
-        form.elements[!S.validMobile(L.mobile) ? "leadMobile" : "leadEmail"].focus(); return;
+      const err = document.getElementById("intakeErr"), cErr = contactErrors(state.lead || {});
+      showFieldErrors(form, cErr, CN);
+      const bad = Object.keys(cErr);
+      if (miss.length || bad.length) {
+        const parts = [];
+        if (miss.length) parts.push("لطفاً این موارد را انتخاب کنید: " + miss.map(k => bank.intake[k].label.replace(/\s*\(.*\)\s*$/, "")).join("، "));
+        if (bad.length) parts.push("اطلاعات تماس را کامل و درست وارد کنید.");
+        err.hidden = false; err.textContent = parts.join(" ");
+        const target = miss.length ? form.querySelector(`[name=${miss[0] === "software" ? "softwareList" : miss[0] === "productionType" ? "productionTypes" : miss[0]}]`) : form.elements[bad[0]];
+        (target || form).focus(); return;
       }
-      err.hidden = true; state.current = null; save(); go("quiz");
+      state.lead.name = String(state.lead.name).trim().replace(/\s+/g, " ");
+      if (window.LX360Site && window.LX360Site.irMobile(state.lead.mobile)) state.lead.mobile = window.LX360Site.irMobile(state.lead.mobile);
+      err.hidden = true; state.current = null;
+      if (!state.startPinged && !state.demo && window.LX360Site && window.LX360Site.ping) { window.LX360Site.ping("scan", state.assessmentId); state.startPinged = true; }
+      save(); go("quiz");
     });
   }
 
   /* ---------------- questionnaire ---------------- */
   const list = () => LX.scanQuestions(bank, state.intake, state.answers);
   function renderQuestion() {
+    loadSol(); // prefetch the solution KB so the completion summary carries the top issues without waiting
     const qs = list();
     let i = qs.findIndex(q => q.id === state.current);
     if (i < 0) { i = qs.findIndex(q => !state.answers[q.id]); if (i < 0) i = qs.length - 1; }
@@ -211,7 +241,8 @@
     const qs = list();
     const missing = qs.filter(q => !state.answers[q.id]);
     if (missing.length) { state.current = missing[0].id; save(); renderQuestion(); return; }
-    state.completedAt = new Date().toISOString(); state.modelVersion = config.version; state.autoSend = true; save(); go("results"); scheduleReport();
+    state.completedAt = new Date().toISOString(); state.modelVersion = config.version; state.autoSend = true; save();
+    queueSummary(); go("results"); scheduleReport();
   }
 
   /* ---------------- results ---------------- */
@@ -335,6 +366,16 @@
       intakeRows: window.LX360Site.intakeRows(bank, state.intake, leadFields(L)), answers: state.answers, summary: scanSummary(),
       modelVersion: state.modelVersion || (config && config.version) || null, completedAt: state.completedAt, notice: SEND_NOTE, source: location.origin + "/360/" };
   }
+  /* small JSON (intake + contact + summary) into the persistent outbox right away; the PDF follows as a reply in Telegram */
+  let sumQueued = null;
+  function queueSummary() {
+    const S = window.LX360Site;
+    if (!S || !S.enqueue || !state || state.demo || !state.completedAt || !state.autoSend || new URLSearchParams(location.search).has("lxpdf")) return;
+    const tag = state.assessmentId + ":" + state.completedAt; if (sumQueued === tag) return; sumQueued = tag;
+    const id = state.assessmentId, at = state.completedAt;
+    const go_ = () => { if (state && state.assessmentId === id && state.completedAt === at) { try { S.enqueue(reportMeta("summary")); } catch (e) { /* never block the results */ } } };
+    if (solKB) go_(); else Promise.race([loadSol(), new Promise(r => setTimeout(r, 1200))]).then(go_, go_);
+  }
   let pdfBusy = false;
   function scheduleReport() {
     const S = window.LX360Site;
@@ -347,7 +388,7 @@
       .then(pdf => loadSol().then(() => pdf))
       .then(pdf => (!state || state.assessmentId !== id || state.completedAt !== at ? "stale" : S.submitReport(reportMeta("report"), pdf)))
       .catch(() => "failed")
-      .then(r => { pdfBusy = false; if (r === "failed" && state && state.assessmentId === id) S.submit(reportMeta("contact")); });
+      .then(() => { pdfBusy = false; }); // the summary is already queued; a failed PDF is retried on the next visit
     setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 5000 }) : run()), 2500);
   }
 

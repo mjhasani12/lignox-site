@@ -1,9 +1,13 @@
 {
   "v": 1,
-  "note": "Site-wide LignoX 360 settings. deepPrice is shown on /360/, the Deep gate and at the end of the free Scan report. submitEndpoint: HTTPS URL that receives completed assessments (POST JSON) for the founder's follow-up; leave empty to send nothing. botUrl: Telegram bot for Deep receipts and activation codes. cardNumber/cardBank/cardHolder: receiving card for Deep card-to-card payment (approved by the founder for public display). No secrets belong in this public file.",
+  "note": "Site-wide LignoX 360 settings. deepPrice is shown on /360/, the Deep gate and at the end of the free Scan report. submitEndpoints: HTTPS URLs (tried in order; the last one that worked goes first) that receive completed assessments for the founder's follow-up; *.workers.dev and *.pages.dev are filtered separately in Iran, so keep both. submitEndpoint is the legacy single URL for cached older pages. Leave both empty to send nothing. botUrl: Telegram bot for Deep receipts and activation codes. cardNumber/cardBank/cardHolder: receiving card for Deep card-to-card payment (approved by the founder for public display). No secrets belong in this public file.",
   "deepPrice": "۲٬۹۵۰٬۰۰۰ تومان",
   "deepPriceToman": 2950000,
   "submitEndpoint": "https://lignox-bot.mjhasani12.workers.dev/api/submit",
+  "submitEndpoints": [
+    "https://lignox-bot.mjhasani12.workers.dev/api/submit",
+    "https://lignox-api.pages.dev/api/submit"
+  ],
   "botUrl": "https://t.me/lignoxdeepbot",
   "cardNumber": "5022291543475840",
   "cardBank": "بانک پاسارگاد",

@@ -21,6 +21,11 @@
 @media (max-width:600px){.x-grid{grid-template-columns:1fr}}
 .x-field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;border:0;margin:0;padding:0;min-width:0}
 .x-field>span i{color:#8a6130;font-style:normal}
+.x-field>label i{color:#8a6130;font-style:normal}
+.x-field input[aria-invalid=true]{border:2px solid #9a6a2a;background:#fff}
+.x-ferr{margin:0;font-size:13.5px;font-weight:700;color:#8a5d22;line-height:1.7;display:flex;gap:6px;align-items:flex-start}
+.x-ferr::before{content:"!";flex:none;display:inline-grid;place-items:center;width:18px;height:18px;margin-top:3px;border-radius:50%;background:#9a6a2a;color:#fff;font-size:12px;font-weight:800;line-height:1}
+.x-ferr[hidden]{display:none}
 .x-field small{font-weight:500;color:var(--muted-l)}
 .x-wide{grid-column:1 / -1}
 .x-field select,.x-field input,.x-field textarea{font:inherit;font-size:15px;font-weight:500;color:var(--ink);background:#f7f9fc;border:1px solid rgba(11,20,36,.16);border-radius:12px;padding:11px 12px;min-height:46px;width:100%}
