@@ -198,7 +198,7 @@ def founder_fa():
 <figure style="max-width:260px;margin:0 0 24px"><img src="/assets/img/mohammad-javad-hassani.webp" width="760" height="916" alt="محمدجواد حسنی، بنیان‌گذار LignoX" loading="eager" decoding="async" style="border-radius:20px" /></figure>
 <h2>تماس مستقیم</h2>
 <ul>
-<li>تلفن و واتس‌اپ: <a href="tel:+989379196117" class="ltr">{esc(f['phone_display_fa'])}</a></li>
+<li>تلفن و واتس‌اپ: <a href="tel:+989379196117" dir="ltr">{esc(f['phone_display_fa'])}</a></li>
 <li>اینستاگرام: <a href="{f['instagram']}" rel="me noopener" class="ltr">@mjhasani12</a></li>
 <li>وب‌سایت: <a href="/">lignox.ir</a></li>
 </ul>
@@ -244,7 +244,7 @@ def founder_fa():
               "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
     build_from_template('resources/furniture-production-expert/index.html', 'founder/index.html',
                         'محمدجواد حسنی؛ متخصص برنامه‌ریزی تولید، ERP و هوش مصنوعی مبلمان | LignoX',
-                        'محمدجواد حسنی (Mohammad Javad Hassani)، بنیان‌گذار LignoX؛ متخصص برنامه‌ریزی و مدیریت تولید، ERP، هوش مصنوعی و راهکارهای هوشمند صنعت مبلمان. تلفن ۰۹۳۷۹۱۹۶۱۱۷',
+                        'محمدجواد حسنی (Mohammad Javad Hassani)، بنیان‌گذار LignoX؛ متخصص برنامه‌ریزی و مدیریت تولید، ERP، هوش مصنوعی و راهکارهای هوشمند صنعت مبلمان. تلفن +989379196117',
                         'profile', main, graph)
 
 def founder_en():
@@ -275,7 +275,7 @@ def founder_en():
 <h2>Research and publications</h2>
 <ul>{pubs}</ul>
 <h2>Contact</h2>
-<ul><li>Phone / WhatsApp: <a href="tel:+989379196117">+98 937 919 6117</a></li><li>Instagram: <a href="{f['instagram']}" rel="me noopener">@mjhasani12</a></li><li>Website: <a href="https://lignox.ir/">lignox.ir</a></li></ul>
+<ul><li>Phone / WhatsApp: <a href="tel:+989379196117">+989379196117</a></li><li>Instagram: <a href="{f['instagram']}" rel="me noopener">@mjhasani12</a></li><li>Website: <a href="https://lignox.ir/">lignox.ir</a></li></ul>
 <h2>Work with LignoX</h2>
 <ul>
 <li><a href="https://lignox.ir/360/">LignoX 360</a>: free organizational assessment (in Persian) before choosing software.</li>
@@ -390,7 +390,45 @@ def git_lastmod(p):
     except Exception:
         return TODAY
 
+PHONE = '+989379196117'
+_PHONE_VARIANTS = re.compile(r'(?<![\d/=+])(?:\+98[\s\-]937[\s\-]919[\s\-]6117|0937[\s\-]?919[\s\-]?6117|[۰0]۹۳۷[\s\u200c]?۹۱۹[\s\u200c]?۶۱۱۷|\+?۹۸[\s\-]?۹۳۷[\s\-]?۹۱۹[\s\-]?۶۱۱۷)(?!\d)')
+
+def normalize_phone_text(t):
+    return _PHONE_VARIANTS.sub(PHONE, t)
+
+def normalize_phone_html(h):
+    """Write the phone as +989379196117 everywhere; in visible text keep it left-to-right."""
+    h = normalize_phone_text(h)
+    parts = re.split(r'(<script\b.*?</script>|<style\b.*?</style>|<[^>]+>)', h, flags=re.S | re.I)
+    out = []
+    for i, part in enumerate(parts):
+        if i % 2 == 0 and PHONE in part:
+            prev = parts[i - 1] if i else ''
+            already = re.match(r'<(span|bdi|a)\b[^>]*(dir="ltr"|class="[^"]*ltr)', prev or '', re.I) and part.strip() == PHONE
+            if not already:
+                part = part.replace(PHONE, f'<span dir="ltr">{PHONE}</span>')
+        out.append(part)
+    return ''.join(out)
+
+def normalize_phone_tree():
+    for d, dirs, files in os.walk(ROOT):
+        dirs[:] = [x for x in dirs if x not in ('.git', '.github', 'node_modules')]
+        for fn in files:
+            ext = os.path.splitext(fn)[1]
+            if ext not in ('.html', '.txt', '.xml', '.json', '.md', '.webmanifest'):
+                continue
+            path = os.path.join(d, fn)
+            try:
+                old = open(path, encoding='utf8').read()
+            except UnicodeDecodeError:
+                continue
+            new = normalize_phone_html(old) if ext == '.html' else normalize_phone_text(old)
+            if new != old:
+                open(path, 'w', encoding='utf8').write(new)
+
+
 def main():
+    normalize_phone_tree()
     founder_fa(); founder_en(); brand_page()
     # fixes for noindex pages: no conflicting canonical
     for p in ('404.html', 'docs/demo/index.html'):
@@ -427,7 +465,6 @@ def main():
         if k.startswith('_') or k == 'ai_crawlers': pub.pop(k)
     for v in pub.values():
         if isinstance(v, dict): v.pop('_note', None)
-    pub['brand'].pop('phone', None)
     os.makedirs('brand', exist_ok=True)
     json.dump(pub, open('brand/facts.json', 'w', encoding='utf8'), ensure_ascii=False, indent=1)
     # RSS + article list
@@ -515,3 +552,4 @@ def write_llms(idx, arts):
 
 if __name__ == '__main__':
     main()
+    normalize_phone_tree()

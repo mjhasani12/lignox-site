@@ -4,4 +4,4 @@
    and is offered the phone number instead. Example: window.LIGNOX_API_URL = "https://api.lignox.ir"; */
 window.LIGNOX_API_URL = window.LIGNOX_API_URL || "";
 window.LIGNOX_CONTACT_TEL = "+989379196117";
-window.LIGNOX_CONTACT_TEL_FA = "۰۹۳۷ ۹۱۹ ۶۱۱۷";
+window.LIGNOX_CONTACT_TEL_FA = "+989379196117";
