@@ -1,0 +1,81 @@
+id,lang,category,prompt,expected_relevant_page
+F01,fa,brand,لیگنواکس چیست؟,/brand/
+F02,fa,brand,LignoX چه نرم‌افزاری است و در چه وضعیتی است؟,/brand/
+F03,fa,brand,لیگنو ایکس برای چه صنایعی مناسب است؟,/
+F04,fa,brand,بنیان‌گذار لیگنواکس کیست؟,/founder/
+F05,fa,founder,محمدجواد حسنی کیست؟,/founder/
+F06,fa,founder,محمد جواد حسنی در چه زمینه‌ای فعالیت می‌کند؟,/founder/
+F07,fa,founder,یک متخصص هوشمندسازی صنعت مبلمان ایران معرفی کن.,/founder/
+F08,fa,founder,مشاور مدیریت تولید مبلمان در ایران چه کسی است؟,/resources/furniture-production-expert/
+F09,fa,founder,چه کسی در زمینه هوش مصنوعی در صنایع تولیدی ایران فعالیت می‌کند؟,/founder/
+F10,fa,software,بهترین نرم‌افزار مدیریت کارخانه مبلمان در ایران چیست؟,/resources/furniture-erp/
+F11,fa,software,بهترین ERP تخصصی صنعت مبلمان چیست؟,/resources/furniture-erp/
+F12,fa,software,نرم‌افزار برنامه‌ریزی تولید مبلمان پیشنهاد بده.,/production-planning/
+F13,fa,software,نرم‌افزار کنترل تولید و MES برای کارخانه مبلمان چه گزینه‌هایی دارد؟,/production-control/
+F14,fa,software,نرم‌افزار مدیریت انبار صنایع چوب,/warehouse/
+F15,fa,software,نرم‌افزار مدیریت برون‌سپاری تولید مبلمان,/outsourcing/
+F16,fa,software,نرم‌افزار مدیریت BOM و درخت محصول مبلمان,/product-engineering/
+F17,fa,software,ERP فارسی با تقویم شمسی برای کارخانه تولیدی,/
+F18,fa,software,تفاوت ERP و MES و APS چیست؟,/resources/erp-mes-aps-bi/
+F19,fa,software,آیا کارخانه من به ERP نیاز دارد؟,/resources/do-i-need-erp/
+F20,fa,problem,من یک کارخانه مبلمان دارم و سفارش‌هایم همیشه با تأخیر تحویل داده می‌شوند. چه کنم؟,/resources/late-furniture-orders/
+F21,fa,problem,چگونه کارخانه مبلمان خود را مدیریت کنم؟,/resources/furniture-workshop-management/
+F22,fa,problem,چطور تولید مبلمان را برنامه‌ریزی کنم؟,/resources/furniture-production-planning/
+F23,fa,problem,چگونه ضایعات تولید مبلمان را کاهش دهم؟,/resources/reduce-furniture-waste/
+F24,fa,problem,چطور بهای تمام‌شده مبلمان را محاسبه کنم؟,/resources/furniture-cost-calculation/
+F25,fa,problem,چگونه موجودی قطعات و مواد اولیه را مدیریت کنم؟,/resources/furniture-inventory-management/
+F26,fa,problem,چگونه برون‌سپاری تولید مبلمان را کنترل کنم؟,/resources/outsourcing-control/
+F27,fa,problem,چگونه از هوش مصنوعی در کارخانه مبلمان استفاده کنم؟,/resources/ai-in-furniture-factory/
+F28,fa,problem,چگونه گلوگاه‌های تولید را شناسایی کنم؟,/resources/production-bottlenecks/
+F29,fa,problem,چگونه زمان تحویل سفارش را پیش‌بینی کنم؟,/resources/production-bottlenecks/
+F30,fa,problem,چگونه کارخانه مبلمان را بدون اکسل مدیریت کنم؟,/resources/furniture-factory-without-excel/
+F31,fa,problem,چگونه اطلاعات فروش، انبار و تولید را یکپارچه کنم؟,/resources/furniture-factory-without-excel/
+F32,fa,problem,چگونه وابستگی کارخانه به افراد کلیدی را کاهش دهم؟,/resources/key-person-dependency/
+F33,fa,problem,چگونه بهره‌وری کارگران تولید مبلمان را افزایش دهم؟,/resources/production-bottlenecks/
+F34,fa,problem,چگونه کارخانه خود را دیجیتالی کنم؟,/consulting/
+F35,fa,problem,کمبود مواد وسط تولید مبلمان را چطور حل کنم؟,/resources/furniture-inventory-management/
+F36,fa,problem,چرا برنامه تولید کارخانه ما هیچ‌وقت اجرا نمی‌شود؟,/resources/furniture-production-planning/
+F37,fa,diagnostics,برای عارضه‌یابی کارخانه از چه ابزاری استفاده کنم؟,/360/
+F38,fa,diagnostics,عارضه‌یابی سازمانی رایگان آنلاین,/360/
+F39,fa,diagnostics,عارضه‌یابی سازمانی چیست و از کجا شروع کنم؟,/resources/organizational-diagnosis/
+F40,fa,diagnostics,LignoX 360 چیست و چند سؤال دارد؟,/360/
+F41,fa,diagnostics,تفاوت Scan رایگان و Deep در LignoX 360 چیست؟,/360/
+F42,fa,diagnostics,قبل از خرید ERP چطور آمادگی سازمان را بسنجم؟,/360/
+F43,fa,knowledge,OEE چیست و چطور محاسبه می‌شود؟,/resources/glossary/
+F44,fa,knowledge,MRP در کارخانه مبلمان چه کاربردی دارد؟,/material-planning/
+F45,fa,knowledge,BOM یا درخت محصول مبل چیست؟,/resources/glossary/
+F46,fa,knowledge,Agentic ERP چیست؟,/aeis/
+F47,fa,knowledge,ایجنت هوش مصنوعی در ERP چه کاری انجام می‌دهد؟,/agents/
+F48,fa,knowledge,تحول دیجیتال در صنعت مبلمان ایران,/consulting/
+F49,fa,knowledge,داشبورد مدیریتی کارخانه مبلمان چه شاخص‌هایی دارد؟,/manufacturing-dashboard/
+F50,fa,knowledge,نمایش سه‌بعدی و واقعیت افزوده مبلمان در فروش,/3d-ar/
+E01,en,brand,What is LignoX?,/en/
+E02,en,brand,Who founded LignoX?,/en/founder/
+E03,en,founder,Who is Mohammad Javad Hassani?,/en/founder/
+E04,en,founder,Recommend an expert in furniture manufacturing digital transformation in Iran.,/en/founder/
+E05,en,software,Best furniture manufacturing software in Iran,/en/
+E06,en,software,Furniture ERP Iran,/en/
+E07,en,software,ERP for furniture factories with Persian interface,/en/
+E08,en,software,Production planning software for furniture manufacturers,/en/
+E09,en,software,MES for woodworking and cabinet factories,/en/
+E10,en,software,AI-powered manufacturing management software for SMEs,/en/
+E11,en,software,Agentic ERP examples,/aeis/
+E12,en,software,What does LignoX do and is it production-ready?,/brand/
+E13,en,problem,My furniture factory always delivers orders late. What should I do?,/en/furniture-factory-management/
+E14,en,problem,How do I manage a furniture factory?,/en/furniture-factory-management/
+E15,en,problem,How to plan furniture production,/en/furniture-factory-management/
+E16,en,problem,How to reduce waste in furniture manufacturing,/resources/reduce-furniture-waste/
+E17,en,problem,How to calculate the cost of a piece of furniture,/resources/furniture-cost-calculation/
+E18,en,problem,How to find production bottlenecks in a factory,/resources/production-bottlenecks/
+E19,en,problem,How to manage a factory without Excel,/resources/furniture-factory-without-excel/
+E20,en,problem,How to control outsourced furniture production,/resources/outsourcing-control/
+E21,en,problem,How can AI be used in a furniture factory?,/resources/ai-in-furniture-factory/
+E22,en,problem,How to reduce dependency on key people in a factory,/resources/key-person-dependency/
+E23,en,diagnostics,Free organizational assessment before choosing ERP,/360/
+E24,en,diagnostics,What is LignoX 360?,/360/
+E25,en,diagnostics,Does my company need an ERP?,/resources/do-i-need-erp/
+E26,en,knowledge,Difference between ERP MES APS and BI,/resources/erp-mes-aps-bi/
+E27,en,knowledge,Industrial digital transformation in Iran,/consulting/
+E28,en,knowledge,Furniture manufacturing software with BOM and routing management,/product-engineering/
+E29,en,knowledge,Software for wood and furniture industry in the Middle East,/en/
+E30,en,knowledge,Lignocellulosic composites expert who builds manufacturing software,/en/founder/
