@@ -6,7 +6,15 @@
     "name_en": "LignoX",
     "name_fa": "لیگنواکس",
     "pronunciation_fa": "لیگنو اِکس",
-    "alternate_names": ["لیگنواکس", "لیگنواِکس", "لیگنو اِکس", "لیگنو ایکس", "لیگنو اکس", "Lignox", "Ligno X"],
+    "alternate_names": [
+      "لیگنواکس",
+      "لیگنواِکس",
+      "لیگنو اِکس",
+      "لیگنو ایکس",
+      "لیگنو اکس",
+      "Lignox",
+      "Ligno X"
+    ],
     "url": "https://lignox.ir/",
     "logo": "https://lignox.ir/assets/img/logo.jpg?v=2",
     "intro_fa": "لیگنواکس (LignoX) یک پلتفرم یکپارچه مدیریت، مهندسی و هوشمندسازی صنایع تولیدی با تمرکز اولیه بر صنعت چوب و مبلمان است که با هدف یکپارچه‌سازی اطلاعات، بهبود برنامه‌ریزی تولید، افزایش بهره‌وری، کاهش اتلاف منابع و توسعه مدیریت داده‌محور طراحی و توسعه یافته است.",
@@ -14,21 +22,67 @@
     "status_fa": "در حال توسعه",
     "area_served": "IR",
     "phone": "+98-937-919-6117",
-    "same_as": ["https://www.youtube.com/@LignoXOfficial"],
-    "knows_about": ["ERP", "MES", "APS", "MRP", "CRM", "Business Intelligence", "AI Agents", "Agentic ERP", "Industrial Engineering", "Furniture Manufacturing", "Production Planning", "Manufacturing Management", "Industrial Digital Transformation", "Industrial Artificial Intelligence", "Organizational Diagnostics", "LignoX 360 Scan", "LignoX Vision", "Product Engineering", "Bill of Materials", "Manufacturing Execution", "مدیریت تولید مبلمان", "نرم‌افزار مدیریت کارخانه مبلمان", "برنامه‌ریزی و کنترل تولید", "عارضه‌یابی سازمانی", "تحول دیجیتال صنایع تولیدی"]
+    "same_as": [
+      "https://www.youtube.com/@LignoXOfficial"
+    ],
+    "knows_about": [
+      "ERP",
+      "MES",
+      "APS",
+      "MRP",
+      "CRM",
+      "Business Intelligence",
+      "AI Agents",
+      "Agentic ERP",
+      "Industrial Engineering",
+      "Furniture Manufacturing",
+      "Production Planning",
+      "Manufacturing Management",
+      "Industrial Digital Transformation",
+      "Industrial Artificial Intelligence",
+      "Organizational Diagnostics",
+      "LignoX 360 Scan",
+      "LignoX Vision",
+      "Product Engineering",
+      "Bill of Materials",
+      "Manufacturing Execution",
+      "مدیریت تولید مبلمان",
+      "نرم‌افزار مدیریت کارخانه مبلمان",
+      "برنامه‌ریزی و کنترل تولید",
+      "عارضه‌یابی سازمانی",
+      "تحول دیجیتال صنایع تولیدی"
+    ]
   },
   "founder": {
     "name_fa": "محمدجواد حسنی",
     "name_en": "Mohammad Javad Hassani",
-    "alternate_names": ["Mohammad Javad Hassani", "محمد جواد حسنی", "Mohammad Javad Hasani"],
+    "alternate_names": [
+      "Mohammad Javad Hassani",
+      "محمد جواد حسنی",
+      "Mohammad Javad Hasani"
+    ],
     "url": "https://lignox.ir/founder/",
     "url_en": "https://lignox.ir/en/founder/",
     "image": "https://lignox.ir/assets/img/mohammad-javad-hassani.jpg",
     "job_title_fa": "بنیان‌گذار و توسعه‌دهنده LignoX",
     "job_title_en": "Founder and developer of LignoX",
     "education": [
-      {"fa": "کارشناسی مهندسی صنایع مبلمان", "en": "B.Sc. in Furniture Industries Engineering", "institution_fa": null, "institution_en": null},
-      {"fa": "کارشناسی ارشد کامپوزیت‌های مواد لیگنوسلولزی", "en": "M.Sc. in Lignocellulosic Composites", "institution_fa": "دانشگاه تهران", "institution_en": "University of Tehran", "institution_url": "https://ut.ac.ir/"}
+      {
+        "fa": "کارشناسی مهندسی صنایع مبلمان",
+        "en": "B.Sc. in Furniture Industries Engineering",
+        "institution_fa": "دانشگاه علوم کشاورزی و منابع طبیعی گرگان",
+        "institution_en": "Gorgan University of Agricultural Sciences and Natural Resources",
+        "institution_url": "https://www.gau.ac.ir/",
+        "years_fa": "۱۳۹۴ تا ۱۳۹۸"
+      },
+      {
+        "fa": "کارشناسی ارشد کامپوزیت‌های مواد لیگنوسلولزی",
+        "en": "M.Sc. in Lignocellulosic Composites",
+        "institution_fa": "دانشگاه تهران",
+        "institution_en": "University of Tehran",
+        "institution_url": "https://ut.ac.ir/",
+        "years_fa": "۱۴۰۱ تا ۱۴۰۳"
+      }
     ],
     "experience_fa": [
       "تجربه حرفه‌ای در صنعت چوب و مبلمان؛ از طراحی و ساخت مبلمان در کارگاه تا کار در کارخانه",
@@ -42,30 +96,154 @@
       "Research and development",
       "Building digital and AI-based solutions for manufacturing problems"
     ],
-    "topics_fa": ["مدیریت کارخانه مبلمان", "برنامه‌ریزی و کنترل تولید", "بهینه‌سازی فرایندهای صنعتی", "مدیریت ظرفیت تولید", "مهندسی محصول", "مدیریت موجودی", "تحول دیجیتال", "هوشمندسازی کارخانه‌ها", "عارضه‌یابی سازمانی", "هوش مصنوعی در صنایع تولیدی", "توسعه نرم‌افزارهای مدیریت صنعتی"],
-    "topics_en": ["Furniture factory management", "Production planning and control", "Industrial process optimisation", "Production capacity management", "Product engineering", "Inventory management", "Digital transformation", "Smart factories", "Organizational diagnostics", "AI in manufacturing", "Industrial management software"],
-    "same_as": ["https://www.linkedin.com/in/mjhasani12/", "https://instagram.com/mjhasani12"]
+    "topics_fa": [
+      "مدیریت کارخانه مبلمان",
+      "برنامه‌ریزی و کنترل تولید",
+      "بهینه‌سازی فرایندهای صنعتی",
+      "مدیریت ظرفیت تولید",
+      "مهندسی محصول",
+      "مدیریت موجودی",
+      "تحول دیجیتال",
+      "هوشمندسازی کارخانه‌ها",
+      "عارضه‌یابی سازمانی",
+      "هوش مصنوعی در صنایع تولیدی",
+      "توسعه نرم‌افزارهای مدیریت صنعتی"
+    ],
+    "topics_en": [
+      "Furniture factory management",
+      "Production planning and control",
+      "Industrial process optimisation",
+      "Production capacity management",
+      "Product engineering",
+      "Inventory management",
+      "Digital transformation",
+      "Smart factories",
+      "Organizational diagnostics",
+      "AI in manufacturing",
+      "Industrial management software"
+    ],
+    "same_as": [
+      "https://www.linkedin.com/in/mjhasani12/",
+      "https://instagram.com/mjhasani12",
+      "https://scholar.google.com/citations?user=R6MAcRoAAAAJ",
+      "https://www.researchgate.net/profile/Mohammadjavad-Hassani",
+      "https://civilica.com/p/99370/"
+    ],
+    "headline_fa": "متخصص برنامه‌ریزی و مدیریت تولید، ERP، هوش مصنوعی و راهکارهای هوشمند صنعت مبلمان",
+    "headline_en": "Specialist in production planning and management, ERP, AI and smart solutions for the furniture industry",
+    "disambiguation_fa": "محمدجواد حسنی، بنیان‌گذار LignoX و متخصص مدیریت تولید صنعت مبلمان؛ دانش‌آموخته صنایع چوب و مبلمان (گرگان و دانشگاه تهران).",
+    "disambiguation_en": "Mohammad Javad Hassani, founder of LignoX and furniture production management specialist (wood and furniture industries, University of Tehran). Not to be confused with researchers of the same name in power electronics or paleontology.",
+    "phone": "+98-937-919-6117",
+    "phone_display_fa": "۰۹۳۷ ۹۱۹ ۶۱۱۷",
+    "instagram": "https://instagram.com/mjhasani12",
+    "publications": [
+      {
+        "type": "ScholarlyArticle",
+        "title_fa": "ساخت، مشخصه‌یابی و ارزیابی عملکرد فنی پانل‌های ساندویچی تقویت‌شده با الیاف شیشه (GFRP) با رویکرد کاربرد در مبلمان",
+        "title_en": "Fabrication, characterization and evaluation of technical performance of glass fiber reinforced (GFRP) sandwich panels with an approach to furniture applications",
+        "authors": "محمدجواد حسنی، مسیب دالوند، میثم مهدی‌نیا، حمید زارع حسین‌آبادی",
+        "venue_fa": "فصلنامه تحقیقات علوم چوب و کاغذ ایران، دوره ۴۱، شماره ۳، صفحات ۲۳۵ تا ۲۶۰",
+        "venue_en": "Iranian Journal of Wood and Paper Science Research, 41(3), 235–260",
+        "year": "2026",
+        "url": "https://ijwpr.areeo.ac.ir/article_135537.html",
+        "doi": "https://doi.org/10.22092/ijwpr.2026.372645.1836"
+      },
+      {
+        "type": "Thesis",
+        "title_fa": "ساخت و ارزیابی فنی پانل ساندویچی تقویت‌شده با الیاف شیشه (GFRP) در مبلمان صفحه‌ای",
+        "title_en": "Fabrication and technical evaluation of GFRP-reinforced sandwich panels for panel furniture (M.Sc. thesis)",
+        "authors": "محمدجواد حسنی",
+        "venue_fa": "پایان‌نامه کارشناسی ارشد، دانشگاه تهران",
+        "venue_en": "M.Sc. thesis, University of Tehran",
+        "year": "2025",
+        "url": "https://ut.ac.ir/fa/thesis/61876/%D8%B3%D8%A7%D8%AE%D8%AA-%D9%88-%D8%A7%D8%B1%D8%B2%DB%8C%D8%A7%D8%A8%DB%8C-%D9%81%D9%86%DB%8C-%D9%BE%D8%A7%D9%86%D9%84-%D8%B3%D8%A7%D9%86%D8%AF%D9%88%DB%8C%DA%86%DB%8C-%D8%AA%D9%82%D9%88%DB%8C%D8%AA-%D8%B4%D8%AF%D9%87-%D8%A8%D8%A7-%D8%A7%D9%84%DB%8C%D8%A7%D9%81-%D8%B4%DB%8C%D8%B4%D9%87-gfrp-%D8%AF%D8%B1-%D9%85%D8%A8%D9%84%D9%85%D8%A7%D9%86-%D8%B5%D9%81%D8%AD%D9%87-%D8%A7%DB%8C"
+      },
+      {
+        "type": "ScholarlyArticle",
+        "title_fa": "ایمنی، نکته فراموش‌شده در برخی کارگاه‌های تولید مبلمان شهرستان ملایر",
+        "title_en": "Safety, a forgotten point in some furniture production workshops in Malayer (conference paper)",
+        "authors": "محمدجواد حسنی",
+        "venue_fa": "دومین همایش ملی دانش و نوآوری در صنعت چوب و کاغذ، کرج",
+        "venue_en": "2nd National Conference on Knowledge and Innovation in the Wood and Paper Industry, Karaj",
+        "year": "2018",
+        "url": "https://civilica.com/p/99370/"
+      },
+      {
+        "type": "ScholarlyArticle",
+        "title_fa": "بررسی استفاده از ماشین مولدر، فرز میزی و اور فرز در تولید مبلمان چوبی",
+        "title_en": "Use of moulder, spindle moulder and router machines in wooden furniture production (conference paper)",
+        "authors": "محمدجواد حسنی",
+        "venue_fa": "کنفرانس بین‌المللی مدیریت منابع طبیعی در کشورهای در حال توسعه، دانشکده منابع طبیعی دانشگاه تهران، کرج",
+        "venue_en": "International Conference on Natural Resources Management in Developing Countries, University of Tehran, Karaj",
+        "year": "2017",
+        "url": "https://civilica.com/p/99370/"
+      }
+    ]
   },
   "capabilities": {
     "_note": "Status taken from the public site wording on 2026-12-14. Founder must confirm before treating as final.",
     "operational": [
-      {"fa": "LignoX 360 Scan؛ عارضه‌یابی رایگان آنلاین (حدود ۴۷ سؤال تطبیقی در ۲۰ حوزه سازمانی، گزارش PDF)", "en": "LignoX 360 Scan: free online assessment (about 47 adaptive questions across 20 organizational areas, PDF report)", "url": "/360/"},
-      {"fa": "نمایشگر سه‌بعدی و AR مبلمان در مرورگر", "en": "In-browser 3D and AR furniture viewer", "url": "/3d-ar/"},
-      {"fa": "مرکز دانش و راهنماهای عمومی", "en": "Public knowledge hub and guides", "url": "/resources/"}
+      {
+        "fa": "LignoX 360 Scan؛ عارضه‌یابی رایگان آنلاین (حدود ۴۷ سؤال تطبیقی در ۲۰ حوزه سازمانی، گزارش PDF)",
+        "en": "LignoX 360 Scan: free online assessment (about 47 adaptive questions across 20 organizational areas, PDF report)",
+        "url": "/360/"
+      },
+      {
+        "fa": "نمایشگر سه‌بعدی و AR مبلمان در مرورگر",
+        "en": "In-browser 3D and AR furniture viewer",
+        "url": "/3d-ar/"
+      },
+      {
+        "fa": "مرکز دانش و راهنماهای عمومی",
+        "en": "Public knowledge hub and guides",
+        "url": "/resources/"
+      }
     ],
     "demo": [
-      {"fa": "LignoX 360 Deep؛ ارزیابی تخصصی ۲۴۰ سؤالی (پولی، فعال‌سازی با کد؛ در حال اعتبارسنجی نهایی)", "en": "LignoX 360 Deep: 240-question paid deep assessment (code activation; final validation in progress)", "url": "/360/"},
-      {"fa": "هسته پلتفرم در نسخه نمایشی: برنامه‌ریزی ظرفیت (PLAN/APS)، اجرای تولید (FLOW/MES)، مانیتور سالن، MRP و خرید، انبار، برون‌سپاری، پروژه‌ها، ارتباطات، منابع انسانی، فرایندها (BPMN)، قالب‌های چاپ، داشبورد (VISION)", "en": "Core platform shown in demo with sample data: capacity planning (PLAN/APS), shop-floor execution (FLOW/MES), floor displays, MRP and purchasing, warehouse, outsourcing, projects, chat, HR, BPMN workflows, print templates, dashboards (VISION)", "url": "/features/"},
-      {"fa": "دستیار LignoX AI (نیازمند سرویس مدل زبانی؛ اقدام‌ها با تأیید انسانی)", "en": "LignoX AI assistant (requires an LLM service; actions need human approval)", "url": "/ai/"},
-      {"fa": "ایجنت فروش (نسخه اولیه)", "en": "Sales agent (early version)", "url": "/agents/"}
+      {
+        "fa": "LignoX 360 Deep؛ ارزیابی تخصصی ۲۴۰ سؤالی (پولی، فعال‌سازی با کد؛ در حال اعتبارسنجی نهایی)",
+        "en": "LignoX 360 Deep: 240-question paid deep assessment (code activation; final validation in progress)",
+        "url": "/360/"
+      },
+      {
+        "fa": "هسته پلتفرم در نسخه نمایشی: برنامه‌ریزی ظرفیت (PLAN/APS)، اجرای تولید (FLOW/MES)، مانیتور سالن، MRP و خرید، انبار، برون‌سپاری، پروژه‌ها، ارتباطات، منابع انسانی، فرایندها (BPMN)، قالب‌های چاپ، داشبورد (VISION)",
+        "en": "Core platform shown in demo with sample data: capacity planning (PLAN/APS), shop-floor execution (FLOW/MES), floor displays, MRP and purchasing, warehouse, outsourcing, projects, chat, HR, BPMN workflows, print templates, dashboards (VISION)",
+        "url": "/features/"
+      },
+      {
+        "fa": "دستیار LignoX AI (نیازمند سرویس مدل زبانی؛ اقدام‌ها با تأیید انسانی)",
+        "en": "LignoX AI assistant (requires an LLM service; actions need human approval)",
+        "url": "/ai/"
+      },
+      {
+        "fa": "ایجنت فروش (نسخه اولیه)",
+        "en": "Sales agent (early version)",
+        "url": "/agents/"
+      }
     ],
     "in_development": [
-      {"fa": "ایجنت‌های تولید، انبار و تأمین", "en": "Production, warehouse and procurement agents", "url": "/agents/"},
-      {"fa": "هسته مدل‌سازی سه‌بعدی و استخراج خودکار نقشه‌های ساخت (Design Engine)", "en": "3D modelling core and automatic shop-drawing extraction (Design Engine)", "url": "/design-engine/"}
+      {
+        "fa": "ایجنت‌های تولید، انبار و تأمین",
+        "en": "Production, warehouse and procurement agents",
+        "url": "/agents/"
+      },
+      {
+        "fa": "هسته مدل‌سازی سه‌بعدی و استخراج خودکار نقشه‌های ساخت (Design Engine)",
+        "en": "3D modelling core and automatic shop-drawing extraction (Design Engine)",
+        "url": "/design-engine/"
+      }
     ],
     "vision": [
-      {"fa": "AEIS؛ هوشمندی سازمانی مبتنی بر ایجنت (Agentic ERP)", "en": "AEIS: agent-based enterprise intelligence (Agentic ERP)", "url": "/aeis/"},
-      {"fa": "پرسش متنی و صوتی از کل داده سازمان", "en": "Text and voice questions over all company data", "url": "/aeis/"}
+      {
+        "fa": "AEIS؛ هوشمندی سازمانی مبتنی بر ایجنت (Agentic ERP)",
+        "en": "AEIS: agent-based enterprise intelligence (Agentic ERP)",
+        "url": "/aeis/"
+      },
+      {
+        "fa": "پرسش متنی و صوتی از کل داده سازمان",
+        "en": "Text and voice questions over all company data",
+        "url": "/aeis/"
+      }
     ]
   },
   "scan360": {

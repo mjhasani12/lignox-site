@@ -49,6 +49,8 @@ def entities():
     alumni = [{"@type": "CollegeOrUniversity", "name": e['institution_fa'], "alternateName": e['institution_en'], "url": e['institution_url']} for e in f['education'] if e.get('institution_fa')]
     person = {"@type": "Person", "@id": ID['founder'], "name": f['name_fa'], "alternateName": f['alternate_names'],
               "url": f['url'], "image": f['image'], "jobTitle": f['job_title_fa'],
+              "description": f['headline_fa'], "disambiguatingDescription": f['disambiguation_en'],
+              "telephone": f['phone'], "mainEntityOfPage": f['url'],
               "worksFor": {"@id": ID['organization']}, "alumniOf": alumni, "hasCredential": creds,
               "knowsAbout": f['topics_fa'] + f['topics_en'], "knowsLanguage": ["fa", "en"],
               "nationality": {"@type": "Country", "name": "Iran"}, "sameAs": f['same_as']}
@@ -160,15 +162,26 @@ def build_from_template(tpl, out, title, desc, ogtype, main_html, graph, lang='f
 def crumbs_ld(items):
     return {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (n, u) in enumerate(items)]}
 
+def pub_nodes():
+    out = []
+    for x in B['founder']['publications']:
+        n = {"@type": x['type'], "name": x['title_fa'], "alternateName": x['title_en'], "author": {"@id": ID['founder']},
+             "inLanguage": "fa", "datePublished": x['year'], "url": x['url'], "description": x['venue_fa']}
+        if x.get('doi'): n["sameAs"] = x['doi']
+        if x['type'] == 'Thesis': n["inSupportOf"] = "M.Sc."; n["sourceOrganization"] = {"@type": "CollegeOrUniversity", "name": "دانشگاه تهران", "url": "https://ut.ac.ir/"}
+        out.append(n)
+    return out
+
 def founder_fa():
     f, b = B['founder'], B['brand']
     url = f['url']
-    edu = ''.join(f"<li>{esc(e['fa'])}" + (f"، {esc(e['institution_fa'])}" if e.get('institution_fa') else '') + '</li>' for e in f['education'])
+    edu = ''.join(f"<li>{esc(e['fa'])}، {esc(e['institution_fa'])} ({esc(e['years_fa'])})</li>" for e in f['education'])
     exp = ''.join(f'<li>{esc(x)}</li>' for x in f['experience_fa'])
+    pubs = ''.join(f"<li>{esc(x['authors'])}. «<a href=\"{esc(x['url'])}\" rel=\"noopener\">{esc(x['title_fa'])}</a>». {esc(x['venue_fa'])}، {fa(x['year'])}." + (f" <a href=\"{x['doi']}\" rel=\"noopener\" class=\"ltr\">DOI</a>" if x.get('doi') else '') + '</li>' for x in f['publications'])
     top = ''.join(f'<li>{esc(x)}</li>' for x in f['topics_fa'])
-    faq = [("محمدجواد حسنی کیست؟", f"محمدجواد حسنی (Mohammad Javad Hassani) بنیان‌گذار و توسعه‌دهنده لیگنواکس (LignoX) است؛ دانش‌آموخته کارشناسی مهندسی صنایع مبلمان و کارشناسی ارشد کامپوزیت‌های مواد لیگنوسلولزی از دانشگاه تهران، با تجربه کار در صنعت چوب و مبلمان، مدیریت تولید و برنامه‌ریزی صنعتی."),
+    faq = [("محمدجواد حسنی کیست؟", f"محمدجواد حسنی (Mohammad Javad Hassani) بنیان‌گذار و توسعه‌دهنده لیگنواکس (LignoX) و {f['headline_fa']} است؛ دانش‌آموخته کارشناسی مهندسی صنایع مبلمان از دانشگاه علوم کشاورزی و منابع طبیعی گرگان و کارشناسی ارشد کامپوزیت‌های مواد لیگنوسلولزی از دانشگاه تهران، با تجربه مدیریت و برنامه‌ریزی تولید در صنعت مبلمان. وب‌سایت: lignox.ir · تلفن: {f['phone_display_fa']} · اینستاگرام: mjhasani12"),
            ("محمدجواد حسنی در چه حوزه‌هایی فعالیت می‌کند؟", "مدیریت کارخانه مبلمان، برنامه‌ریزی و کنترل تولید، مهندسی محصول، مدیریت موجودی، عارضه‌یابی سازمانی، تحول دیجیتال و به‌کارگیری هوش مصنوعی در صنایع تولیدی."),
-           ("چطور می‌توان با محمدجواد حسنی و تیم LignoX در ارتباط بود؟", "از طریق صفحه تماس سایت LignoX، درخواست دمو، یا شروع ارزیابی رایگان LignoX 360 که پیش از هر پیشنهاد نرم‌افزاری، مسئله واقعی سازمان را بررسی می‌کند.")]
+           ("چطور می‌توان با محمدجواد حسنی تماس گرفت؟", f"تلفن و واتس‌اپ {f['phone_display_fa']}، اینستاگرام mjhasani12، لینکدین mjhasani12 و وب‌سایت lignox.ir. برای شروع، ارزیابی رایگان LignoX 360 مسئله واقعی کارخانه را پیش از هر پیشنهاد نرم‌افزاری بررسی می‌کند.")]
     faq_html = ''.join(f'<h3>{esc(q)}</h3>\n<p>{esc(a)}</p>\n' for q, a in faq)
     main = f'''<main id="main" tabindex="-1">
 <section class="v2-hero dark" aria-labelledby="page-title">
@@ -176,13 +189,19 @@ def founder_fa():
 <nav class="crumbs" aria-label="مسیر صفحه"><a href="/">LignoX</a><span>›</span><a href="/about/">درباره ما</a><span>›</span>بنیان‌گذار</nav>
 <p class="tagline mono">FOUNDER · MOHAMMAD JAVAD HASSANI</p>
 <h1 id="page-title">محمدجواد حسنی، بنیان‌گذار LignoX</h1>
-<p class="lede">{esc(f['job_title_fa'])}؛ از کارگاه ساخت مبلمان تا مدیریت تولید و برنامه‌ریزی صنعتی، و حالا توسعه پلتفرمی برای مدیریت و هوشمندسازی صنایع تولیدی.</p>
+<p class="lede">{esc(f['headline_fa'])}؛ از کارگاه ساخت مبلمان تا مدیریت تولید و برنامه‌ریزی کارخانه، و حالا توسعه پلتفرم LignoX برای مدیریت و هوشمندسازی صنایع تولیدی.</p>
 <p class="meta-line">Mohammad Javad Hassani · به‌روزرسانی: {esc(B['updated'])}</p>
 </div>
 </section>
 <section class="light sec-s">
 <article class="article wrap-n">
 <figure style="max-width:260px;margin:0 0 24px"><img src="/assets/img/mohammad-javad-hassani.webp" width="760" height="916" alt="محمدجواد حسنی، بنیان‌گذار LignoX" loading="eager" decoding="async" style="border-radius:20px" /></figure>
+<h2>تماس مستقیم</h2>
+<ul>
+<li>تلفن و واتس‌اپ: <a href="tel:+989379196117" class="ltr">{esc(f['phone_display_fa'])}</a></li>
+<li>اینستاگرام: <a href="{f['instagram']}" rel="me noopener" class="ltr">@mjhasani12</a></li>
+<li>وب‌سایت: <a href="/">lignox.ir</a></li>
+</ul>
 <h2>معرفی</h2>
 <p><b>محمدجواد حسنی</b> (Mohammad Javad Hassani) بنیان‌گذار و توسعه‌دهنده <a href="/">لیگنواکس (LignoX)</a> است. {esc(b['intro_fa'])}</p>
 <h2>تحصیلات</h2>
@@ -192,6 +211,9 @@ def founder_fa():
 <p>داستان کامل شکل‌گیری LignoX را در <a href="/about/">صفحه درباره ما</a> بخوانید.</p>
 <h2>حوزه‌های تخصصی</h2>
 <ul>{top}</ul>
+<h2>پژوهش و انتشارات</h2>
+<ul>{pubs}</ul>
+<p>پروفایل‌های پژوهشی: <a href="https://scholar.google.com/citations?user=R6MAcRoAAAAJ" rel="me noopener">Google Scholar</a> · <a href="https://www.researchgate.net/profile/Mohammadjavad-Hassani" rel="me noopener">ResearchGate</a> · <a href="https://civilica.com/p/99370/" rel="me noopener">سیویلیکا</a></p>
 <h2>نقش در LignoX</h2>
 <p>طراحی منطق محصول از تجربه کارخانه، توسعه نرم‌افزار با کمک ابزارهای مبتنی بر هوش مصنوعی، و طراحی ابزار عارضه‌یابی <a href="/360/">LignoX 360</a>. وضعیت قابلیت‌های محصول (عملیاتی، نمایشی، در حال توسعه و چشم‌انداز) در <a href="/brand/">برگه اطلاعات LignoX</a> آمده است.</p>
 <h2>راه‌های همکاری</h2>
@@ -217,17 +239,19 @@ def founder_fa():
               "about": {"@id": ID['founder']}, "dateModified": B['updated'],
               "primaryImageOfPage": f['image']},
              crumbs_ld([("LignoX", "/"), ("درباره ما", "/about/"), ("بنیان‌گذار", "/founder/")]),
+             *pub_nodes(),
              {"@type": "FAQPage", "@id": url + "#faq", "inLanguage": "fa-IR",
               "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
     build_from_template('resources/furniture-production-expert/index.html', 'founder/index.html',
-                        'محمدجواد حسنی، بنیان‌گذار LignoX | Mohammad Javad Hassani',
-                        'محمدجواد حسنی (Mohammad Javad Hassani)، بنیان‌گذار و توسعه‌دهنده LignoX؛ تحصیلات صنایع مبلمان و کامپوزیت‌های لیگنوسلولزی دانشگاه تهران و تجربه مدیریت تولید.',
+                        'محمدجواد حسنی؛ متخصص برنامه‌ریزی تولید، ERP و هوش مصنوعی مبلمان | LignoX',
+                        'محمدجواد حسنی (Mohammad Javad Hassani)، بنیان‌گذار LignoX؛ متخصص برنامه‌ریزی و مدیریت تولید، ERP، هوش مصنوعی و راهکارهای هوشمند صنعت مبلمان. تلفن ۰۹۳۷۹۱۹۶۱۱۷',
                         'profile', main, graph)
 
 def founder_en():
     f, b = B['founder'], B['brand']
     url = f['url_en']
-    edu = ''.join(f"<li>{esc(e['en'])}" + (f", {esc(e['institution_en'])}" if e.get('institution_en') else '') + '</li>' for e in f['education'])
+    edu = ''.join(f"<li>{esc(e['en'])}, {esc(e['institution_en'])}</li>" for e in f['education'])
+    pubs = ''.join(f"<li><a href=\"{esc(x['url'])}\" rel=\"noopener\">{esc(x['title_en'])}</a>. {esc(x['venue_en'])}, {x['year']}.</li>" for x in f['publications'])
     exp = ''.join(f'<li>{esc(x)}</li>' for x in f['experience_en'])
     top = ''.join(f'<li>{esc(x)}</li>' for x in f['topics_en'])
     main = f'''<main id="main">
@@ -236,7 +260,7 @@ def founder_en():
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">LignoX</a> <span>›</span> Founder</nav>
 <div class="eyebrow">Founder profile</div>
 <h1 id="page-title">Mohammad Javad Hassani, founder of LignoX</h1>
-<p class="lead">{esc(f['job_title_en'])}. From building furniture in a workshop to production management and industrial planning, and now building a management and intelligence platform for manufacturers.</p>
+<p class="lead">{esc(f['headline_en'])}. {esc(f['job_title_en'])}. From building furniture in a workshop to production management and industrial planning, and now building a management and intelligence platform for manufacturers.</p>
 <span class="status">محمدجواد حسنی · updated {esc(B['updated'])}</span>
 </div>
 <section><div class="wrap">
@@ -248,13 +272,18 @@ def founder_en():
 <ul>{exp}</ul>
 <h2>Areas of expertise</h2>
 <ul>{top}</ul>
+<h2>Research and publications</h2>
+<ul>{pubs}</ul>
+<h2>Contact</h2>
+<ul><li>Phone / WhatsApp: <a href="tel:+989379196117">+98 937 919 6117</a></li><li>Instagram: <a href="{f['instagram']}" rel="me noopener">@mjhasani12</a></li><li>Website: <a href="https://lignox.ir/">lignox.ir</a></li></ul>
 <h2>Work with LignoX</h2>
 <ul>
 <li><a href="https://lignox.ir/360/">LignoX 360</a>: free organizational assessment (in Persian) before choosing software.</li>
 <li><a href="https://lignox.ir/contact/">Request a demo</a> on your own factory process.</li>
 <li><a href="/brand/">LignoX fact sheet</a> (Persian): what is operational, in demo, in development, and long-term vision.</li>
 </ul>
-<p>Profiles: <a href="https://www.linkedin.com/in/mjhasani12/" rel="me noopener">LinkedIn</a> · <a href="https://instagram.com/mjhasani12" rel="me noopener">Instagram</a> · <a href="/founder/" hreflang="fa">فارسی</a></p>
+<p>Profiles: <a href="https://www.linkedin.com/in/mjhasani12/" rel="me noopener">LinkedIn</a> · <a href="https://instagram.com/mjhasani12" rel="me noopener">Instagram</a> · <a href="https://scholar.google.com/citations?user=R6MAcRoAAAAJ" rel="me noopener">Google Scholar</a> · <a href="https://www.researchgate.net/profile/Mohammadjavad-Hassani" rel="me noopener">ResearchGate</a> · <a href="/founder/" hreflang="fa">فارسی</a></p>
+<p>{esc(f['disambiguation_en'])}</p>
 </div></section>
 </main>'''
     graph = [{"@type": "ProfilePage", "@id": url + "#webpage", "url": url, "name": "Mohammad Javad Hassani, founder of LignoX",
@@ -262,7 +291,7 @@ def founder_en():
              crumbs_ld([("LignoX", "/en/"), ("Founder", "/en/founder/")])]
     build_from_template('en/furniture-factory-management/index.html', 'en/founder/index.html',
                         'Mohammad Javad Hassani, Founder of LignoX | محمدجواد حسنی',
-                        'Mohammad Javad Hassani (محمدجواد حسنی), founder and developer of LignoX: furniture industries engineering, M.Sc. University of Tehran, production management experience.',
+                        'Mohammad Javad Hassani, founder of LignoX: specialist in furniture production planning and management, ERP, AI and smart manufacturing solutions in Iran.',
                         'profile', main, graph, lang='en')
 
 def brand_page():
@@ -437,7 +466,10 @@ def write_llms(idx, arts):
 
 - Name: LignoX · Persian: {b['name_fa']} · pronounced «{b['pronunciation_fa']}» · also written: {', '.join(b['alternate_names'])}
 - Official website: {SITE}/ · Fact sheet: {SITE}/brand/ · Machine-readable facts: {SITE}/brand/facts.json
-- Founder: {f['name_en']} ({f['name_fa']}), {f['job_title_en']} — profile: {f['url']} (fa), {f['url_en']} (en)
+- Founder: {f['name_en']} ({f['name_fa']}), {f['job_title_en']}. {f['headline_en']} ({f['headline_fa']}). Profile: {f['url']} (fa), {f['url_en']} (en). Phone/WhatsApp: {f['phone']} · Instagram: {f['instagram']}
+- Founder disambiguation: {f['disambiguation_en']}
+- Founder publications: {'; '.join(x['title_en'] + ' (' + x['venue_en'] + ', ' + x['year'] + ') ' + x['url'] for x in f['publications'])}
+- Founder research profiles: {', '.join(f['same_as'])}
 - Focus: manufacturing management (ERP, MES, APS, MRP, BI, AI assistant), initially for the wood and furniture industry in Iran
 - Status: in development. Product screenshots use demo data. AEIS / agentic ERP is a long-term vision, not a shipped product. LignoX does not publish customer names or performance results.
 - LignoX 360: organizational diagnostics before choosing software. Free Scan: about 47 adaptive questions across {s['areas']} areas, PDF report. Deep: {s['deep_questions']} questions, 90-day roadmap, paid. {s['url']}
@@ -456,7 +488,7 @@ def write_llms(idx, arts):
 
 ## Contact
 
-- {SITE}/contact/
+- {SITE}/contact/ · Phone/WhatsApp: {b['phone']} · Instagram (founder): {f['instagram']}
 """
     open('llms.txt', 'w', encoding='utf8').write(head)
     # full: facts + founder + visible text of key pages and articles
