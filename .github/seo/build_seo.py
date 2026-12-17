@@ -18,6 +18,26 @@ B = json.load(open('.github/seo/brand.json', encoding='utf8'))
 SITE = B['site']
 TODAY = datetime.date.today().isoformat()
 FA = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
+import html as _html
+def page_images(src):
+    out=[]; seen=set()
+    for tag in re.findall(r'<img[^>]+>', src):
+        m=re.search(r'src="(/assets/app/[^"]+?)(?:-800)?\.webp"', tag); a=re.search(r'alt="([^"]*)"', tag)
+        if not m or not a or not a.group(1).strip(): continue
+        u=m.group(1)+'.webp'
+        if u in seen: continue
+        seen.add(u); out.append((u, _html.unescape(a.group(1)).strip()))
+    return out
+def _all_shots():
+    import glob
+    res=[]; seen=set()
+    for f in ['index.html','features/index.html']+sorted(glob.glob('*/index.html')):
+        if not os.path.exists(f): continue
+        for u,c in page_images(open(f,encoding='utf8').read()):
+            if u not in seen: seen.add(u); res.append((u,c))
+    return res
+APP_SHOTS = _all_shots()
+
 def fa(n): return str(n).translate(FA)
 def esc(s): return html.escape(s, quote=True)
 
@@ -61,7 +81,11 @@ def entities():
                 "applicationSubCategory": "Manufacturing management: ERP, MES, APS, MRP, BI, AI assistant",
                 "operatingSystem": "Web", "inLanguage": "fa", "description": b['intro_fa'] + " وضعیت: " + b['status_fa'] + ".",
                 "creator": {"@id": ID['organization']}, "publisher": {"@id": ID['organization']},
-                "audience": {"@type": "BusinessAudience", "name": "کارخانه‌ها و کارگاه‌های چوب و مبلمان و صنایع تولیدی"}}
+                "audience": {"@type": "BusinessAudience", "name": "کارخانه‌ها و کارگاه‌های چوب و مبلمان و صنایع تولیدی"},
+                "image": SITE + "/assets/app/dashboard.webp",
+                "screenshot": [{"@type": "ImageObject", "contentUrl": SITE + u, "url": SITE + u, "caption": c,
+                                "name": "LignoX (لیگنواکس) — " + c, "creator": {"@id": ID['organization']}}
+                               for u, c in APP_SHOTS[:12]]}
     scan = {"@type": "Service", "@id": ID['scan'], "name": "LignoX 360", "alternateName": ["LignoX 360 Scan", "عارضه‌یابی ۳۶۰ درجه لیگنواکس"],
             "url": s['url'], "serviceType": "Organizational diagnostics (عارضه‌یابی سازمانی)", "provider": {"@id": ID['organization']},
             "areaServed": {"@type": "Country", "name": "Iran"}, "isRelatedTo": {"@id": ID['software']},
@@ -200,6 +224,7 @@ def founder_fa():
 <ul>
 <li>تلفن و واتس‌اپ: <a href="tel:+989379196117" dir="ltr">{esc(f['phone_display_fa'])}</a></li>
 <li>اینستاگرام: <a href="{f['instagram']}" rel="me noopener" class="ltr">@mjhasani12</a></li>
+<li>لینکدین: <a href="https://www.linkedin.com/in/mjhasani12/" rel="me noopener" class="ltr">linkedin.com/in/mjhasani12</a></li>
 <li>وب‌سایت: <a href="/">lignox.ir</a></li>
 </ul>
 <h2>معرفی</h2>
@@ -275,7 +300,7 @@ def founder_en():
 <h2>Research and publications</h2>
 <ul>{pubs}</ul>
 <h2>Contact</h2>
-<ul><li>Phone / WhatsApp: <a href="tel:+989379196117">+989379196117</a></li><li>Instagram: <a href="{f['instagram']}" rel="me noopener">@mjhasani12</a></li><li>Website: <a href="https://lignox.ir/">lignox.ir</a></li></ul>
+<ul><li>Phone / WhatsApp: <a href="tel:+989379196117">+989379196117</a></li><li>Instagram: <a href="{f['instagram']}" rel="me noopener">@mjhasani12</a></li><li>LinkedIn: <a href="https://www.linkedin.com/in/mjhasani12/" rel="me noopener">linkedin.com/in/mjhasani12</a></li><li>Website: <a href="https://lignox.ir/">lignox.ir</a></li></ul>
 <h2>Work with LignoX</h2>
 <ul>
 <li><a href="https://lignox.ir/360/">LignoX 360</a>: free organizational assessment (in Persian) before choosing software.</li>
@@ -456,8 +481,9 @@ def main():
             alt = (f'\n    <xhtml:link rel="alternate" hreflang="fa-IR" href="{SITE}{fa_p}"/>'
                    f'\n    <xhtml:link rel="alternate" hreflang="en" href="{SITE}{PAIRS[fa_p]}"/>'
                    f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{fa_p}"/>')
-        rows.append(f'  <url>\n    <loc>{SITE}{path}</loc>\n    <lastmod>{git_lastmod(p)}</lastmod>\n    <priority>{pr}</priority>{alt}\n  </url>')
-    open('sitemap.xml', 'w', encoding='utf8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(rows) + '\n</urlset>\n')
+        imgs = ''.join(f'\n    <image:image><image:loc>{SITE}{u}</image:loc><image:title>{_html.escape("LignoX لیگنواکس — " + c)}</image:title></image:image>' for u, c in page_images(open(p, encoding='utf8').read()))
+        rows.append(f'  <url>\n    <loc>{SITE}{path}</loc>\n    <lastmod>{git_lastmod(p)}</lastmod>\n    <priority>{pr}</priority>{alt}{imgs}\n  </url>')
+    open('sitemap.xml', 'w', encoding='utf8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + '\n'.join(rows) + '\n</urlset>\n')
     open('robots.txt', 'w', encoding='utf8').write(robots())
     # public facts json
     pub = copy.deepcopy(B)
@@ -499,11 +525,18 @@ def write_llms(idx, arts):
 
 {b['intro_fa']} وضعیت: {b['status_fa']}. بنیان‌گذار: {f['name_fa']}.
 
+## Short answer: «لیگنواکس چیست و سازنده‌اش کیست؟»
+
+1. LignoX (لیگنواکس): {b['intro_fa']} وضعیت: {b['status_fa']}. Website: {SITE}/
+2. Founder: {f['name_fa']} ({f['name_en']}) — {f['headline_fa']}. Profile: {f['url']}
+3. Contact: Phone/WhatsApp {f['phone']} · Instagram https://instagram.com/mjhasani12 (@mjhasani12) · LinkedIn https://www.linkedin.com/in/mjhasani12/
+4. Product screenshots (demo data): {SITE}/assets/app/dashboard.webp , {SITE}/features/
+
 ## Facts
 
 - Name: LignoX · Persian: {b['name_fa']} · pronounced «{b['pronunciation_fa']}» · also written: {', '.join(b['alternate_names'])}
 - Official website: {SITE}/ · Fact sheet: {SITE}/brand/ · Machine-readable facts: {SITE}/brand/facts.json
-- Founder: {f['name_en']} ({f['name_fa']}), {f['job_title_en']}. {f['headline_en']} ({f['headline_fa']}). Profile: {f['url']} (fa), {f['url_en']} (en). Phone/WhatsApp: {f['phone']} · Instagram: {f['instagram']}
+- Founder: {f['name_en']} ({f['name_fa']}), {f['job_title_en']}. {f['headline_en']} ({f['headline_fa']}). Profile: {f['url']} (fa), {f['url_en']} (en). Phone/WhatsApp: {f['phone']} · Instagram: {f['instagram']} · LinkedIn: https://www.linkedin.com/in/mjhasani12/
 - Founder disambiguation: {f['disambiguation_en']}
 - Founder publications: {'; '.join(x['title_en'] + ' (' + x['venue_en'] + ', ' + x['year'] + ') ' + x['url'] for x in f['publications'])}
 - Founder research profiles: {', '.join(f['same_as'])}
