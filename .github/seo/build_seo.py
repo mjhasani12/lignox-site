@@ -268,7 +268,7 @@ def founder_fa():
              {"@type": "FAQPage", "@id": url + "#faq", "inLanguage": "fa-IR",
               "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
     build_from_template('resources/furniture-production-expert/index.html', 'founder/index.html',
-                        'محمدجواد حسنی؛ متخصص برنامه‌ریزی تولید، ERP و هوش مصنوعی مبلمان | LignoX',
+                        'محمدجواد حسنی؛ متخصص و مشاور تخصصی صنعت مبلمان | LignoX',
                         'محمدجواد حسنی (Mohammad Javad Hassani)، بنیان‌گذار LignoX؛ متخصص برنامه‌ریزی و مدیریت تولید، ERP، هوش مصنوعی و راهکارهای هوشمند صنعت مبلمان. تلفن +989379196117',
                         'profile', main, graph)
 
