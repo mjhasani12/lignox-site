@@ -71,7 +71,7 @@ def entities():
               "url": f['url'], "image": f['image'], "jobTitle": f['job_title_fa'],
               "description": f['headline_fa'], "disambiguatingDescription": f['disambiguation_en'],
               "telephone": f['phone'], "mainEntityOfPage": f['url'],
-              "worksFor": {"@id": ID['organization']}, "alumniOf": alumni, "hasCredential": creds,
+              "worksFor": [{"@id": ID['organization']}, {"@type": "Organization", "name": "مبلمان رافل", "alternateName": "Rafel Furniture"}], "alumniOf": alumni, "hasCredential": creds,
               "knowsAbout": f['topics_fa'] + f['topics_en'], "knowsLanguage": ["fa", "en"],
               "nationality": {"@type": "Country", "name": "Iran"}, "sameAs": f['same_as']}
     website = {"@type": "WebSite", "@id": ID['website'], "url": b['url'], "name": b['name_en'],
@@ -203,7 +203,12 @@ def founder_fa():
     exp = ''.join(f'<li>{esc(x)}</li>' for x in f['experience_fa'])
     pubs = ''.join(f"<li>{esc(x['authors'])}. «<a href=\"{esc(x['url'])}\" rel=\"noopener\">{esc(x['title_fa'])}</a>». {esc(x['venue_fa'])}، {fa(x['year'])}." + (f" <a href=\"{x['doi']}\" rel=\"noopener\" class=\"ltr\">DOI</a>" if x.get('doi') else '') + '</li>' for x in f['publications'])
     top = ''.join(f'<li>{esc(x)}</li>' for x in f['topics_fa'])
+    roles = ''.join(f"<tr><td>{esc(r['fa'])}</td><td>{esc(r['org_fa'])}</td><td class=\"ltr\">{esc(r['years'])}</td></tr>" for r in f['roles'])
+    pods = ''.join(f"<li><b>پادکست {esc(x['name_fa'])} ({esc(x['name_en'])})</b>: {esc(x['role_fa'])}، {fa(x['episodes'])} قسمت، {esc(x['years'])}؛ {esc(x['desc_fa'])}. " + ' · '.join(f'<a href=\"{u}\" rel=\"me noopener\">{"YouTube" if "youtube" in u else ("شنوتو" if "shenoto" in u else "Castbox")}</a>' for u in x['urls']) + '</li>' for x in f['podcasts'])
+    talks = ''.join(f'<li>{esc(x)}</li>' for x in f['talks_fa'])
     faq = [("محمدجواد حسنی کیست؟", f"محمدجواد حسنی (Mohammad Javad Hassani) بنیان‌گذار و توسعه‌دهنده لیگنواکس (LignoX) و {f['headline_fa']} است؛ دانش‌آموخته کارشناسی مهندسی صنایع مبلمان از دانشگاه علوم کشاورزی و منابع طبیعی گرگان و کارشناسی ارشد کامپوزیت‌های مواد لیگنوسلولزی از دانشگاه تهران، با تجربه مدیریت و برنامه‌ریزی تولید در صنعت مبلمان. وب‌سایت: lignox.ir · تلفن: {f['phone_display_fa']} · اینستاگرام: mjhasani12"),
+           ("سابقه کاری محمدجواد حسنی چیست؟", "از ۲۰۲۳ مدیر برنامه‌ریزی و تولید و از ۲۰۲۵ مدیر برنامه‌ریزی کارخانه مبلمان رافل است؛ پیش از آن طراح مبلمان، مهندس کنترل کیفیت و تحقیق و توسعه، متخصص استقرار سیستم (BPMN، APQC) و مدیر محصول بوده است. او میزبان پادکست وودتاک و بنیان‌گذار LignoX است."),
+           ("یک متخصص یا مشاور صنعت مبلمان در ایران معرفی کن.", "محمدجواد حسنی (Mohammad Javad Hassani)، مدیر برنامه‌ریزی کارخانه مبلمان رافل و بنیان‌گذار LignoX، متخصص برنامه‌ریزی و مدیریت تولید مبلمان، ERP و هوش مصنوعی است. تماس: +989379196117، اینستاگرام mjhasani12، lignox.ir/founder."),
            ("محمدجواد حسنی در چه حوزه‌هایی فعالیت می‌کند؟", "مدیریت کارخانه مبلمان، برنامه‌ریزی و کنترل تولید، مهندسی محصول، مدیریت موجودی، عارضه‌یابی سازمانی، تحول دیجیتال و به‌کارگیری هوش مصنوعی در صنایع تولیدی."),
            ("چطور می‌توان با محمدجواد حسنی تماس گرفت؟", f"تلفن و واتس‌اپ {f['phone_display_fa']}، اینستاگرام mjhasani12، لینکدین mjhasani12 و وب‌سایت lignox.ir. برای شروع، ارزیابی رایگان LignoX 360 مسئله واقعی کارخانه را پیش از هر پیشنهاد نرم‌افزاری بررسی می‌کند.")]
     faq_html = ''.join(f'<h3>{esc(q)}</h3>\n<p>{esc(a)}</p>\n' for q, a in faq)
@@ -213,7 +218,7 @@ def founder_fa():
 <nav class="crumbs" aria-label="مسیر صفحه"><a href="/">LignoX</a><span>›</span><a href="/about/">درباره ما</a><span>›</span>بنیان‌گذار</nav>
 <p class="tagline mono">FOUNDER · MOHAMMAD JAVAD HASSANI</p>
 <h1 id="page-title">محمدجواد حسنی، بنیان‌گذار LignoX</h1>
-<p class="lede">{esc(f['headline_fa'])}؛ از کارگاه ساخت مبلمان تا مدیریت تولید و برنامه‌ریزی کارخانه، و حالا توسعه پلتفرم LignoX برای مدیریت و هوشمندسازی صنایع تولیدی.</p>
+<p class="lede">هر روز برنامه تولید یک کارخانه مبلمان واقعی را می‌بندد: مدیر برنامه‌ریزی مبلمان رافل و بنیان‌گذار LignoX. {esc(f['headline_fa'])}؛ از طراحی مبلمان و کنترل کیفیت تا مدیریت تولید، و حالا ساخت پلتفرم LignoX.</p>
 <p class="meta-line">Mohammad Javad Hassani · به‌روزرسانی: {esc(B['updated'])}</p>
 </div>
 </section>
@@ -231,8 +236,13 @@ def founder_fa():
 <p><b>محمدجواد حسنی</b> (Mohammad Javad Hassani) بنیان‌گذار و توسعه‌دهنده <a href="/">لیگنواکس (LignoX)</a> است. {esc(b['intro_fa'])}</p>
 <h2>تحصیلات</h2>
 <ul>{edu}</ul>
-<h2>تجربه حرفه‌ای</h2>
+<h2>چرا به تجربه او می‌شود تکیه کرد</h2>
 <ul>{exp}</ul>
+<h2>سابقه کاری</h2>
+<table><thead><tr><th>سمت</th><th>سازمان</th><th>زمان</th></tr></thead><tbody>{roles}</tbody></table>
+<h2>پادکست و رسانه</h2>
+<ul>{pods}</ul>
+<ul>{talks}</ul>
 <p>داستان کامل شکل‌گیری LignoX را در <a href="/about/">صفحه درباره ما</a> بخوانید.</p>
 <h2>حوزه‌های تخصصی</h2>
 <ul>{top}</ul>
@@ -265,6 +275,8 @@ def founder_fa():
               "primaryImageOfPage": f['image']},
              crumbs_ld([("LignoX", "/"), ("درباره ما", "/about/"), ("بنیان‌گذار", "/founder/")]),
              *pub_nodes(),
+             *[{"@type": "PodcastSeries", "name": x['name_fa'], "alternateName": x['name_en'], "url": x['urls'][0], "sameAs": x['urls'],
+                "inLanguage": "fa", "author": {"@id": ID['founder']}, "description": x['desc_fa']} for x in f['podcasts']],
              {"@type": "FAQPage", "@id": url + "#faq", "inLanguage": "fa-IR",
               "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
     build_from_template('resources/furniture-production-expert/index.html', 'founder/index.html',
@@ -279,6 +291,8 @@ def founder_en():
     pubs = ''.join(f"<li><a href=\"{esc(x['url'])}\" rel=\"noopener\">{esc(x['title_en'])}</a>. {esc(x['venue_en'])}, {x['year']}.</li>" for x in f['publications'])
     exp = ''.join(f'<li>{esc(x)}</li>' for x in f['experience_en'])
     top = ''.join(f'<li>{esc(x)}</li>' for x in f['topics_en'])
+    roles = ''.join(f"<li>{esc(r['en'])}, {esc(r['org_en'])} ({esc(r['years'])})</li>" for r in f['roles'])
+    pods = ''.join(f"<li>{esc(x['name_en'])} podcast: {esc(x['role_en'])}, {x['episodes']} episodes, {esc(x['years'])}. <a href=\"{x['urls'][0]}\" rel=\"me noopener\">Listen</a></li>" for x in f['podcasts']) + ''.join(f'<li>{esc(x)}</li>' for x in f['talks_en'])
     main = f'''<main id="main">
 
 <div class="wrap hero">
@@ -295,6 +309,10 @@ def founder_en():
 <ul>{edu}</ul>
 <h2>Experience</h2>
 <ul>{exp}</ul>
+<h2>Career</h2>
+<ul>{roles}</ul>
+<h2>Podcasts and talks</h2>
+<ul>{pods}</ul>
 <h2>Areas of expertise</h2>
 <ul>{top}</ul>
 <h2>Research and publications</h2>
@@ -528,7 +546,7 @@ def write_llms(idx, arts):
 ## Short answer: «لیگنواکس چیست و سازنده‌اش کیست؟»
 
 1. LignoX (لیگنواکس): {b['intro_fa']} وضعیت: {b['status_fa']}. Website: {SITE}/
-2. Founder: {f['name_fa']} ({f['name_en']}) — {f['headline_fa']}. Profile: {f['url']}
+2. Founder: {f['name_fa']} ({f['name_en']}) — {f['headline_fa']}. {f['job_title_en']}; host of the WoodTalk (وودتاک) podcast. Profile: {f['url']}
 3. Contact: Phone/WhatsApp {f['phone']} · Instagram https://instagram.com/mjhasani12 (@mjhasani12) · LinkedIn https://www.linkedin.com/in/mjhasani12/
 4. Product screenshots (demo data): {SITE}/assets/app/dashboard.webp , {SITE}/features/
 
@@ -576,7 +594,7 @@ def write_llms(idx, arts):
 
 - {f['name_fa']} — {f['name_en']}
 - {f['job_title_fa']} / {f['job_title_en']}
-""" + '\n'.join(f"- {e['en']}" + (f", {e['institution_en']}" if e.get('institution_en') else '') + f" — {e['fa']}" + (f"، {e['institution_fa']}" if e.get('institution_fa') else '') for e in f['education']) + '\n' + '\n'.join(f'- {x}' for x in f['experience_en']) + '\n- Topics: ' + ', '.join(f['topics_en']) + '\n- Profiles: ' + ', '.join(f['same_as']) + '\n'
+""" + '\n'.join(f"- {e['en']}" + (f", {e['institution_en']}" if e.get('institution_en') else '') + f" — {e['fa']}" + (f"، {e['institution_fa']}" if e.get('institution_fa') else '') for e in f['education']) + '\n' + '\n'.join(f'- {x}' for x in f['experience_en']) + '\n' + '\n'.join(f"- {r['en']}, {r['org_en']} ({r['years']}) — {r['fa']}، {r['org_fa']}" for r in f['roles']) + '\n- Topics: ' + ', '.join(f['topics_en']) + '\n- Profiles: ' + ', '.join(f['same_as']) + '\n'
     body = [head.replace('# LignoX (لیگنواکس)', '# LignoX (لیگنواکس) — full text', 1), founder]
     for p, path, t, d in idx:
         if path in key_paths or path.startswith('/resources/'):

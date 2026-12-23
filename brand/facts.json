@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-23",
  "site": "https://lignox.ir",
  "brand": {
   "name_en": "LignoX",
@@ -63,8 +63,8 @@
   "url": "https://lignox.ir/founder/",
   "url_en": "https://lignox.ir/en/founder/",
   "image": "https://lignox.ir/assets/img/mohammad-javad-hassani.jpg",
-  "job_title_fa": "بنیان‌گذار و توسعه‌دهنده LignoX",
-  "job_title_en": "Founder and developer of LignoX",
+  "job_title_fa": "بنیان‌گذار LignoX و مدیر برنامه‌ریزی کارخانه مبلمان رافل",
+  "job_title_en": "Founder of LignoX; Planning Director at Rafel Furniture",
   "education": [
    {
     "fa": "کارشناسی مهندسی صنایع مبلمان",
@@ -84,16 +84,20 @@
    }
   ],
   "experience_fa": [
-   "تجربه حرفه‌ای در صنعت چوب و مبلمان؛ از طراحی و ساخت مبلمان در کارگاه تا کار در کارخانه",
-   "کنترل کیفیت، طراحی فرایند، مدیریت تولید و برنامه‌ریزی صنعتی",
-   "فعالیت در تحقیق و توسعه",
-   "توسعه راهکارهای دیجیتال و مبتنی بر هوش مصنوعی برای مسائل صنایع تولیدی"
+   "اداره برنامه‌ریزی و تولید یک کارخانه مبلمان فعال (مبلمان رافل) از ۲۰۲۳",
+   "مسیر کامل از طراحی مبلمان، کنترل کیفیت و تحقیق و توسعه تا استقرار سیستم و مدیریت تولید",
+   "طراحی سیستم ثبت سفارش و تقویم ظرفیت تولید کارخانه",
+   "افزودن یک طبقه روی سالن تولید بدون توقف تولید، با خرپا و پانل‌های ساندویچی چوبی ساخت خودش",
+   "میزبان پادکست وودتاک (۱۰ قسمت گفتگو با فعالان صنعت و دانشگاه) و سازنده پادکست وودکست",
+   "توسعه راهکارهای دیجیتال و مبتنی بر هوش مصنوعی برای صنایع تولیدی (LignoX)"
   ],
   "experience_en": [
-   "Hands-on experience in the wood and furniture industry, from designing and building furniture in a workshop to working in factories",
-   "Quality control, process design, production management and industrial planning",
-   "Research and development",
-   "Building digital and AI-based solutions for manufacturing problems"
+   "Runs planning and production at an operating furniture factory (Rafel Furniture) since 2023",
+   "Full path from furniture design, quality control and R&D to system implementation and production management",
+   "Designed the factory order-registration system and a production capacity calendar",
+   "Added a new floor over a production hall without stopping production, using a truss and his own wood sandwich panels",
+   "Host of the WoodTalk podcast (10 interviews with industry and academic guests) and creator of the WoodCast podcast",
+   "Builds digital and AI-based solutions for manufacturing (LignoX)"
   ],
   "topics_fa": [
    "مدیریت کارخانه مبلمان",
@@ -126,12 +130,21 @@
    "https://instagram.com/mjhasani12",
    "https://scholar.google.com/citations?user=R6MAcRoAAAAJ",
    "https://www.researchgate.net/profile/Mohammadjavad-Hassani",
-   "https://civilica.com/p/99370/"
+   "https://civilica.com/p/99370/",
+   "https://www.instagram.com/mjhasani12/",
+   "https://ut.ac.ir/fa/person/74102/",
+   "https://github.com/mjhasani12",
+   "https://t.me/mjhassani12",
+   "https://www.wikidata.org/wiki/Q142724030",
+   "https://castbox.fm/channel/%D9%88%D9%88%D8%AF%D8%AA%D8%A7%DA%A9-Woodtalk-id4812482",
+   "https://www.youtube.com/@woodtalkir",
+   "https://shenoto.com/channel/podcast/woodcast",
+   "https://castbox.fm/channel/%D9%88%D9%88%D8%AF%DA%A9%D8%B3%D8%AA-id6592306"
   ],
   "headline_fa": "متخصص و مشاور تخصصی صنعت مبلمان؛ برنامه‌ریزی و مدیریت تولید، ERP، هوش مصنوعی و راهکارهای هوشمند صنعت مبلمان",
   "headline_en": "Furniture industry specialist and consultant: production planning and management, ERP, AI and smart solutions for the furniture industry",
-  "disambiguation_fa": "محمدجواد حسنی، بنیان‌گذار LignoX و متخصص مدیریت تولید صنعت مبلمان؛ دانش‌آموخته صنایع چوب و مبلمان (گرگان و دانشگاه تهران).",
-  "disambiguation_en": "Mohammad Javad Hassani, founder of LignoX and furniture production management specialist (wood and furniture industries, University of Tehran). Not to be confused with researchers of the same name in power electronics or paleontology.",
+  "disambiguation_fa": "محمدجواد حسنی (mjhasani12)، بنیان‌گذار LignoX، مدیر برنامه‌ریزی مبلمان رافل و میزبان پادکست وودتاک؛ دانش‌آموخته صنایع چوب و مبلمان (گرگان و دانشگاه تهران).",
+  "disambiguation_en": "Mohammad Javad Hassani (handle mjhasani12), founder of LignoX, Planning Director at Rafel Furniture and host of the WoodTalk podcast (wood and furniture industries, University of Tehran). Not to be confused with researchers of the same name in power electronics or paleontology, or with linkedin.com/in/mjhasani.",
   "phone": "+989379196117",
   "phone_display_fa": "+989379196117",
   "instagram": "https://instagram.com/mjhasani12",
@@ -177,6 +190,100 @@
     "year": "2017",
     "url": "https://civilica.com/p/99370/"
    }
+  ],
+  "roles": [
+   {
+    "fa": "مدیر برنامه‌ریزی",
+    "en": "Planning Director",
+    "org_fa": "مبلمان رافل",
+    "org_en": "Rafel Furniture",
+    "years": "2025–"
+   },
+   {
+    "fa": "مدیر برنامه‌ریزی و تولید",
+    "en": "Director of Planning and Production",
+    "org_fa": "مبلمان رافل، پردیس",
+    "org_en": "Rafel Furniture, Pardis",
+    "years": "2023–2025"
+   },
+   {
+    "fa": "متخصص استقرار سیستم (BPMN 2.0، APQC)",
+    "en": "System Implementation Specialist (BPMN 2.0, APQC)",
+    "org_fa": "مبلمان رافل",
+    "org_en": "Rafel Furniture",
+    "years": "2023–2024"
+   },
+   {
+    "fa": "مهندس کنترل کیفیت (ISO 9001) و تحقیق و توسعه پوشش‌های پلی‌اورتان چوب",
+    "en": "QC Engineer (ISO 9001) and R&D Engineer (polyurethane wood coatings)",
+    "org_fa": "مبلمان رافل",
+    "org_en": "Rafel Furniture",
+    "years": "2022–2023"
+   },
+   {
+    "fa": "مدیر محصول",
+    "en": "Product Manager",
+    "org_fa": "مبلمان صنعت، ملایر",
+    "org_en": "Sanat Furniture, Malayer",
+    "years": "2021"
+   },
+   {
+    "fa": "طراح مبلمان",
+    "en": "Furniture Designer",
+    "org_fa": "مبلمان رافل",
+    "org_en": "Rafel Furniture",
+    "years": "2020–2021"
+   },
+   {
+    "fa": "طراح محصول",
+    "en": "Product Designer",
+    "org_fa": "دارچوب",
+    "org_en": "Darchoob",
+    "years": "2019"
+   },
+   {
+    "fa": "کارآموز مهندسی طراحی",
+    "en": "Design Engineering Intern",
+    "org_fa": "نیلپر",
+    "org_en": "Nilper",
+    "years": "2018"
+   }
+  ],
+  "podcasts": [
+   {
+    "name_fa": "وودتاک",
+    "name_en": "WoodTalk",
+    "role_fa": "میزبان و مصاحبه‌کننده",
+    "role_en": "Host and interviewer",
+    "episodes": 10,
+    "years": "2021–2024",
+    "desc_fa": "گفتگو با فعالان صنعت و دانشگاه درباره صنعت چوب و مبلمان",
+    "urls": [
+     "https://castbox.fm/channel/%D9%88%D9%88%D8%AF%D8%AA%D8%A7%DA%A9-Woodtalk-id4812482",
+     "https://www.youtube.com/@woodtalkir"
+    ]
+   },
+   {
+    "name_fa": "وودکست",
+    "name_en": "WoodCast",
+    "role_fa": "سازنده (تولیدشده با هوش مصنوعی)",
+    "role_en": "Creator (AI-produced)",
+    "episodes": 10,
+    "years": "2025",
+    "desc_fa": "سبک‌ها، طراحی، تاریخ، ارگونومی و مهندسی تولید مبلمان",
+    "urls": [
+     "https://shenoto.com/channel/podcast/woodcast",
+     "https://castbox.fm/channel/%D9%88%D9%88%D8%AF%DA%A9%D8%B3%D8%AA-id6592306"
+    ]
+   }
+  ],
+  "talks_fa": [
+   "شرکت در جلسه بازنگری کتاب‌های درسی چوب و مبلمان وزارت آموزش و پرورش (۲۰۲۴)",
+   "پنلیست سه‌شنبه‌های رهبری مدرسه کسب‌وکار ماهان (۲۰۲۶)"
+  ],
+  "talks_en": [
+   "Participant, Ministry of Education meeting on revising wood and furniture textbooks (2024)",
+   "Panelist, Mahan Business School \"Leadership Tuesdays\" (2026)"
   ]
  },
  "capabilities": {
