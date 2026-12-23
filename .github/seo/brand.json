@@ -82,10 +82,18 @@
     "institution_en": "University of Tehran",
     "institution_url": "https://ut.ac.ir/",
     "years_fa": "۱۴۰۱ تا ۱۴۰۳"
+   },
+   {
+    "fa": "کارشناسی ارشد مدیریت کسب‌وکار (MBA)",
+    "en": "MBA (in progress)",
+    "institution_fa": "مدرسه عالی کسب‌وکار ماهان",
+    "institution_en": "Mahan Business School",
+    "institution_url": "https://mahanbs.com/",
+    "years_fa": "در حال تحصیل"
    }
   ],
   "experience_fa": [
-   "اداره برنامه‌ریزی و تولید یک کارخانه مبلمان فعال (مبلمان رافل) از ۲۰۲۳",
+   "اداره برنامه‌ریزی و تولید یک کارخانه مبلمان فعال (مبلمان رافل) از ۱۴۰۲",
    "مسیر کامل از طراحی مبلمان، کنترل کیفیت و تحقیق و توسعه تا استقرار سیستم و مدیریت تولید",
    "طراحی سیستم ثبت سفارش و تقویم ظرفیت تولید کارخانه",
    "افزودن یک طبقه روی سالن تولید بدون توقف تولید، با خرپا و پانل‌های ساندویچی چوبی ساخت خودش",
@@ -159,7 +167,8 @@
     "venue_en": "Iranian Journal of Wood and Paper Science Research, 41(3), 235–260",
     "year": "2026",
     "url": "https://ijwpr.areeo.ac.ir/article_135537.html",
-    "doi": "https://doi.org/10.22092/ijwpr.2026.372645.1836"
+    "doi": "https://doi.org/10.22092/ijwpr.2026.372645.1836",
+    "year_fa": "۱۴۰۵"
    },
    {
     "type": "Thesis",
@@ -169,7 +178,8 @@
     "venue_fa": "پایان‌نامه کارشناسی ارشد، دانشگاه تهران",
     "venue_en": "M.Sc. thesis, University of Tehran",
     "year": "2025",
-    "url": "https://ut.ac.ir/fa/thesis/61876/%D8%B3%D8%A7%D8%AE%D8%AA-%D9%88-%D8%A7%D8%B1%D8%B2%DB%8C%D8%A7%D8%A8%DB%8C-%D9%81%D9%86%DB%8C-%D9%BE%D8%A7%D9%86%D9%84-%D8%B3%D8%A7%D9%86%D8%AF%D9%88%DB%8C%DA%86%DB%8C-%D8%AA%D9%82%D9%88%DB%8C%D8%AA-%D8%B4%D8%AF%D9%87-%D8%A8%D8%A7-%D8%A7%D9%84%DB%8C%D8%A7%D9%81-%D8%B4%DB%8C%D8%B4%D9%87-gfrp-%D8%AF%D8%B1-%D9%85%D8%A8%D9%84%D9%85%D8%A7%D9%86-%D8%B5%D9%81%D8%AD%D9%87-%D8%A7%DB%8C"
+    "url": "https://ut.ac.ir/fa/thesis/61876/%D8%B3%D8%A7%D8%AE%D8%AA-%D9%88-%D8%A7%D8%B1%D8%B2%DB%8C%D8%A7%D8%A8%DB%8C-%D9%81%D9%86%DB%8C-%D9%BE%D8%A7%D9%86%D9%84-%D8%B3%D8%A7%D9%86%D8%AF%D9%88%DB%8C%DA%86%DB%8C-%D8%AA%D9%82%D9%88%DB%8C%D8%AA-%D8%B4%D8%AF%D9%87-%D8%A8%D8%A7-%D8%A7%D9%84%DB%8C%D8%A7%D9%81-%D8%B4%DB%8C%D8%B4%D9%87-gfrp-%D8%AF%D8%B1-%D9%85%D8%A8%D9%84%D9%85%D8%A7%D9%86-%D8%B5%D9%81%D8%AD%D9%87-%D8%A7%DB%8C",
+    "year_fa": "۱۴۰۴"
    },
    {
     "type": "ScholarlyArticle",
@@ -179,7 +189,8 @@
     "venue_fa": "دومین همایش ملی دانش و نوآوری در صنعت چوب و کاغذ، کرج",
     "venue_en": "2nd National Conference on Knowledge and Innovation in the Wood and Paper Industry, Karaj",
     "year": "2018",
-    "url": "https://civilica.com/p/99370/"
+    "url": "https://civilica.com/p/99370/",
+    "year_fa": "۱۳۹۷"
    },
    {
     "type": "ScholarlyArticle",
@@ -189,7 +200,8 @@
     "venue_fa": "کنفرانس بین‌المللی مدیریت منابع طبیعی در کشورهای در حال توسعه، دانشکده منابع طبیعی دانشگاه تهران، کرج",
     "venue_en": "International Conference on Natural Resources Management in Developing Countries, University of Tehran, Karaj",
     "year": "2017",
-    "url": "https://civilica.com/p/99370/"
+    "url": "https://civilica.com/p/99370/",
+    "year_fa": "۱۳۹۶"
    }
   ],
   "roles": [
@@ -198,56 +210,64 @@
     "en": "Planning Director",
     "org_fa": "مبلمان رافل",
     "org_en": "Rafel Furniture",
-    "years": "2025–"
+    "years": "2025–",
+    "years_fa": "از شهریور ۱۴۰۴"
    },
    {
     "fa": "مدیر برنامه‌ریزی و تولید",
     "en": "Director of Planning and Production",
     "org_fa": "مبلمان رافل، پردیس",
     "org_en": "Rafel Furniture, Pardis",
-    "years": "2023–2025"
+    "years": "2023–2025",
+    "years_fa": "شهریور ۱۴۰۲ تا شهریور ۱۴۰۴"
    },
    {
     "fa": "متخصص استقرار سیستم (BPMN 2.0، APQC)",
     "en": "System Implementation Specialist (BPMN 2.0, APQC)",
     "org_fa": "مبلمان رافل",
     "org_en": "Rafel Furniture",
-    "years": "2023–2024"
+    "years": "2023–2024",
+    "years_fa": "دی ۱۴۰۱ تا آذر ۱۴۰۳"
    },
    {
     "fa": "مهندس کنترل کیفیت (ISO 9001) و تحقیق و توسعه پوشش‌های پلی‌اورتان چوب",
     "en": "QC Engineer (ISO 9001) and R&D Engineer (polyurethane wood coatings)",
     "org_fa": "مبلمان رافل",
     "org_en": "Rafel Furniture",
-    "years": "2022–2023"
+    "years": "2022–2023",
+    "years_fa": "مهر ۱۴۰۱ تا مهر ۱۴۰۲"
    },
    {
     "fa": "مدیر محصول",
     "en": "Product Manager",
     "org_fa": "مبلمان صنعت، ملایر",
     "org_en": "Sanat Furniture, Malayer",
-    "years": "2021"
+    "years": "2021",
+    "years_fa": "شهریور تا آذر ۱۴۰۰"
    },
    {
     "fa": "طراح مبلمان",
     "en": "Furniture Designer",
     "org_fa": "مبلمان رافل",
     "org_en": "Rafel Furniture",
-    "years": "2020–2021"
+    "years": "2020–2021",
+    "years_fa": "فروردین تا بهمن ۱۳۹۹"
    },
    {
     "fa": "طراح محصول",
     "en": "Product Designer",
     "org_fa": "دارچوب",
     "org_en": "Darchoob",
-    "years": "2019"
+    "years": "2019",
+    "years_fa": "فروردین تا مهر ۱۳۹۸"
    },
    {
     "fa": "کارآموز مهندسی طراحی",
     "en": "Design Engineering Intern",
     "org_fa": "نیلپر",
     "org_en": "Nilper",
-    "years": "2018"
+    "years": "2018",
+    "years_fa": "تیر تا شهریور ۱۳۹۷"
    }
   ],
   "podcasts": [
@@ -262,7 +282,8 @@
     "urls": [
      "https://castbox.fm/channel/%D9%88%D9%88%D8%AF%D8%AA%D8%A7%DA%A9-Woodtalk-id4812482",
      "https://www.youtube.com/@woodtalkir"
-    ]
+    ],
+    "years_fa": "دی ۱۳۹۹ تا شهریور ۱۴۰۳"
    },
    {
     "name_fa": "وودکست",
@@ -275,17 +296,12 @@
     "urls": [
      "https://shenoto.com/channel/podcast/woodcast",
      "https://castbox.fm/channel/%D9%88%D9%88%D8%AF%DA%A9%D8%B3%D8%AA-id6592306"
-    ]
+    ],
+    "years_fa": "اردیبهشت تا خرداد ۱۴۰۴"
    }
   ],
-  "talks_fa": [
-   "شرکت در جلسه بازنگری کتاب‌های درسی چوب و مبلمان وزارت آموزش و پرورش (۲۰۲۴)",
-   "پنلیست سه‌شنبه‌های رهبری مدرسه کسب‌وکار ماهان (۲۰۲۶)"
-  ],
-  "talks_en": [
-   "Participant, Ministry of Education meeting on revising wood and furniture textbooks (2024)",
-   "Panelist, Mahan Business School \"Leadership Tuesdays\" (2026)"
-  ]
+  "talks_fa": [],
+  "talks_en": []
  },
  "capabilities": {
   "_note": "Status taken from the public site wording on 2026-12-14. Founder must confirm before treating as final.",
@@ -365,5 +381,6 @@
  "ai_crawlers": {
   "_note": "search = appear/cited in answers. training = model training. Set allow_training false to opt out of training only.",
   "allow_training": true
- }
+ },
+ "updated_fa": "۲ دی ۱۴۰۵"
 }

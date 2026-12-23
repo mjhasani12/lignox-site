@@ -4,6 +4,9 @@
     <loc>https://lignox.ir/360/</loc>
     <lastmod>2026-12-23</lastmod>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/360/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/360/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/360/"/>
   </url>
   <url>
     <loc>https://lignox.ir/3d-ar/</loc>
@@ -22,6 +25,9 @@
     <loc>https://lignox.ir/about/</loc>
     <lastmod>2026-12-23</lastmod>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/about/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/about/"/>
   </url>
   <url>
     <loc>https://lignox.ir/aeis/</loc>
@@ -44,6 +50,9 @@
     <loc>https://lignox.ir/brand/</loc>
     <lastmod>2026-12-23</lastmod>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/brand/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/brand/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/brand/"/>
   </url>
   <url>
     <loc>https://lignox.ir/communication/</loc>
@@ -55,11 +64,17 @@
     <loc>https://lignox.ir/consulting/</loc>
     <lastmod>2026-12-23</lastmod>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/consulting/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/consulting/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/consulting/"/>
   </url>
   <url>
     <loc>https://lignox.ir/contact/</loc>
     <lastmod>2026-12-23</lastmod>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/contact/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/contact/"/>
   </url>
   <url>
     <loc>https://lignox.ir/design-engine/</loc>
@@ -76,6 +91,62 @@
     <image:image><image:loc>https://lignox.ir/assets/app/guide-home.webp</image:loc><image:title>LignoX لیگنواکس — صفحه راهنمای LignoX</image:title></image:image>
     <image:image><image:loc>https://lignox.ir/assets/app/guide.webp</image:loc><image:title>LignoX لیگنواکس — درس قدم‌به‌قدم</image:title></image:image>
     <image:image><image:loc>https://lignox.ir/assets/app/guide-assistant.webp</image:loc><image:title>LignoX لیگنواکس — دستیار آفلاین</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://lignox.ir/en/360/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/360/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/360/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/360/"/>
+  </url>
+  <url>
+    <loc>https://lignox.ir/en/about/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/about/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/about/"/>
+  </url>
+  <url>
+    <loc>https://lignox.ir/en/brand/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/brand/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/brand/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/brand/"/>
+  </url>
+  <url>
+    <loc>https://lignox.ir/en/consulting/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/consulting/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/consulting/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/consulting/"/>
+  </url>
+  <url>
+    <loc>https://lignox.ir/en/contact/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/contact/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/contact/"/>
+  </url>
+  <url>
+    <loc>https://lignox.ir/en/features/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/features/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/features/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/features/"/>
+    <image:image><image:loc>https://lignox.ir/assets/app/guide.webp</image:loc><image:title>LignoX لیگنواکس — Step-by-step lesson in the LignoX guide</image:title></image:image>
+    <image:image><image:loc>https://lignox.ir/assets/app/guide-assistant.webp</image:loc><image:title>LignoX لیگنواکس — LignoX offline assistant</image:title></image:image>
+    <image:image><image:loc>https://lignox.ir/assets/app/dark-dashboard.webp</image:loc><image:title>LignoX لیگنواکس — LignoX dashboard in dark theme</image:title></image:image>
+    <image:image><image:loc>https://lignox.ir/assets/app/appearance.webp</image:loc><image:title>LignoX لیگنواکس — Appearance and background settings window</image:title></image:image>
+    <image:image><image:loc>https://lignox.ir/assets/app/m-dashboard.webp</image:loc><image:title>LignoX لیگنواکس — Dashboard on a phone</image:title></image:image>
+    <image:image><image:loc>https://lignox.ir/assets/app/m-aps.webp</image:loc><image:title>LignoX لیگنواکس — Capacity planning on a phone</image:title></image:image>
+    <image:image><image:loc>https://lignox.ir/assets/app/m-mes.webp</image:loc><image:title>LignoX لیگنواکس — Production center on a phone</image:title></image:image>
+    <image:image><image:loc>https://lignox.ir/assets/app/m-time.webp</image:loc><image:title>LignoX لیگنواکس — Time tracking on a phone</image:title></image:image>
   </url>
   <url>
     <loc>https://lignox.ir/en/founder/</loc>
@@ -102,9 +173,45 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/"/>
   </url>
   <url>
+    <loc>https://lignox.ir/en/material-planning/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/material-planning/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/material-planning/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/material-planning/"/>
+    <image:image><image:loc>https://lignox.ir/assets/app/mrp.webp</image:loc><image:title>LignoX لیگنواکس — Material requirements planning (MRP)</image:title></image:image>
+    <image:image><image:loc>https://lignox.ir/assets/app/market-prices.webp</image:loc><image:title>LignoX لیگنواکس — Market prices</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://lignox.ir/en/production-control/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/production-control/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/production-control/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/production-control/"/>
+    <image:image><image:loc>https://lignox.ir/assets/app/mes.webp</image:loc><image:title>LignoX لیگنواکس — Production center: work queues for units and stations</image:title></image:image>
+    <image:image><image:loc>https://lignox.ir/assets/app/skeleton-queue.webp</image:loc><image:title>LignoX لیگنواکس — Frame production queue</image:title></image:image>
+    <image:image><image:loc>https://lignox.ir/assets/app/m-mes.webp</image:loc><image:title>LignoX لیگنواکس — Production center on a phone</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://lignox.ir/en/production-planning/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/production-planning/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/production-planning/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/production-planning/"/>
+    <image:image><image:loc>https://lignox.ir/assets/app/aps.webp</image:loc><image:title>LignoX لیگنواکس — Capacity planning (APS)</image:title></image:image>
+    <image:image><image:loc>https://lignox.ir/assets/app/plan.webp</image:loc><image:title>LignoX لیگنواکس — Production schedule for units</image:title></image:image>
+    <image:image><image:loc>https://lignox.ir/assets/app/calendar.webp</image:loc><image:title>LignoX لیگنواکس — Work calendar</image:title></image:image>
+    <image:image><image:loc>https://lignox.ir/assets/app/skeleton.webp</image:loc><image:title>LignoX لیگنواکس — Frame production suggestions</image:title></image:image>
+  </url>
+  <url>
     <loc>https://lignox.ir/features/</loc>
     <lastmod>2026-12-23</lastmod>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/features/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/features/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/features/"/>
     <image:image><image:loc>https://lignox.ir/assets/app/guide.webp</image:loc><image:title>LignoX لیگنواکس — درس قدم‌به‌قدم در راهنمای LignoX</image:title></image:image>
     <image:image><image:loc>https://lignox.ir/assets/app/guide-assistant.webp</image:loc><image:title>LignoX لیگنواکس — دستیار آفلاین LignoX</image:title></image:image>
     <image:image><image:loc>https://lignox.ir/assets/app/dark-dashboard.webp</image:loc><image:title>LignoX لیگنواکس — داشبورد LignoX در تم تیره</image:title></image:image>
@@ -151,6 +258,9 @@
     <loc>https://lignox.ir/material-planning/</loc>
     <lastmod>2026-12-23</lastmod>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/material-planning/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/material-planning/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/material-planning/"/>
     <image:image><image:loc>https://lignox.ir/assets/app/mrp.webp</image:loc><image:title>LignoX لیگنواکس — نیازمندی مواد (MRP)</image:title></image:image>
     <image:image><image:loc>https://lignox.ir/assets/app/market-prices.webp</image:loc><image:title>LignoX لیگنواکس — قیمت‌های بازار</image:title></image:image>
   </url>
@@ -194,6 +304,9 @@
     <loc>https://lignox.ir/production-control/</loc>
     <lastmod>2026-12-23</lastmod>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/production-control/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/production-control/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/production-control/"/>
     <image:image><image:loc>https://lignox.ir/assets/app/mes.webp</image:loc><image:title>LignoX لیگنواکس — مرکز تولید: صف کار واحدها و ایستگاه‌ها</image:title></image:image>
     <image:image><image:loc>https://lignox.ir/assets/app/skeleton-queue.webp</image:loc><image:title>LignoX لیگنواکس — صف تولید اسکلت</image:title></image:image>
     <image:image><image:loc>https://lignox.ir/assets/app/m-mes.webp</image:loc><image:title>LignoX لیگنواکس — مرکز تولید روی گوشی</image:title></image:image>
@@ -202,6 +315,9 @@
     <loc>https://lignox.ir/production-planning/</loc>
     <lastmod>2026-12-23</lastmod>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="fa-IR" href="https://lignox.ir/production-planning/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lignox.ir/en/production-planning/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lignox.ir/production-planning/"/>
     <image:image><image:loc>https://lignox.ir/assets/app/aps.webp</image:loc><image:title>LignoX لیگنواکس — برنامه‌ریزی ظرفیت (APS)</image:title></image:image>
     <image:image><image:loc>https://lignox.ir/assets/app/plan.webp</image:loc><image:title>LignoX لیگنواکس — برنامه تولید واحدها</image:title></image:image>
     <image:image><image:loc>https://lignox.ir/assets/app/calendar.webp</image:loc><image:title>LignoX لیگنواکس — تقویم کاری</image:title></image:image>

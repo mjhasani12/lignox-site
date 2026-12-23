@@ -1,0 +1,8 @@
+/* LignoX 360 English report (/en/360/report/) — LTR overrides for the shared report styles
+ * (design-v3/report/report.css, scan-brief.css), which were written for the Persian RTL report. */
+.rp-body,.rp-body *:not(.mono):not(svg):not(svg *){font-family:"LX Sans",Roboto,"Segoe UI",Arial,sans-serif}
+.rp-list.num li::before{content:counter(n)}
+.rp-mlist li::before{content:counter(m)}
+.rp-brief ol{list-style:decimal}
+.rp-brief .bf-tbl th,.rp-brief .bf-tbl td{text-align:left}
+.rp-deepx .dx-list li::before{right:auto;left:.15rem}

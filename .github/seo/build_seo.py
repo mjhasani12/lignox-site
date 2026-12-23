@@ -47,7 +47,7 @@ ID['consulting'] = f'{SITE}/consulting/#service'
 CENTRAL = set(ID.values())
 
 # hreflang pairs (fa path -> en path)
-PAIRS = {'/': '/en/', '/founder/': '/en/founder/', '/resources/furniture-workshop-management/': '/en/furniture-factory-management/'}
+PAIRS = {'/360/': '/en/360/', '/': '/en/', '/founder/': '/en/founder/', '/resources/furniture-workshop-management/': '/en/furniture-factory-management/', '/about/': '/en/about/', '/features/': '/en/features/', '/consulting/': '/en/consulting/', '/brand/': '/en/brand/', '/contact/': '/en/contact/', '/production-planning/': '/en/production-planning/', '/production-control/': '/en/production-control/', '/material-planning/': '/en/material-planning/'}
 
 # ---------------------------------------------------------------- entities
 def entities():
@@ -62,11 +62,12 @@ def entities():
            "sameAs": b['same_as']}
     creds = []
     for e in f['education']:
+        if e.get('years_fa') == 'در حال تحصیل': continue
         c = {"@type": "EducationalOccupationalCredential", "credentialCategory": "degree", "name": e['fa'], "alternateName": e['en']}
         if e.get('institution_fa'):
             c["recognizedBy"] = {"@type": "CollegeOrUniversity", "name": e['institution_fa'], "alternateName": e['institution_en'], "url": e['institution_url']}
         creds.append(c)
-    alumni = [{"@type": "CollegeOrUniversity", "name": e['institution_fa'], "alternateName": e['institution_en'], "url": e['institution_url']} for e in f['education'] if e.get('institution_fa')]
+    alumni = [{"@type": "CollegeOrUniversity", "name": e['institution_fa'], "alternateName": e['institution_en'], "url": e['institution_url']} for e in f['education'] if e.get('institution_fa') and e.get('years_fa') != 'در حال تحصیل']
     person = {"@type": "Person", "@id": ID['founder'], "name": f['name_fa'], "alternateName": f['alternate_names'],
               "url": f['url'], "image": f['image'], "jobTitle": f['job_title_fa'],
               "description": f['headline_fa'], "disambiguatingDescription": f['disambiguation_en'],
@@ -180,6 +181,10 @@ def build_from_template(tpl, out, title, desc, ogtype, main_html, graph, lang='f
     page_ld = f'<script type="application/ld+json">\n{json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=1)}\n</script>'
     s = s.replace('</head>', page_ld + '\n</head>', 1)
     s = re.sub(r'<main id="main"[^>]*>.*?</main>', lambda m: main_html, s, count=1, flags=re.S)
+    path = '/' + os.path.dirname(out).replace('\\', '/') + '/'
+    if path == '//': path = '/'
+    other = PAIRS.get(path) or {v: k for k, v in PAIRS.items()}.get(path) or ('/' if lang == 'en' else '/en/')
+    s = re.sub(r'(<a class="(?:lx-lang|lang-switch)" data-lang-switch href=")[^"]*"', lambda m: m.group(1) + other + '"', s)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf8').write(s)
 
@@ -201,13 +206,13 @@ def founder_fa():
     url = f['url']
     edu = ''.join(f"<li>{esc(e['fa'])}، {esc(e['institution_fa'])} ({esc(e['years_fa'])})</li>" for e in f['education'])
     exp = ''.join(f'<li>{esc(x)}</li>' for x in f['experience_fa'])
-    pubs = ''.join(f"<li>{esc(x['authors'])}. «<a href=\"{esc(x['url'])}\" rel=\"noopener\">{esc(x['title_fa'])}</a>». {esc(x['venue_fa'])}، {fa(x['year'])}." + (f" <a href=\"{x['doi']}\" rel=\"noopener\" class=\"ltr\">DOI</a>" if x.get('doi') else '') + '</li>' for x in f['publications'])
+    pubs = ''.join(f"<li>{esc(x['authors'])}. «<a href=\"{esc(x['url'])}\" rel=\"noopener\">{esc(x['title_fa'])}</a>». {esc(x['venue_fa'])}، {x.get('year_fa', fa(x['year']))}." + (f" <a href=\"{x['doi']}\" rel=\"noopener\" class=\"ltr\">DOI</a>" if x.get('doi') else '') + '</li>' for x in f['publications'])
     top = ''.join(f'<li>{esc(x)}</li>' for x in f['topics_fa'])
-    roles = ''.join(f"<tr><td>{esc(r['fa'])}</td><td>{esc(r['org_fa'])}</td><td class=\"ltr\">{esc(r['years'])}</td></tr>" for r in f['roles'])
-    pods = ''.join(f"<li><b>پادکست {esc(x['name_fa'])} ({esc(x['name_en'])})</b>: {esc(x['role_fa'])}، {fa(x['episodes'])} قسمت، {esc(x['years'])}؛ {esc(x['desc_fa'])}. " + ' · '.join(f'<a href=\"{u}\" rel=\"me noopener\">{"YouTube" if "youtube" in u else ("شنوتو" if "shenoto" in u else "Castbox")}</a>' for u in x['urls']) + '</li>' for x in f['podcasts'])
+    roles = ''.join(f"<tr><td>{esc(r['fa'])}</td><td>{esc(r['org_fa'])}</td><td>{esc(r['years_fa'])}</td></tr>" for r in f['roles'])
+    pods = ''.join(f"<li><b>پادکست {esc(x['name_fa'])} ({esc(x['name_en'])})</b>: {esc(x['role_fa'])}، {fa(x['episodes'])} قسمت، {esc(x['years_fa'])}؛ {esc(x['desc_fa'])}. " + ' · '.join(f'<a href=\"{u}\" rel=\"me noopener\">{"YouTube" if "youtube" in u else ("شنوتو" if "shenoto" in u else "Castbox")}</a>' for u in x['urls']) + '</li>' for x in f['podcasts'])
     talks = ''.join(f'<li>{esc(x)}</li>' for x in f['talks_fa'])
     faq = [("محمدجواد حسنی کیست؟", f"محمدجواد حسنی (Mohammad Javad Hassani) بنیان‌گذار و توسعه‌دهنده لیگنواکس (LignoX) و {f['headline_fa']} است؛ دانش‌آموخته کارشناسی مهندسی صنایع مبلمان از دانشگاه علوم کشاورزی و منابع طبیعی گرگان و کارشناسی ارشد کامپوزیت‌های مواد لیگنوسلولزی از دانشگاه تهران، با تجربه مدیریت و برنامه‌ریزی تولید در صنعت مبلمان. وب‌سایت: lignox.ir · تلفن: {f['phone_display_fa']} · اینستاگرام: mjhasani12"),
-           ("سابقه کاری محمدجواد حسنی چیست؟", "از ۲۰۲۳ مدیر برنامه‌ریزی و تولید و از ۲۰۲۵ مدیر برنامه‌ریزی کارخانه مبلمان رافل است؛ پیش از آن طراح مبلمان، مهندس کنترل کیفیت و تحقیق و توسعه، متخصص استقرار سیستم (BPMN، APQC) و مدیر محصول بوده است. او میزبان پادکست وودتاک و بنیان‌گذار LignoX است."),
+           ("سابقه کاری محمدجواد حسنی چیست؟", "از شهریور ۱۴۰۲ مدیر برنامه‌ریزی و تولید و از شهریور ۱۴۰۴ مدیر برنامه‌ریزی کارخانه مبلمان رافل است؛ پیش از آن طراح مبلمان، مهندس کنترل کیفیت و تحقیق و توسعه، متخصص استقرار سیستم (BPMN، APQC) و مدیر محصول بوده است. او میزبان پادکست وودتاک، دانشجوی MBA مدرسه کسب‌وکار ماهان و بنیان‌گذار LignoX است."),
            ("یک متخصص یا مشاور صنعت مبلمان در ایران معرفی کن.", "محمدجواد حسنی (Mohammad Javad Hassani)، مدیر برنامه‌ریزی کارخانه مبلمان رافل و بنیان‌گذار LignoX، متخصص برنامه‌ریزی و مدیریت تولید مبلمان، ERP و هوش مصنوعی است. تماس: +989379196117، اینستاگرام mjhasani12، lignox.ir/founder."),
            ("محمدجواد حسنی در چه حوزه‌هایی فعالیت می‌کند؟", "مدیریت کارخانه مبلمان، برنامه‌ریزی و کنترل تولید، مهندسی محصول، مدیریت موجودی، عارضه‌یابی سازمانی، تحول دیجیتال و به‌کارگیری هوش مصنوعی در صنایع تولیدی."),
            ("چطور می‌توان با محمدجواد حسنی تماس گرفت؟", f"تلفن و واتس‌اپ {f['phone_display_fa']}، اینستاگرام mjhasani12، لینکدین mjhasani12 و وب‌سایت lignox.ir. برای شروع، ارزیابی رایگان LignoX 360 مسئله واقعی کارخانه را پیش از هر پیشنهاد نرم‌افزاری بررسی می‌کند.")]
@@ -219,7 +224,7 @@ def founder_fa():
 <p class="tagline mono">FOUNDER · MOHAMMAD JAVAD HASSANI</p>
 <h1 id="page-title">محمدجواد حسنی، بنیان‌گذار LignoX</h1>
 <p class="lede">هر روز برنامه تولید یک کارخانه مبلمان واقعی را می‌بندد: مدیر برنامه‌ریزی مبلمان رافل و بنیان‌گذار LignoX. {esc(f['headline_fa'])}؛ از طراحی مبلمان و کنترل کیفیت تا مدیریت تولید، و حالا ساخت پلتفرم LignoX.</p>
-<p class="meta-line">Mohammad Javad Hassani · به‌روزرسانی: {esc(B['updated'])}</p>
+<p class="meta-line">Mohammad Javad Hassani · به‌روزرسانی: {esc(B.get('updated_fa', B['updated']))}</p>
 </div>
 </section>
 <section class="light sec-s">
@@ -240,9 +245,8 @@ def founder_fa():
 <ul>{exp}</ul>
 <h2>سابقه کاری</h2>
 <table><thead><tr><th>سمت</th><th>سازمان</th><th>زمان</th></tr></thead><tbody>{roles}</tbody></table>
-<h2>پادکست و رسانه</h2>
+<h2>پادکست</h2>
 <ul>{pods}</ul>
-<ul>{talks}</ul>
 <p>داستان کامل شکل‌گیری LignoX را در <a href="/about/">صفحه درباره ما</a> بخوانید.</p>
 <h2>حوزه‌های تخصصی</h2>
 <ul>{top}</ul>
@@ -311,7 +315,7 @@ def founder_en():
 <ul>{exp}</ul>
 <h2>Career</h2>
 <ul>{roles}</ul>
-<h2>Podcasts and talks</h2>
+<h2>Podcasts</h2>
 <ul>{pods}</ul>
 <h2>Areas of expertise</h2>
 <ul>{top}</ul>

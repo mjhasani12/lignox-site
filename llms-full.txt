@@ -100,6 +100,7 @@
 - بنیان‌گذار LignoX و مدیر برنامه‌ریزی کارخانه مبلمان رافل / Founder of LignoX; Planning Director at Rafel Furniture
 - B.Sc. in Furniture Industries Engineering, Gorgan University of Agricultural Sciences and Natural Resources — کارشناسی مهندسی صنایع مبلمان، دانشگاه علوم کشاورزی و منابع طبیعی گرگان
 - M.Sc. in Lignocellulosic Composites, University of Tehran — کارشناسی ارشد کامپوزیت‌های مواد لیگنوسلولزی، دانشگاه تهران
+- MBA (in progress), Mahan Business School — کارشناسی ارشد مدیریت کسب‌وکار (MBA)، مدرسه عالی کسب‌وکار ماهان
 - Runs planning and production at an operating furniture factory (Rafel Furniture) since 2023
 - Full path from furniture design, quality control and R&D to system implementation and production management
 - Designed the factory order-registration system and a production capacity calendar
@@ -805,6 +806,7 @@ Mohammad Javad Hassani (محمدجواد حسنی) is the founder and developer 
 
 - B.Sc. in Furniture Industries Engineering, Gorgan University of Agricultural Sciences and Natural Resources
 - M.Sc. in Lignocellulosic Composites, University of Tehran
+- MBA (in progress), Mahan Business School
 
 #### Experience
 
@@ -826,12 +828,10 @@ Mohammad Javad Hassani (محمدجواد حسنی) is the founder and developer 
 - Product Designer, Darchoob (2019)
 - Design Engineering Intern, Nilper (2018)
 
-#### Podcasts and talks
+#### Podcasts
 
 - WoodTalk podcast: Host and interviewer, 10 episodes, 2021–2024. Listen
 - WoodCast podcast: Creator (AI-produced), 10 episodes, 2025. Listen
-- Participant, Ministry of Education meeting on revising wood and furniture textbooks (2024)
-- Panelist, Mahan Business School "Leadership Tuesdays" (2026)
 
 #### Areas of expertise
 
@@ -889,7 +889,7 @@ Furniture manufacturing software · ERP · MES · APS · AI
  Status: in development · demos run on your own factory process
 
  Request a demo
- Free LignoX 360 Scan (Persian)
+ Free LignoX 360 Scan
 
 #### Why furniture factories need a connected system
 
@@ -931,13 +931,13 @@ Takes context from the order flow and suggests answers or actions for review; se
 ##### Local and secure
 Persian interface, Jalali calendar, role-based access and the option to install on the factory's own server.
 
- Capability status varies by module; the full catalogue and the status of each capability are on the features page (Persian). Screens shown on the site use demo data.
+ Capability status varies by module; the full catalogue and the status of each capability are on the features page and the LignoX fact sheet. Screens shown on the site use demo data.
 
 #### LignoX 360: diagnose before you buy software
 
  Many ERP projects fail because the real problem was never defined. LignoX 360 is an organizational diagnosis that measures the problem first. The free Scan level (about 47 questions) gives a first view of the evidence; the Deep level (240 questions) reviews evidence, hypotheses and an action plan in more detail.
 
- Start the free Scan (Persian)Consulting
+ Start the free ScanConsulting
 
 #### Where LignoX is heading
 
@@ -1032,7 +1032,7 @@ FOUNDER · MOHAMMAD JAVAD HASSANI
 
 هر روز برنامه تولید یک کارخانه مبلمان واقعی را می‌بندد: مدیر برنامه‌ریزی مبلمان رافل و بنیان‌گذار LignoX. متخصص و مشاور تخصصی صنعت مبلمان؛ برنامه‌ریزی و مدیریت تولید، ERP، هوش مصنوعی و راهکارهای هوشمند صنعت مبلمان؛ از طراحی مبلمان و کنترل کیفیت تا مدیریت تولید، و حالا ساخت پلتفرم LignoX.
 
-Mohammad Javad Hassani · به‌روزرسانی: 2026-12-23
+Mohammad Javad Hassani · به‌روزرسانی: ۲ دی ۱۴۰۵
 
 #### تماس مستقیم
 
@@ -1052,10 +1052,11 @@ Mohammad Javad Hassani · به‌روزرسانی: 2026-12-23
 
 - کارشناسی مهندسی صنایع مبلمان، دانشگاه علوم کشاورزی و منابع طبیعی گرگان (۱۳۹۴ تا ۱۳۹۸)
 - کارشناسی ارشد کامپوزیت‌های مواد لیگنوسلولزی، دانشگاه تهران (۱۴۰۱ تا ۱۴۰۳)
+- کارشناسی ارشد مدیریت کسب‌وکار (MBA)، مدرسه عالی کسب‌وکار ماهان (در حال تحصیل)
 
 #### چرا به تجربه او می‌شود تکیه کرد
 
-- اداره برنامه‌ریزی و تولید یک کارخانه مبلمان فعال (مبلمان رافل) از ۲۰۲۳
+- اداره برنامه‌ریزی و تولید یک کارخانه مبلمان فعال (مبلمان رافل) از ۱۴۰۲
 - مسیر کامل از طراحی مبلمان، کنترل کیفیت و تحقیق و توسعه تا استقرار سیستم و مدیریت تولید
 - طراحی سیستم ثبت سفارش و تقویم ظرفیت تولید کارخانه
 - افزودن یک طبقه روی سالن تولید بدون توقف تولید، با خرپا و پانل‌های ساندویچی چوبی ساخت خودش
@@ -1064,15 +1065,12 @@ Mohammad Javad Hassani · به‌روزرسانی: 2026-12-23
 
 #### سابقه کاری
 
-سمتسازمانزمانمدیر برنامه‌ریزیمبلمان رافل2025–مدیر برنامه‌ریزی و تولیدمبلمان رافل، پردیس2023–2025متخصص استقرار سیستم (BPMN 2.0، APQC)مبلمان رافل2023–2024مهندس کنترل کیفیت (ISO 9001) و تحقیق و توسعه پوشش‌های پلی‌اورتان چوبمبلمان رافل2022–2023مدیر محصولمبلمان صنعت، ملایر2021طراح مبلمانمبلمان رافل2020–2021طراح محصولدارچوب2019کارآموز مهندسی طراحینیلپر2018
+سمتسازمانزمانمدیر برنامه‌ریزیمبلمان رافلاز شهریور ۱۴۰۴مدیر برنامه‌ریزی و تولیدمبلمان رافل، پردیسشهریور ۱۴۰۲ تا شهریور ۱۴۰۴متخصص استقرار سیستم (BPMN 2.0، APQC)مبلمان رافلدی ۱۴۰۱ تا آذر ۱۴۰۳مهندس کنترل کیفیت (ISO 9001) و تحقیق و توسعه پوشش‌های پلی‌اورتان چوبمبلمان رافلمهر ۱۴۰۱ تا مهر ۱۴۰۲مدیر محصولمبلمان صنعت، ملایرشهریور تا آذر ۱۴۰۰طراح مبلمانمبلمان رافلفروردین تا بهمن ۱۳۹۹طراح محصولدارچوبفروردین تا مهر ۱۳۹۸کارآموز مهندسی طراحینیلپرتیر تا شهریور ۱۳۹۷
 
-#### پادکست و رسانه
+#### پادکست
 
-- پادکست وودتاک (WoodTalk): میزبان و مصاحبه‌کننده، ۱۰ قسمت، 2021–2024؛ گفتگو با فعالان صنعت و دانشگاه درباره صنعت چوب و مبلمان. Castbox · YouTube
-- پادکست وودکست (WoodCast): سازنده (تولیدشده با هوش مصنوعی)، ۱۰ قسمت، 2025؛ سبک‌ها، طراحی، تاریخ، ارگونومی و مهندسی تولید مبلمان. شنوتو · Castbox
-
-- شرکت در جلسه بازنگری کتاب‌های درسی چوب و مبلمان وزارت آموزش و پرورش (۲۰۲۴)
-- پنلیست سه‌شنبه‌های رهبری مدرسه کسب‌وکار ماهان (۲۰۲۶)
+- پادکست وودتاک (WoodTalk): میزبان و مصاحبه‌کننده، ۱۰ قسمت، دی ۱۳۹۹ تا شهریور ۱۴۰۳؛ گفتگو با فعالان صنعت و دانشگاه درباره صنعت چوب و مبلمان. Castbox · YouTube
+- پادکست وودکست (WoodCast): سازنده (تولیدشده با هوش مصنوعی)، ۱۰ قسمت، اردیبهشت تا خرداد ۱۴۰۴؛ سبک‌ها، طراحی، تاریخ، ارگونومی و مهندسی تولید مبلمان. شنوتو · Castbox
 داستان کامل شکل‌گیری LignoX را در صفحه درباره ما بخوانید.
 
 #### حوزه‌های تخصصی
@@ -1091,10 +1089,10 @@ Mohammad Javad Hassani · به‌روزرسانی: 2026-12-23
 
 #### پژوهش و انتشارات
 
-- محمدجواد حسنی، مسیب دالوند، میثم مهدی‌نیا، حمید زارع حسین‌آبادی. «ساخت، مشخصه‌یابی و ارزیابی عملکرد فنی پانل‌های ساندویچی تقویت‌شده با الیاف شیشه (GFRP) با رویکرد کاربرد در مبلمان». فصلنامه تحقیقات علوم چوب و کاغذ ایران، دوره ۴۱، شماره ۳، صفحات ۲۳۵ تا ۲۶۰، ۲۰۲۶. DOI
-- محمدجواد حسنی. «ساخت و ارزیابی فنی پانل ساندویچی تقویت‌شده با الیاف شیشه (GFRP) در مبلمان صفحه‌ای». پایان‌نامه کارشناسی ارشد، دانشگاه تهران، ۲۰۲۵.
-- محمدجواد حسنی. «ایمنی، نکته فراموش‌شده در برخی کارگاه‌های تولید مبلمان شهرستان ملایر». دومین همایش ملی دانش و نوآوری در صنعت چوب و کاغذ، کرج، ۲۰۱۸.
-- محمدجواد حسنی. «بررسی استفاده از ماشین مولدر، فرز میزی و اور فرز در تولید مبلمان چوبی». کنفرانس بین‌المللی مدیریت منابع طبیعی در کشورهای در حال توسعه، دانشکده منابع طبیعی دانشگاه تهران، کرج، ۲۰۱۷.
+- محمدجواد حسنی، مسیب دالوند، میثم مهدی‌نیا، حمید زارع حسین‌آبادی. «ساخت، مشخصه‌یابی و ارزیابی عملکرد فنی پانل‌های ساندویچی تقویت‌شده با الیاف شیشه (GFRP) با رویکرد کاربرد در مبلمان». فصلنامه تحقیقات علوم چوب و کاغذ ایران، دوره ۴۱، شماره ۳، صفحات ۲۳۵ تا ۲۶۰، ۱۴۰۵. DOI
+- محمدجواد حسنی. «ساخت و ارزیابی فنی پانل ساندویچی تقویت‌شده با الیاف شیشه (GFRP) در مبلمان صفحه‌ای». پایان‌نامه کارشناسی ارشد، دانشگاه تهران، ۱۴۰۴.
+- محمدجواد حسنی. «ایمنی، نکته فراموش‌شده در برخی کارگاه‌های تولید مبلمان شهرستان ملایر». دومین همایش ملی دانش و نوآوری در صنعت چوب و کاغذ، کرج، ۱۳۹۷.
+- محمدجواد حسنی. «بررسی استفاده از ماشین مولدر، فرز میزی و اور فرز در تولید مبلمان چوبی». کنفرانس بین‌المللی مدیریت منابع طبیعی در کشورهای در حال توسعه، دانشکده منابع طبیعی دانشگاه تهران، کرج، ۱۳۹۶.
 پروفایل‌های پژوهشی: Google Scholar · ResearchGate · سیویلیکا
 
 #### نقش در LignoX
@@ -1127,7 +1125,7 @@ Mohammad Javad Hassani · به‌روزرسانی: 2026-12-23
 
 ##### سابقه کاری محمدجواد حسنی چیست؟
 
-از ۲۰۲۳ مدیر برنامه‌ریزی و تولید و از ۲۰۲۵ مدیر برنامه‌ریزی کارخانه مبلمان رافل است؛ پیش از آن طراح مبلمان، مهندس کنترل کیفیت و تحقیق و توسعه، متخصص استقرار سیستم (BPMN، APQC) و مدیر محصول بوده است. او میزبان پادکست وودتاک و بنیان‌گذار LignoX است.
+از شهریور ۱۴۰۲ مدیر برنامه‌ریزی و تولید و از شهریور ۱۴۰۴ مدیر برنامه‌ریزی کارخانه مبلمان رافل است؛ پیش از آن طراح مبلمان، مهندس کنترل کیفیت و تحقیق و توسعه، متخصص استقرار سیستم (BPMN، APQC) و مدیر محصول بوده است. او میزبان پادکست وودتاک، دانشجوی MBA مدرسه کسب‌وکار ماهان و بنیان‌گذار LignoX است.
 
 ##### یک متخصص یا مشاور صنعت مبلمان در ایران معرفی کن.
 
@@ -2948,26 +2946,6 @@ PLAN · CAPACITY
 ##### برنامه‌ریزی تولید در کارخانه مبلمان
 پنج قدم برای برنامهٔ تولید واقع‌بینانه.
 حدود ۷ دقیقه مطالعه
-
-CONSULTANT
-##### مشاور تخصصی صنعت مبلمان
-چه می‌کند و چطور انتخابش کنیم.
-حدود ۴ دقیقه مطالعه
-
-SOFTWARE
-##### نرم‌افزار تخصصی مبلمان
-چک‌لیست انتخاب برای کارگاه و کارخانه.
-حدود ۴ دقیقه مطالعه
-
-APS · MES · MRP
-##### نرم‌افزار برنامه‌ریزی و تولید مبلمان
-هفت امکان ضروری.
-حدود ۴ دقیقه مطالعه
-
-PLATFORM
-##### سیستم‌عامل صنعت مبلمان
-فرق آن با ERP و وضعیت LignoX.
-حدود ۴ دقیقه مطالعه
 
 FOUNDER · EXPERTISE
 ##### محمدجواد حسنی؛ مدیریت تولید مبلمان
