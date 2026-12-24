@@ -172,7 +172,7 @@
   /* 360 counter */
   const ring = document.querySelector(".lx-assessment-map b");
   if (ring && "IntersectionObserver" in window) {
-    const fmt = new Intl.NumberFormat("fa-IR");
+    const fmt = new Intl.NumberFormat((document.documentElement.lang || "fa").toLowerCase().startsWith("en") ? "en-US" : "fa-IR");
     new IntersectionObserver(([e], obs) => {
       if (!e.isIntersecting) return; obs.disconnect();
       const t0 = performance.now();

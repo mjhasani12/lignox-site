@@ -1,0 +1,77 @@
+/* LignoX LTR layer for the English pages (/en/…, html[dir="ltr"]).
+   The English pages reuse the Persian design system unchanged (v2.css, nav.css, tokens, public, final, alive, grow, 360 styles)
+   and the same scripts. Most of that system already uses logical properties (inline-start/end), so it mirrors by itself
+   once dir="ltr" is set. This file flips only the rules that are hard-coded right-to-left in the shared stylesheets,
+   plus a few English-only details (language switch, Latin numerals, status line). Loaded after every other stylesheet. */
+
+html[dir="ltr"] body { direction: ltr; }
+html[dir="ltr"] { --lx-font: Vazirmatn, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+/* ---- header ------------------------------------------------------------------------------------------- */
+html[dir="ltr"] .skip-link { right: auto; left: 16px; }
+html[dir="ltr"] .lx-site-header .lang-switch { display:inline-flex; align-items:center; justify-content:center; min-height:2.1rem; min-width:2.6rem; padding:.3rem .8rem; border:1px solid var(--lx-line); border-radius:980px; color:var(--lx-ink); background:transparent; font:700 .82rem/1 Vazirmatn, system-ui, sans-serif; text-decoration:none; white-space:nowrap; flex:none; }
+html[dir="ltr"] .lx-site-header .lang-switch:hover, html[dir="ltr"] .lx-site-header .lang-switch:focus-visible { border-color:var(--lx-gold); color:var(--lx-gold); text-decoration:none; }
+html[dir="ltr"][data-lx-theme="light"] .lx-site-header .lang-switch { border-color:rgba(0,0,0,.18); color:#1d1d1f; }
+html[dir="ltr"][data-lx-theme="light"] .lx-site-header .lang-switch:hover { border-color:#9a6a2a; color:#9a6a2a; }
+@media (max-width: 980px) { html[dir="ltr"] .lx-nav > a, html[dir="ltr"] .lx-menu > button { text-align: left; } }
+html[dir="ltr"] .lx-nav > a, html[dir="ltr"] .lx-menu > button { text-align: left; }
+
+/* ---- text alignment hard-coded to the right --------------------------------------------------------------- */
+html[dir="ltr"] .eyebrow,
+html[dir="ltr"] .sp-hero .tagline,
+html[dir="ltr"] .lx-route-page main :is(.v2-hero,.sp-hero) .tagline,
+html[dir="ltr"] .sp-related a span,
+html[dir="ltr"] .feat-card .mono,
+html[dir="ltr"] .card .mono-k,
+html[dir="ltr"] .chal li span,
+html[dir="ltr"] .l-en, html[dir="ltr"] .hook, html[dir="ltr"] .nodes, html[dir="ltr"] .hero-grid, html[dir="ltr"] .life-head,
+html[dir="ltr"] .cmp th, html[dir="ltr"] .cmp td,
+html[dir="ltr"] .msg th, html[dir="ltr"] .msg td,
+html[dir="ltr"] .lx-cmp-cap, html[dir="ltr"] .lx-cmp th, html[dir="ltr"] .lx-cmp td,
+html[dir="ltr"] .x-dom .mono, html[dir="ltr"] .x-opt, html[dir="ltr"] .x-tk, html[dir="ltr"] .rt th, html[dir="ltr"] .rt td { text-align: left; }
+@media (max-width: 640px) { html[dir="ltr"] .cta, html[dir="ltr"] .faq-sec header { text-align: left; } }
+
+/* ---- physical paddings / positions ---------------------------------------------------------------------- */
+html[dir="ltr"] .sp-problem { padding: 4px 0 4px 18px; }
+html[dir="ltr"] .story-path li { padding: 0 0 22px 22px; }
+html[dir="ltr"] .tilt { border-radius: 0 16px 16px 0; }
+
+/* home hero (grow.css) */
+html[dir="ltr"] .lx-g-card { inset: 0 16% 0 14%; }
+html[dir="ltr"] .lx-g-checks li { padding: 13px 26px 13px 18px; }
+html[dir="ltr"] .lx-g-item { padding: 14px 26px 14px 14px; }
+html[dir="ltr"] .lx-g-big sup { inset-inline-end: -.42em; }
+html[dir="ltr"] .lx-g-pre + .lx-g-big + .lx-g-pre { margin: 6px 0 0; }
+html[dir="ltr"] .lx-trip-token { translate: -50% -50%; }
+html[dir="ltr"] .lx-g-copy h1 { letter-spacing: -.02em; }
+html[dir="ltr"] .lx-g-big { font-size: clamp(64px, 8.6vw, 132px); letter-spacing: -.035em; }
+
+/* motion origins (alive.css): bars grow from the reading start */
+html[dir="ltr"] .lx-progress { transform-origin: 0% 50%; }
+html[dir="ltr"] .lx-tabs button[aria-pressed="true"]::after { transform-origin: 0% 50%; }
+html[dir="ltr"] .lx-i2-line::after { transform-origin: left; }
+html[dir="ltr"] .lx-foot-col a:hover { translate: 4px 0; }
+html[dir="ltr"] .lx-journey-steps li:has(button[aria-pressed="true"]) { translate: 8px 0; }
+
+/* ---- Latin numerals instead of Persian counters --------------------------------------------------------- */
+html[dir="ltr"] .steps-num li::before { content: counter(s); }
+html[dir="ltr"] .article ol { list-style: decimal; }
+html[dir="ltr"] .x-steps li::before { content: counter(x) ". "; }
+html[dir="ltr"] .sx-acts li::before { content: counter(sx); }
+
+/* ---- English-only details ------------------------------------------------------------------------------- */
+html[dir="ltr"] .lx-status { font-size: 13.5px; margin-top: 18px; opacity: .85; }
+html[dir="ltr"] .sp-note { font-size: 14.5px; color: var(--lx-muted); margin: 10px 0 0; }
+html[dir="ltr"] .sp-actions { margin-top: 26px; }
+html[dir="ltr"] .lang { font-size: .78em; font-weight: 500; opacity: .7; }
+html[dir="ltr"] .sp-related a small { display: block; margin-top: 4px; font-size: 13.5px; font-weight: 500; color: var(--lx-muted); letter-spacing: 0; }
+html[dir="ltr"] .contact-grid a span.cg-note { font-size: 14px; color: var(--lx-muted); }
+html[dir="ltr"] .sp-olist { counter-reset: none; list-style: decimal; padding-inline-start: 1.4em; }
+html[dir="ltr"] .lx-founder-photo { margin: 0; justify-self: center; }
+html[dir="ltr"] .lx-founder-photo img { width: min(320px, 70vw); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 28px; box-shadow: 0 30px 60px -40px rgba(0,0,0,.45); }
+html[dir="ltr"] .lx-faq details { border-bottom: 1px solid var(--lx-line); padding: 14px 0; }
+html[dir="ltr"] .lx-faq summary { cursor: pointer; font-weight: 800; font-size: 17px; }
+html[dir="ltr"] .lx-faq details p { margin: 8px 0 0; color: var(--lx-muted); }
+html[dir="ltr"] .lx-quote { font-style: italic; border-inline-start: 3px solid var(--lx-gold); padding-inline-start: 14px; }
+html[dir="ltr"] .lx-g-pre { font-size: clamp(26px, 2.7vw, 42px); line-height: 1.15; }
+html[dir="ltr"] .lx-g-lede { line-height: 1.7; }

@@ -15,7 +15,7 @@
    "Ligno X"
   ],
   "url": "https://lignox.ir/",
-  "logo": "https://lignox.ir/assets/img/logo.jpg?v=2",
+  "logo": "https://lignox.ir/assets/img/lignox-logo-square.jpg",
   "intro_fa": "لیگنواکس (LignoX) یک پلتفرم یکپارچه مدیریت، مهندسی و هوشمندسازی صنایع تولیدی با تمرکز اولیه بر صنعت چوب و مبلمان است که با هدف یکپارچه‌سازی اطلاعات، بهبود برنامه‌ریزی تولید، افزایش بهره‌وری، کاهش اتلاف منابع و توسعه مدیریت داده‌محور طراحی و توسعه یافته است.",
   "intro_en": "LignoX is an integrated management, engineering and intelligence platform for manufacturing companies, with an initial focus on the wood and furniture industry. It is designed to unify company data, improve production planning, raise productivity, reduce waste and support data-driven management. LignoX is built in Iran and is in active development.",
   "status_fa": "در حال توسعه",
@@ -83,7 +83,7 @@
     "years_fa": "۱۴۰۱ تا ۱۴۰۳"
    },
    {
-    "fa": "کارشناسی ارشد مدیریت کسب‌وکار (MBA)",
+    "fa": "مدیریت کسب‌وکار (MBA)",
     "en": "MBA (in progress)",
     "institution_fa": "مدرسه عالی کسب‌وکار ماهان",
     "institution_en": "Mahan Business School",
@@ -95,7 +95,6 @@
    "اداره برنامه‌ریزی و تولید یک کارخانه مبلمان فعال (مبلمان رافل) از ۱۴۰۲",
    "مسیر کامل از طراحی مبلمان، کنترل کیفیت و تحقیق و توسعه تا استقرار سیستم و مدیریت تولید",
    "طراحی سیستم ثبت سفارش و تقویم ظرفیت تولید کارخانه",
-   "افزودن یک طبقه روی سالن تولید بدون توقف تولید، با خرپا و پانل‌های ساندویچی چوبی ساخت خودش",
    "میزبان پادکست وودتاک (۱۰ قسمت گفتگو با فعالان صنعت و دانشگاه) و سازنده پادکست وودکست",
    "توسعه راهکارهای دیجیتال و مبتنی بر هوش مصنوعی برای صنایع تولیدی (LignoX)"
   ],
@@ -103,7 +102,6 @@
    "Runs planning and production at an operating furniture factory (Rafel Furniture) since 2023",
    "Full path from furniture design, quality control and R&D to system implementation and production management",
    "Designed the factory order-registration system and a production capacity calendar",
-   "Added a new floor over a production hall without stopping production, using a truss and his own wood sandwich panels",
    "Host of the WoodTalk podcast (10 interviews with industry and academic guests) and creator of the WoodCast podcast",
    "Builds digital and AI-based solutions for manufacturing (LignoX)"
   ],

@@ -188,8 +188,9 @@
   if (!panel) return;
   const buttons = [...panel.querySelectorAll("[data-preview-case]")];
   const metrics = panel.querySelector("[data-preview360-metrics]");
-  const format = new Intl.NumberFormat("fa-IR");
-  fetch("/assets/design-v3/scan-preview.json").then(response => {
+  const en = (document.documentElement.lang || "").toLowerCase().startsWith("en");
+  const format = new Intl.NumberFormat(en ? "en-US" : "fa-IR");
+  fetch(en ? "/assets/design-v3/scan-preview-en.json" : "/assets/design-v3/scan-preview.json").then(response => {
     if (!response.ok) throw new Error("Sample unavailable");
     return response.json();
   }).then(samples => {

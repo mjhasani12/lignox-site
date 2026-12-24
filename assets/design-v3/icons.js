@@ -52,7 +52,8 @@
   function iconFor(href) {
     let u; try { u = new URL(href, location.href); } catch { return null; }
     if (u.origin !== location.origin) return null;
-    const key = u.pathname + (u.pathname === "/" ? u.hash : "");
+    const path = u.pathname.replace(/^\/en(?=\/)/, ""); /* English pages share the Persian icon map */
+    const key = path + (path === "/" ? u.hash : "");
     for (const [re, name] of map) if (re.test(key)) return name;
     return null;
   }

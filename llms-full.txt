@@ -100,11 +100,10 @@
 - بنیان‌گذار LignoX و مدیر برنامه‌ریزی کارخانه مبلمان رافل / Founder of LignoX; Planning Director at Rafel Furniture
 - B.Sc. in Furniture Industries Engineering, Gorgan University of Agricultural Sciences and Natural Resources — کارشناسی مهندسی صنایع مبلمان، دانشگاه علوم کشاورزی و منابع طبیعی گرگان
 - M.Sc. in Lignocellulosic Composites, University of Tehran — کارشناسی ارشد کامپوزیت‌های مواد لیگنوسلولزی، دانشگاه تهران
-- MBA (in progress), Mahan Business School — کارشناسی ارشد مدیریت کسب‌وکار (MBA)، مدرسه عالی کسب‌وکار ماهان
+- MBA (in progress), Mahan Business School — مدیریت کسب‌وکار (MBA)، مدرسه عالی کسب‌وکار ماهان
 - Runs planning and production at an operating furniture factory (Rafel Furniture) since 2023
 - Full path from furniture design, quality control and R&D to system implementation and production management
 - Designed the factory order-registration system and a production capacity calendar
-- Added a new floor over a production hall without stopping production, using a truss and his own wood sandwich panels
 - Host of the WoodTalk podcast (10 interviews with industry and academic guests) and creator of the WoodCast podcast
 - Builds digital and AI-based solutions for manufacturing (LignoX)
 - Planning Director, Rafel Furniture (2025–) — مدیر برنامه‌ریزی، مبلمان رافل
@@ -790,13 +789,20 @@ Instagram (در پنجره جدید)@mjhasani12
 
 URL: https://lignox.ir/en/founder/
 
-Founder profile
+FOUNDER · MOHAMMAD JAVAD HASSANI
 
 ### Mohammad Javad Hassani, founder of LignoX
 
 Furniture industry specialist and consultant: production planning and management, ERP, AI and smart solutions for the furniture industry. Founder of LignoX; Planning Director at Rafel Furniture. From building furniture in a workshop to production management and industrial planning, and now building a management and intelligence platform for manufacturers.
 
 محمدجواد حسنی · updated 2026-12-23
+
+#### Contact
+
+- Phone / WhatsApp: +989379196117
+- Instagram: @mjhasani12
+- LinkedIn: linkedin.com/in/mjhasani12
+- Website: lignox.ir
 
 #### About
 
@@ -813,25 +819,18 @@ Mohammad Javad Hassani (محمدجواد حسنی) is the founder and developer 
 - Runs planning and production at an operating furniture factory (Rafel Furniture) since 2023
 - Full path from furniture design, quality control and R&D to system implementation and production management
 - Designed the factory order-registration system and a production capacity calendar
-- Added a new floor over a production hall without stopping production, using a truss and his own wood sandwich panels
 - Host of the WoodTalk podcast (10 interviews with industry and academic guests) and creator of the WoodCast podcast
 - Builds digital and AI-based solutions for manufacturing (LignoX)
 
 #### Career
 
-- Planning Director, Rafel Furniture (2025–)
-- Director of Planning and Production, Rafel Furniture, Pardis (2023–2025)
-- System Implementation Specialist (BPMN 2.0, APQC), Rafel Furniture (2023–2024)
-- QC Engineer (ISO 9001) and R&D Engineer (polyurethane wood coatings), Rafel Furniture (2022–2023)
-- Product Manager, Sanat Furniture, Malayer (2021)
-- Furniture Designer, Rafel Furniture (2020–2021)
-- Product Designer, Darchoob (2019)
-- Design Engineering Intern, Nilper (2018)
+ RoleOrganizationPeriodPlanning DirectorRafel Furniture2025–Director of Planning and ProductionRafel Furniture, Pardis2023–2025System Implementation Specialist (BPMN 2.0, APQC)Rafel Furniture2023–2024QC Engineer (ISO 9001) and R&D Engineer (polyurethane wood coatings)Rafel Furniture2022–2023Product ManagerSanat Furniture, Malayer2021Furniture DesignerRafel Furniture2020–2021Product DesignerDarchoob2019Design Engineering InternNilper2018
 
 #### Podcasts
 
-- WoodTalk podcast: Host and interviewer, 10 episodes, 2021–2024. Listen
-- WoodCast podcast: Creator (AI-produced), 10 episodes, 2025. Listen
+- WoodTalk podcast: Host and interviewer, 10 episodes, 2021–2024. Castbox · YouTube
+- WoodCast podcast: Creator (AI-produced), 10 episodes, 2025. Shenoto · Castbox
+Read the full story of how LignoX began on the About page.
 
 #### Areas of expertise
 
@@ -849,29 +848,27 @@ Mohammad Javad Hassani (محمدجواد حسنی) is the founder and developer 
 
 #### Research and publications
 
-- Fabrication, characterization and evaluation of technical performance of glass fiber reinforced (GFRP) sandwich panels with an approach to furniture applications. Iranian Journal of Wood and Paper Science Research, 41(3), 235–260, 2026.
+- Fabrication, characterization and evaluation of technical performance of glass fiber reinforced (GFRP) sandwich panels with an approach to furniture applications. Iranian Journal of Wood and Paper Science Research, 41(3), 235–260, 2026. DOI
 - Fabrication and technical evaluation of GFRP-reinforced sandwich panels for panel furniture (M.Sc. thesis). M.Sc. thesis, University of Tehran, 2025.
 - Safety, a forgotten point in some furniture production workshops in Malayer (conference paper). 2nd National Conference on Knowledge and Innovation in the Wood and Paper Industry, Karaj, 2018.
 - Use of moulder, spindle moulder and router machines in wooden furniture production (conference paper). International Conference on Natural Resources Management in Developing Countries, University of Tehran, Karaj, 2017.
-
-#### Contact
-
-- Phone / WhatsApp: +989379196117
-- Instagram: @mjhasani12
-- LinkedIn: linkedin.com/in/mjhasani12
-- Website: lignox.ir
+Research profiles: Google Scholar · ResearchGate · Civilica
 
 #### Work with LignoX
 
-- LignoX 360: free organizational assessment (in Persian) before choosing software.
+- LignoX 360: free organizational assessment before choosing software.
+
+- Production management and digital transformation consulting.
 
 - Request a demo on your own factory process.
 
-- LignoX fact sheet (Persian): what is operational, in demo, in development, and long-term vision.
+- LignoX fact sheet: what is operational, in demo, in development, and long-term vision.
 
-Profiles: LinkedIn · Instagram · Google Scholar · ResearchGate · فارسی
+Profiles: LinkedIn · Instagram · فارسی
 
 Mohammad Javad Hassani (handle mjhasani12), founder of LignoX, Planning Director at Rafel Furniture and host of the WoodTalk podcast (wood and furniture industries, University of Tehran). Not to be confused with researchers of the same name in power electronics or paleontology, or with linkedin.com/in/mjhasani.
+
+Request a demoFree LignoX 360 Scan
 
 
 ---
@@ -880,95 +877,131 @@ Mohammad Javad Hassani (handle mjhasani12), founder of LignoX, Planning Director
 
 URL: https://lignox.ir/en/
 
-Furniture manufacturing software · ERP · MES · APS · AI
+Furniture manufacturing software
 
-### One connected system for the furniture factory, from order to delivery.
+### One connected system for the furniturefactory+, from order to delivery.
 
- LignoX connects sales, product engineering, capacity planning, the shop floor and inventory on one shared data model, so the real reason an order will be late is visible before it happens. Built in Iran by a founder who came from the furniture workshop and the factory floor.
+ LignoX connects sales, product engineering, capacity planning, the shop floor and inventory on one shared data model, so the real reason an order will be late is visible before it happens.
 
- Status: in development · demos run on your own factory process
+ Status: in developmentdemos run on your own factory process/ERP · MES · APS · AI
 
- Request a demo
- Free LignoX 360 Scan
+ Request a demo ↗Free LignoX 360 Scan ↗
 
-#### Why furniture factories need a connected system
+- Order bill of materials is complete
 
- In a make-to-order furniture factory, the reason an order is delayed is usually somewhere else: materials arrived late, one station was overloaded, or information never reached the next department. Separate tools each show one piece of the picture. LignoX treats the factory as one system.
+- Cutting station capacity checked
 
- "Software should follow the logic of the factory, not the other way around."
+ — Order #LX-20480%Assembly progressDemo data
+
+ Three-seater sofaPaint stationNeeds a capacity review
+
+ THE PLATFORM · LIGNOX
+
+#### Four layers, one workflow
+
+ An event recorded on the shop floor feeds the delivery plan and the manager’s view.
+
+ 01 · FLOW
+##### Execution on the factory floor
+Orders become station tasks; progress and exceptions are recorded at every station with touch terminals and QR scanning.
+Capability details →02 · PLAN
+##### Capacity-based planning
+Operation times and order priority are checked against station capacity, with calculated delivery dates.
+Capability details →03 · VISION
+##### Production events in the manager’s view
+Order lifecycle and operations status in one management view, plus a shop-floor TV display.
+Capability details →04 · AI
+##### An AI assistant beside the process owner
+Takes context from the order flow and suggests answers or actions for review; sensitive actions need human approval.
+Capability details →
+
+ FLOWPLANVISIONAI
+
+ ORDER LIFECYCLE · LIGNOX
+
+#### One order in motion
+Scroll to follow sample order #LX-2048 from entry to delivery.
+
+- SALESSalesSpecifications and due date are recorded on the customer order.
+Order recorded
+- ENGINEERINGProduct engineeringThe bill of materials and routing are set for that same order.
+BOM ready
+- PLANCapacity and materialsStation time and stock are checked before release.
+Released to production
+- FLOWShop floor and qualityStations record progress and returns.
+In production
+- VISIONDelivery and management viewDelivery status can be followed through the recorded events.
+Ready for delivery
+ Order progress0%Demo scenario · demo data
 
 #### What LignoX covers
+Capability status varies by module; the full catalogue and the status of each capability are on the features page and the LignoX fact sheet. Screens shown on the site use demo data.
 
- SALES
-##### Orders and customers
-Quotations, price lists, customer records and order intake with delivery dates.
+ SALESOrders and customersQuotations, price lists, customer records and order intake with delivery dates.ENGINEERINGProduct engineeringBOM, production routings, work centers, technical documents (drawings, CNC, laser) and a 3D viewer.PLAN · APSCapacity-based planningOperation times and order priority checked against station capacity, with calculated delivery dates.FLOW · MESShop-floor executionOrders become station tasks; progress and exceptions are recorded with touch terminals and QR scanning.MRPMaterials and inventoryMaterial requirements, purchase lists, outsourcing of parts, warehouse and finished goods.VISIONManagement dashboardsOrder lifecycle and operations status in one management view, plus a shop-floor TV display.AIAI assistant with human approvalTakes context from the order flow and suggests answers or actions for review; sensitive actions need human approval.PLATFORMLocal and securePersian interface, Jalali calendar, role-based access and the option to install on the factory's own server.
 
- ENGINEERING
-##### Product engineering
-BOM, production routings, work centers, technical documents (drawings, CNC, laser) and a 3D viewer.
+ INDUSTRIES
 
- PLAN · APS
-##### Capacity-based planning
-Operation times and order priority checked against station capacity, with calculated delivery dates.
+#### Why furniture factories need a connected system
+In a make-to-order furniture factory, the reason an order is delayed is usually somewhere else: materials arrived late, one station was overloaded, or information never reached the next department. Separate tools each show one piece of the picture. LignoX treats the factory as one system.
+"Software should follow the logic of the factory, not the other way around."
+Check the fit with your factory →
 
- FLOW · MES
-##### Shop-floor execution
-Orders become station tasks; progress and exceptions are recorded with touch terminals and QR scanning.
+ AGENT PLAYGROUND
 
- MRP
-##### Materials and inventory
-Material requirements, purchase lists, outsourcing of parts, warehouse and finished goods.
+#### One order, through the eyes of four agents
+See sample answers from the sales, production, warehouse and procurement agents in an interactive playground (in Persian).
+Open the playground →
+ ORDER · LX-2048Which step is delaying delivery?Paint station · needs a capacity reviewDemo data
 
- VISION
-##### Management dashboards
-Order lifecycle and operations status in one management view, plus a shop-floor TV display.
-
- AI
-##### AI assistant with human approval
-Takes context from the order flow and suggests answers or actions for review; sensitive actions need human approval.
-
- PLATFORM
-##### Local and secure
-Persian interface, Jalali calendar, role-based access and the option to install on the factory's own server.
-
- Capability status varies by module; the full catalogue and the status of each capability are on the features page and the LignoX fact sheet. Screens shown on the site use demo data.
+ LIGNOX 360
 
 #### LignoX 360: diagnose before you buy software
+Many ERP projects fail because the real problem was never defined. LignoX 360 is an organizational diagnosis that measures the problem first. The free Scan level (about 47 questions) gives a first view of the evidence; the Deep level (240 questions) reviews evidence, hypotheses and an action plan in more detail.
+Start the free ScanDeep assessment · 240 questions (Persian)Consulting
+ 360Organizational diagnosis
 
- Many ERP projects fail because the real problem was never defined. LignoX 360 is an organizational diagnosis that measures the problem first. The free Scan level (about 47 questions) gives a first view of the evidence; the Deep level (240 questions) reviews evidence, hypotheses and an action plan in more detail.
-
- Start the free ScanConsulting
+VISION · AEIS
 
 #### Where LignoX is heading
+LignoX is rooted in furniture manufacturing. Its long-term vision is AEIS, agent-based enterprise intelligence: a system that goes beyond recording data to help understand the organization's state, analyse it and suggest actions, always with human approval. AEIS is a vision, not a shipped product.
+Consulting: from diagnosis to a transformation plan →ConsultingLignoX fact sheetResources and guides (Persian)3D viewer
 
- LignoX is rooted in furniture manufacturing. Its long-term vision is AEIS, agent-based enterprise intelligence: a system that goes beyond recording data to help understand the organization's state, analyse it and suggest actions, always with human approval. AEIS is a vision, not a shipped product.
+ FOUNDER
 
 #### Founder
-
- Mohammad Javad Hassani holds an M.Sc. in lignocellulosic composite materials from the University of Tehran. He started by designing and making furniture, then worked in furniture factories in quality control, process design, production planning and operations management, and founded LignoX from that experience. Full founder profile.
-
- LinkedIn · YouTube channel
+Built in Iran by a founder who came from the furniture workshop and the factory floor.
+Mohammad Javad Hassani holds an M.Sc. in lignocellulosic composite materials from the University of Tehran. He started by designing and making furniture, then worked in furniture factories in quality control, process design, production planning and operations management, and founded LignoX from that experience. Full founder profile.
+LinkedIn · YouTube channel
 
 #### Guide
-Furniture workshop and factory management: eight common problems and how to fix them
+
+ GUIDEFurniture workshop and factory management: eight common problems and how to fix themA practical operations guide for furniture workshops and factories.
+
+▶
+
+LIGNOX VIDEO
+
+#### Videos and introduction to LignoX
+Watch the introduction and new videos on the official LignoX channel (in Persian).
+
+ Official channelIntroduction video on YouTube ↗Introductions, demos and tutorials on the channel ↗
+
+ FAQ
 
 #### Frequently asked questions
 
  What is LignoX?A production management and organizational intelligence platform for furniture factories, built in Iran. It connects sales, product engineering, planning, the shop floor, inventory and dashboards on one shared data model. It is in development, and demos are run on your own factory process.
+Who is it for?Furniture manufacturers and workshops, especially make-to-order factories (cabinets, upholstered and case furniture) where orders differ, materials are shared and station capacity changes. Fit for other industries is assessed in a demo.
+Can it be installed on our own server?Yes. LignoX can be installed on a server inside the factory network, so your data stays inside the organization.
+Does the AI act on its own?No. It analyses and suggests; sensitive actions require human approval.
+Is the software available in English?The product interface is in Persian with the Jalali calendar. This page is an English overview; contact us for questions in English.
 
- Who is it for?Furniture manufacturers and workshops, especially make-to-order factories (cabinets, upholstered and case furniture) where orders differ, materials are shared and station capacity changes. Fit for other industries is assessed in a demo.
-
- Can it be installed on our own server?Yes. LignoX can be installed on a server inside the factory network, so your data stays inside the organization.
-
- Does the AI act on its own?No. It analyses and suggests; sensitive actions require human approval.
-
- Is the software available in English?The product interface is in Persian with the Jalali calendar. This page is an English overview; contact us for questions in English.
+ CONTACT
 
 #### Talk to LignoX
-
- See LignoX on your own factory's process: orders, bill of materials, planning and the shop floor in one session.
-
- Request a demo+989379196117
+See LignoX on your own factory's process: orders, bill of materials, planning and the shop floor in one session.
+Request a demo ↗+989379196117
+ DEMO · YOUR PROCESSOrders, BOM, planning and the shop floor in one session.Request on WhatsApp or by phoneEnglish is welcome
 
 
 ---
@@ -1052,20 +1085,19 @@ Mohammad Javad Hassani · به‌روزرسانی: ۲ دی ۱۴۰۵
 
 - کارشناسی مهندسی صنایع مبلمان، دانشگاه علوم کشاورزی و منابع طبیعی گرگان (۱۳۹۴ تا ۱۳۹۸)
 - کارشناسی ارشد کامپوزیت‌های مواد لیگنوسلولزی، دانشگاه تهران (۱۴۰۱ تا ۱۴۰۳)
-- کارشناسی ارشد مدیریت کسب‌وکار (MBA)، مدرسه عالی کسب‌وکار ماهان (در حال تحصیل)
+- مدیریت کسب‌وکار (MBA)، مدرسه عالی کسب‌وکار ماهان (در حال تحصیل)
 
-#### چرا به تجربه او می‌شود تکیه کرد
+#### تجربه حرفه‌ای
 
 - اداره برنامه‌ریزی و تولید یک کارخانه مبلمان فعال (مبلمان رافل) از ۱۴۰۲
 - مسیر کامل از طراحی مبلمان، کنترل کیفیت و تحقیق و توسعه تا استقرار سیستم و مدیریت تولید
 - طراحی سیستم ثبت سفارش و تقویم ظرفیت تولید کارخانه
-- افزودن یک طبقه روی سالن تولید بدون توقف تولید، با خرپا و پانل‌های ساندویچی چوبی ساخت خودش
 - میزبان پادکست وودتاک (۱۰ قسمت گفتگو با فعالان صنعت و دانشگاه) و سازنده پادکست وودکست
 - توسعه راهکارهای دیجیتال و مبتنی بر هوش مصنوعی برای صنایع تولیدی (LignoX)
 
 #### سابقه کاری
 
-سمتسازمانزمانمدیر برنامه‌ریزیمبلمان رافلاز شهریور ۱۴۰۴مدیر برنامه‌ریزی و تولیدمبلمان رافل، پردیسشهریور ۱۴۰۲ تا شهریور ۱۴۰۴متخصص استقرار سیستم (BPMN 2.0، APQC)مبلمان رافلدی ۱۴۰۱ تا آذر ۱۴۰۳مهندس کنترل کیفیت (ISO 9001) و تحقیق و توسعه پوشش‌های پلی‌اورتان چوبمبلمان رافلمهر ۱۴۰۱ تا مهر ۱۴۰۲مدیر محصولمبلمان صنعت، ملایرشهریور تا آذر ۱۴۰۰طراح مبلمانمبلمان رافلفروردین تا بهمن ۱۳۹۹طراح محصولدارچوبفروردین تا مهر ۱۳۹۸کارآموز مهندسی طراحینیلپرتیر تا شهریور ۱۳۹۷
+ سمتسازمانزمانمدیر برنامه‌ریزیمبلمان رافلاز شهریور ۱۴۰۴مدیر برنامه‌ریزی و تولیدمبلمان رافل، پردیسشهریور ۱۴۰۲ تا شهریور ۱۴۰۴متخصص استقرار سیستم (BPMN 2.0، APQC)مبلمان رافلدی ۱۴۰۱ تا آذر ۱۴۰۳مهندس کنترل کیفیت (ISO 9001) و تحقیق و توسعه پوشش‌های پلی‌اورتان چوبمبلمان رافلمهر ۱۴۰۱ تا مهر ۱۴۰۲مدیر محصولمبلمان صنعت، ملایرشهریور تا آذر ۱۴۰۰طراح مبلمانمبلمان رافلفروردین تا بهمن ۱۳۹۹طراح محصولدارچوبفروردین تا مهر ۱۳۹۸کارآموز مهندسی طراحینیلپرتیر تا شهریور ۱۳۹۷
 
 #### پادکست
 

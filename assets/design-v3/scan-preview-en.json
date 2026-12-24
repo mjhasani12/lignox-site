@@ -1,0 +1,36 @@
+{
+  "small": [
+    {
+      "key": "OHI",
+      "name": "Organizational health index",
+      "value": 70
+    },
+    {
+      "key": "ENI",
+      "name": "ERP necessity index",
+      "value": 28
+    },
+    {
+      "key": "ERI",
+      "name": "ERP implementation readiness index",
+      "value": 75
+    }
+  ],
+  "large": [
+    {
+      "key": "OHI",
+      "name": "Organizational health index",
+      "value": 68
+    },
+    {
+      "key": "ENI",
+      "name": "ERP necessity index",
+      "value": 65
+    },
+    {
+      "key": "ERI",
+      "name": "ERP implementation readiness index",
+      "value": 39
+    }
+  ]
+}

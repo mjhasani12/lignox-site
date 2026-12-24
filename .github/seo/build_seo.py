@@ -54,7 +54,8 @@ def entities():
     b, f, s = B['brand'], B['founder'], B['scan360']
     org = {"@type": "Organization", "@id": ID['organization'], "name": b['name_en'],
            "alternateName": b['alternate_names'], "url": b['url'],
-           "logo": {"@type": "ImageObject", "url": b['logo'], "width": 1200, "height": 423},
+           "logo": {"@type": "ImageObject", "url": b['logo'], "width": 1200, "height": 1200, "caption": "LignoX (لیگنواکس) logo"},
+           "image": [b['logo'], SITE + "/assets/img/lignox-logo.png", SITE + "/assets/img/lignox-logo-1200x630.jpg"],
            "description": b['intro_fa'], "founder": {"@id": ID['founder']},
            "knowsAbout": b['knows_about'], "areaServed": {"@type": "Country", "name": "Iran"},
            "contactPoint": {"@type": "ContactPoint", "telephone": b['phone'], "contactType": "sales", "availableLanguage": ["fa", "en"]},
@@ -177,6 +178,12 @@ def build_from_template(tpl, out, title, desc, ogtype, main_html, graph, lang='f
     for nm, val in (('twitter:title', title), ('twitter:description', desc)):
         s = re.sub(rf'<meta name="{nm}" content="[^"]*"', f'<meta name="{nm}" content="{esc(val)}"', s, count=1)
     s = re.sub(r'<meta property="og:image" content="[^"]*"', f'<meta property="og:image" content="{B["founder"]["image"]}"', s, count=1) if 'founder' in out else s
+    if out.startswith('brand/') or out.startswith('en/brand/'):
+        LOGO = SITE + '/assets/img/lignox-logo-1200x630.jpg'
+        alt = 'LignoX (لیگنواکس) logo' if out.startswith('en/') else 'لوگوی LignoX (لیگنواکس)'
+        s = re.sub(r'<meta (property|name)="(og:image|twitter:image)" content="[^"]*"', lambda m: f'<meta {m.group(1)}="{m.group(2)}" content="{LOGO}"', s)
+        s = re.sub(r'\n<meta property="og:image:(width|height|alt)" content="[^"]*" />', '', s)
+        s = s.replace(f'<meta property="og:image" content="{LOGO}" />', f'<meta property="og:image" content="{LOGO}" />\n<meta property="og:image:width" content="1200" />\n<meta property="og:image:height" content="630" />\n<meta property="og:image:alt" content="{alt}" />', 1)
     s = re.sub(r'\n?<script type="application/ld\+json"[^>]*>.*?</script>', '', s, flags=re.S)
     page_ld = f'<script type="application/ld+json">\n{json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=1)}\n</script>'
     s = s.replace('</head>', page_ld + '\n</head>', 1)
@@ -241,10 +248,10 @@ def founder_fa():
 <p><b>محمدجواد حسنی</b> (Mohammad Javad Hassani) بنیان‌گذار و توسعه‌دهنده <a href="/">لیگنواکس (LignoX)</a> است. {esc(b['intro_fa'])}</p>
 <h2>تحصیلات</h2>
 <ul>{edu}</ul>
-<h2>چرا به تجربه او می‌شود تکیه کرد</h2>
+<h2>تجربه حرفه‌ای</h2>
 <ul>{exp}</ul>
 <h2>سابقه کاری</h2>
-<table><thead><tr><th>سمت</th><th>سازمان</th><th>زمان</th></tr></thead><tbody>{roles}</tbody></table>
+<style>@media (max-width:640px){{table.cmp.career thead{{display:none}}table.cmp.career,table.cmp.career tbody,table.cmp.career tr,table.cmp.career td{{display:block;width:auto}}table.cmp.career tr{{padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.08)}}table.cmp.career td{{border:0;padding:2px 0}}table.cmp.career td:first-child{{font-weight:700}}table.cmp.career td:not(:first-child){{font-size:.92em;opacity:.8}}}}</style><div class="table-wrap"><table class="cmp career"><thead><tr><th>سمت</th><th>سازمان</th><th>زمان</th></tr></thead><tbody>{roles}</tbody></table></div>
 <h2>پادکست</h2>
 <ul>{pods}</ul>
 <p>داستان کامل شکل‌گیری LignoX را در <a href="/about/">صفحه درباره ما</a> بخوانید.</p>
@@ -292,54 +299,67 @@ def founder_en():
     f, b = B['founder'], B['brand']
     url = f['url_en']
     edu = ''.join(f"<li>{esc(e['en'])}, {esc(e['institution_en'])}</li>" for e in f['education'])
-    pubs = ''.join(f"<li><a href=\"{esc(x['url'])}\" rel=\"noopener\">{esc(x['title_en'])}</a>. {esc(x['venue_en'])}, {x['year']}.</li>" for x in f['publications'])
+    pubs = ''.join(f"<li><a href=\"{esc(x['url'])}\" rel=\"noopener\">{esc(x['title_en'])}</a>. {esc(x['venue_en'])}, {x['year']}." + (f" <a href=\"{x['doi']}\" rel=\"noopener\">DOI</a>" if x.get('doi') else '') + '</li>' for x in f['publications'])
     exp = ''.join(f'<li>{esc(x)}</li>' for x in f['experience_en'])
     top = ''.join(f'<li>{esc(x)}</li>' for x in f['topics_en'])
-    roles = ''.join(f"<li>{esc(r['en'])}, {esc(r['org_en'])} ({esc(r['years'])})</li>" for r in f['roles'])
-    pods = ''.join(f"<li>{esc(x['name_en'])} podcast: {esc(x['role_en'])}, {x['episodes']} episodes, {esc(x['years'])}. <a href=\"{x['urls'][0]}\" rel=\"me noopener\">Listen</a></li>" for x in f['podcasts']) + ''.join(f'<li>{esc(x)}</li>' for x in f['talks_en'])
-    main = f'''<main id="main">
-
-<div class="wrap hero">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">LignoX</a> <span>›</span> Founder</nav>
-<div class="eyebrow">Founder profile</div>
+    roles = ''.join(f"<tr><td>{esc(r['en'])}</td><td>{esc(r['org_en'])}</td><td>{esc(r['years'])}</td></tr>" for r in f['roles'])
+    pods = ''.join(f"<li><b>{esc(x['name_en'])} podcast</b>: {esc(x['role_en'])}, {x['episodes']} episodes, {esc(x['years'])}. " + ' · '.join(f'<a href=\"{u}\" rel=\"me noopener\">{"YouTube" if "youtube" in u else ("Shenoto" if "shenoto" in u else "Castbox")}</a>' for u in x['urls']) + '</li>' for x in f['podcasts']) + ''.join(f'<li>{esc(x)}</li>' for x in f['talks_en'])
+    main = f'''<main id="main" tabindex="-1">
+<section class="v2-hero dark" aria-labelledby="page-title">
+<div class="wrap-n">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">LignoX</a><span>›</span><a href="/en/about/">About</a><span>›</span>Founder</nav>
+<p class="tagline mono">FOUNDER · MOHAMMAD JAVAD HASSANI</p>
 <h1 id="page-title">Mohammad Javad Hassani, founder of LignoX</h1>
-<p class="lead">{esc(f['headline_en'])}. {esc(f['job_title_en'])}. From building furniture in a workshop to production management and industrial planning, and now building a management and intelligence platform for manufacturers.</p>
-<span class="status">محمدجواد حسنی · updated {esc(B['updated'])}</span>
+<p class="lede">{esc(f['headline_en'])}. {esc(f['job_title_en'])}. From building furniture in a workshop to production management and industrial planning, and now building a management and intelligence platform for manufacturers.</p>
+<p class="meta-line"><span lang="fa">محمدجواد حسنی</span> · updated {esc(B['updated'])}</p>
 </div>
-<section><div class="wrap">
+</section>
+<section class="light sec-s">
+<article class="article wrap-n">
+<figure style="max-width:260px;margin:0 0 24px"><img src="/assets/img/mohammad-javad-hassani.webp" width="760" height="916" alt="Mohammad Javad Hassani, founder of LignoX" loading="eager" decoding="async" style="border-radius:20px" /></figure>
+<h2>Contact</h2>
+<ul><li>Phone / WhatsApp: <a href="tel:+989379196117" dir="ltr">+989379196117</a></li><li>Instagram: <a href="{f['instagram']}" rel="me noopener">@mjhasani12</a></li><li>LinkedIn: <a href="https://www.linkedin.com/in/mjhasani12/" rel="me noopener">linkedin.com/in/mjhasani12</a></li><li>Website: <a href="/en/">lignox.ir</a></li></ul>
 <h2>About</h2>
-<p><b>Mohammad Javad Hassani</b> (محمدجواد حسنی) is the founder and developer of <a href="/en/">LignoX</a>. {esc(b['intro_en'])}</p>
+<p><b>Mohammad Javad Hassani</b> (<span lang="fa">محمدجواد حسنی</span>) is the founder and developer of <a href="/en/">LignoX</a>. {esc(b['intro_en'])}</p>
 <h2>Education</h2>
 <ul>{edu}</ul>
 <h2>Experience</h2>
 <ul>{exp}</ul>
 <h2>Career</h2>
-<ul>{roles}</ul>
+<style>@media (max-width:640px){{table.cmp.career thead{{display:none}}table.cmp.career,table.cmp.career tbody,table.cmp.career tr,table.cmp.career td{{display:block;width:auto}}table.cmp.career tr{{padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.08)}}table.cmp.career td{{border:0;padding:2px 0}}table.cmp.career td:first-child{{font-weight:700}}table.cmp.career td:not(:first-child){{font-size:.92em;opacity:.8}}}}</style><div class="table-wrap"><table class="cmp career"><thead><tr><th>Role</th><th>Organization</th><th>Period</th></tr></thead><tbody>{roles}</tbody></table></div>
 <h2>Podcasts</h2>
 <ul>{pods}</ul>
+<p>Read the full story of how LignoX began on the <a href="/en/about/">About page</a>.</p>
 <h2>Areas of expertise</h2>
 <ul>{top}</ul>
 <h2>Research and publications</h2>
 <ul>{pubs}</ul>
-<h2>Contact</h2>
-<ul><li>Phone / WhatsApp: <a href="tel:+989379196117">+989379196117</a></li><li>Instagram: <a href="{f['instagram']}" rel="me noopener">@mjhasani12</a></li><li>LinkedIn: <a href="https://www.linkedin.com/in/mjhasani12/" rel="me noopener">linkedin.com/in/mjhasani12</a></li><li>Website: <a href="https://lignox.ir/">lignox.ir</a></li></ul>
+<p>Research profiles: <a href="https://scholar.google.com/citations?user=R6MAcRoAAAAJ" rel="me noopener">Google Scholar</a> · <a href="https://www.researchgate.net/profile/Mohammadjavad-Hassani" rel="me noopener">ResearchGate</a> · <a href="https://civilica.com/p/99370/" rel="me noopener">Civilica</a></p>
 <h2>Work with LignoX</h2>
 <ul>
-<li><a href="https://lignox.ir/360/">LignoX 360</a>: free organizational assessment (in Persian) before choosing software.</li>
-<li><a href="https://lignox.ir/contact/">Request a demo</a> on your own factory process.</li>
-<li><a href="/brand/">LignoX fact sheet</a> (Persian): what is operational, in demo, in development, and long-term vision.</li>
+<li><a href="/en/360/">LignoX 360</a>: free organizational assessment before choosing software.</li>
+<li><a href="/en/consulting/">Production management and digital transformation consulting</a>.</li>
+<li><a href="/en/contact/">Request a demo</a> on your own factory process.</li>
+<li><a href="/en/brand/">LignoX fact sheet</a>: what is operational, in demo, in development, and long-term vision.</li>
 </ul>
-<p>Profiles: <a href="https://www.linkedin.com/in/mjhasani12/" rel="me noopener">LinkedIn</a> · <a href="https://instagram.com/mjhasani12" rel="me noopener">Instagram</a> · <a href="https://scholar.google.com/citations?user=R6MAcRoAAAAJ" rel="me noopener">Google Scholar</a> · <a href="https://www.researchgate.net/profile/Mohammadjavad-Hassani" rel="me noopener">ResearchGate</a> · <a href="/founder/" hreflang="fa">فارسی</a></p>
+<p>Profiles: <a href="https://www.linkedin.com/in/mjhasani12/" rel="me noopener">LinkedIn</a> · <a href="https://instagram.com/mjhasani12" rel="me noopener">Instagram</a> · <a href="/founder/" hreflang="fa" lang="fa">فارسی</a></p>
 <p>{esc(f['disambiguation_en'])}</p>
-</div></section>
+<div class="actions"><a class="btn btn-primary" href="/en/contact/">Request a demo</a><a class="btn btn-ghost" href="/en/360/">Free LignoX 360 Scan</a></div>
+</article>
+</section>
 </main>'''
     graph = [{"@type": "ProfilePage", "@id": url + "#webpage", "url": url, "name": "Mohammad Javad Hassani, founder of LignoX",
               "inLanguage": "en", "isPartOf": {"@id": ID['website']}, "mainEntity": {"@id": ID['founder']}, "dateModified": B['updated']},
-             crumbs_ld([("LignoX", "/en/"), ("Founder", "/en/founder/")])]
+             crumbs_ld([("LignoX", "/en/"), ("About", "/en/about/"), ("Founder", "/en/founder/")])]
     build_from_template('en/furniture-factory-management/index.html', 'en/founder/index.html',
                         'Mohammad Javad Hassani, Founder of LignoX | محمدجواد حسنی',
                         'Mohammad Javad Hassani, founder of LignoX: specialist in furniture production planning and management, ERP, AI and smart manufacturing solutions in Iran.',
                         'profile', main, graph, lang='en')
+    # the template is the English guide page: point its footer's Persian link at the Persian founder page
+    out = 'en/founder/index.html'
+    s = open(out, encoding='utf8').read()
+    s = s.replace('<a href="/resources/furniture-workshop-management/" hreflang="fa" lang="fa">', '<a href="/founder/" hreflang="fa" lang="fa">')
+    open(out, 'w', encoding='utf8').write(s)
 
 def brand_page():
     b, c, s = B['brand'], B['capabilities'], B['scan360']
@@ -350,6 +370,7 @@ def brand_page():
 <div class="wrap-n">
 <nav class="crumbs" aria-label="مسیر صفحه"><a href="/">LignoX</a><span>›</span><a href="/about/">درباره ما</a><span>›</span>برگه اطلاعات</nav>
 <p class="tagline mono">BRAND FACT SHEET</p>
+<img class="lx-factlogo" src="/assets/img/lignox-logo.png" width="1200" height="491" alt="لوگوی LignoX (لیگنواکس)" style="display:block;width:220px;max-width:60%;height:auto;margin:0 0 18px" />
 <h1 id="page-title">برگه اطلاعات LignoX (لیگنواکس)</h1>
 <p class="lede">اطلاعات رسمی و به‌روز برند، بنیان‌گذار و وضعیت واقعی قابلیت‌ها؛ مرجع واحد برای رسانه‌ها، پژوهشگران و موتورهای جست‌وجو.</p>
 <p class="meta-line">به‌روزرسانی: {esc(B['updated'])}</p>
@@ -504,6 +525,8 @@ def main():
                    f'\n    <xhtml:link rel="alternate" hreflang="en" href="{SITE}{PAIRS[fa_p]}"/>'
                    f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{fa_p}"/>')
         imgs = ''.join(f'\n    <image:image><image:loc>{SITE}{u}</image:loc><image:title>{_html.escape("LignoX لیگنواکس — " + c)}</image:title></image:image>' for u, c in page_images(open(p, encoding='utf8').read()))
+        if path in ('/brand/', '/en/brand/', '/about/', '/en/about/'):
+            imgs += ''.join(f'\n    <image:image><image:loc>{SITE}{u}</image:loc><image:title>LignoX logo — لوگوی لیگنواکس</image:title></image:image>' for u in ('/assets/img/lignox-logo.png', '/assets/img/lignox-logo-square.jpg'))
         rows.append(f'  <url>\n    <loc>{SITE}{path}</loc>\n    <lastmod>{git_lastmod(p)}</lastmod>\n    <priority>{pr}</priority>{alt}{imgs}\n  </url>')
     open('sitemap.xml', 'w', encoding='utf8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + '\n'.join(rows) + '\n</urlset>\n')
     open('robots.txt', 'w', encoding='utf8').write(robots())
