@@ -8,7 +8,10 @@
   const BASE = "/assets/v2/360/voice/fa/", IMG = "/assets/img/mascot/", MK = "lx360.mode";
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const fa = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
-  let mode = localStorage.getItem(MK) || "ask";          // voice | text | ask
+  const aid = () => { try { return (JSON.parse(localStorage.getItem("lx360.state.v1")) || {}).assessmentId || "x"; } catch (e) { return "x"; } };
+  const modeGet = () => { try { return (JSON.parse(localStorage.getItem(MK)) || {})[aid()] || "ask"; } catch (e) { return "ask"; } };
+  const modeSet = m => { let o = {}; try { o = JSON.parse(localStorage.getItem(MK)) || {}; } catch (e) { o = {}; } if (typeof o !== "object") o = {}; o[aid()] = m; localStorage.setItem(MK, JSON.stringify(o)); };
+  let mode = modeGet();          // voice | text | ask (asked once per assessment, right after the intake form)
   let lines = {}; fetch(BASE + "manifest.json").then(r => r.json()).then(j => { lines = j.lines || {}; }).catch(() => {});
 
   /* ---------- panel ---------- */
@@ -159,28 +162,79 @@
     }
     return bestScore >= 1.5 ? { idx: best } : null;
   }
-  window.LX360Voice = { match, norm };
+  window.LX360Voice = { match, norm, get engine() { return engine; } };
 
-  /* ---------- recognition ---------- */
+  /* ---------- recognition ----------
+     Primary: LignoX's own speech server (open-source Vosk, Persian model, limited to the answer vocabulary);
+     the browser only records the short answer and sends it, nothing to download.
+     Fallback: the browser's own SpeechRecognition when the server cannot be reached. */
+  const STT_URL = window.LX360_STT_URL || "https://stt.lignox.ir/v1/stt";
+  let engine = null, vLoading = null, vPct = 0, cap = null;
   let rec = null, micOn = true, srOK = !!SR, misses = 0, qid = null, handled = false, restarts = 0;
+  const wav16 = (chunks, rate) => { // Float32 chunks @rate → 16 kHz 16-bit mono WAV
+    const len = chunks.reduce((n, c) => n + c.length, 0), src = new Float32Array(len); let o = 0; chunks.forEach(c => { src.set(c, o); o += c.length; });
+    const ratio = rate / 16000, n = Math.floor(len / ratio), pcm = new Int16Array(n);
+    for (let i = 0; i < n; i++) { const a = Math.floor(i * ratio), z = Math.min(len, Math.floor((i + 1) * ratio)); let sum = 0; for (let j = a; j < z; j++) sum += src[j]; const v = sum / Math.max(1, z - a); pcm[i] = Math.max(-1, Math.min(1, v)) * 32767; }
+    const buf = new ArrayBuffer(44 + n * 2), d = new DataView(buf), w = (p, t) => { for (let i = 0; i < t.length; i++) d.setUint8(p + i, t.charCodeAt(i)); };
+    w(0, "RIFF"); d.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 16000, true); d.setUint32(28, 32000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, "data"); d.setUint32(40, n * 2, true);
+    new Int16Array(buf, 44).set(pcm); return new Blob([buf], { type: "audio/wav" });
+  };
+  async function sendClip(blob) {
+    state("در حال تشخیص پاسخ…");
+    try {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+      const r = await fetch(STT_URL, { method: "POST", body: blob, headers: { "content-type": "audio/wav" }, signal: ctl.signal }); clearTimeout(t);
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json(); const alts = (j.alternatives && j.alternatives.length ? j.alternatives : [j.text || ""]).filter(Boolean);
+      if (!alts.length) { handled = true; return onAnswer([""]); }
+      heard(`شما: <b>${alts[0].replace(/[<>&]/g, "")}</b>`); handled = true; onAnswer(alts);
+    } catch (e) { handled = true; state("ارتباط با سرور گفتار برقرار نشد؛ گزینه را لمس کنید یا دوباره بگویید."); setTimeout(() => { if (curQuiz() && curQuiz().dataset.qid === qid && !speaking) listen(); }, 1500); }
+  }
+  function voskLoad() { // connect the recorder to LignoX's speech server
+    if (vLoading) return vLoading;
+    vLoading = (async () => {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 5000);
+      const h = await fetch(STT_URL.replace(/\/v1\/stt$/, "/health"), { signal: ctl.signal }); clearTimeout(t); if (!h.ok) throw new Error("health");
+      unlock(); if (!micStream) await micInit(); if (!micStream || !actx) throw new Error("no mic");
+      const src = actx.createMediaStreamSource(micStream), node = actx.createScriptProcessor(4096, 1, 1), mute = actx.createGain(); mute.gain.value = 0;
+      cap = { chunks: [], pre: [], on: false, sil: 0, len: 0, floor: .01 };
+      const per = 4096 / actx.sampleRate;
+      node.onaudioprocess = e => {
+        if (!listening || engine !== "server" || handled) { cap.chunks = []; cap.on = false; cap.pre = []; return; }
+        const x = new Float32Array(e.inputBuffer.getChannelData(0)); let ss = 0; for (let i = 0; i < x.length; i++) ss += x[i] * x[i]; const r = Math.sqrt(ss / x.length);
+        const th = Math.max(.018, cap.floor * 3.2);
+        if (!cap.on) { cap.floor = cap.floor * .95 + r * .05; cap.pre.push(x); if (cap.pre.length > 3) cap.pre.shift(); if (r > th) { cap.on = true; cap.chunks = cap.pre.slice(); cap.sil = 0; cap.len = 0; state("در حال شنیدن…"); } return; }
+        cap.chunks.push(x); cap.len += per; cap.sil = r > th * .7 ? 0 : cap.sil + per;
+        if (cap.sil > .8 || cap.len > 8) { const clip = wav16(cap.chunks, actx.sampleRate); cap.chunks = []; cap.on = false; cap.pre = []; listening = false; panel.classList.remove("is-listening"); sendClip(clip); }
+      };
+      src.connect(node); node.connect(mute); mute.connect(actx.destination);
+      engine = "server"; return true;
+    })().catch(err => { vLoading = null; engine = srOK ? "web" : "none"; if (micStream && engine === "web") { micStream.getTracks().forEach(t => t.stop()); micStream = null; micAn = null; } return false; });
+    return vLoading;
+  }
   function stopRec() { listening = false; panel.classList.remove("is-listening"); if (rec) { try { rec.onend = null; rec.abort(); } catch (e) { /* ignore */ } rec = null; } }
   function listen() {
     stopRec(); if (!micOn || mode !== "voice" || !curQuiz()) return;
-    if (!srOK) { state("جواب را با لمس یکی از گزینه‌ها ثبت کنید."); return; }
-    handled = false; rec = new SR(); rec.lang = "fa-IR"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 4;
+    handled = false;
+    if (engine === "server") { listening = true; panel.classList.add("is-listening"); state("گوش می‌دهم… جوابتان را بگویید"); return; }
+    if (engine === null) { state("در حال اتصال به سرور گفتار… (می‌توانید گزینه را لمس کنید)"); vLoading && vLoading.then(() => { if (!handled && curQuiz() && curQuiz().dataset.qid === qid && !speaking) listen(); }); return; }
+    if (engine !== "web" || !srOK) { state("جواب را با لمس یکی از گزینه‌ها ثبت کنید."); return; }
+    rec = new SR(); rec.lang = "fa-IR"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 4;
+    let gotSound = false;
     rec.onstart = () => { listening = true; panel.classList.add("is-listening"); state("گوش می‌دهم… جوابتان را بگویید"); };
+    rec.onsoundstart = () => { gotSound = true; };
     rec.onresult = e => {
       const r = e.results[e.results.length - 1], alts = [...r].map(a => a.transcript);
       heard(`شما: <b>${alts[0].replace(/[<>&]/g, "")}</b>`);
       if (r.isFinal && !handled) { handled = true; onAnswer(alts); }
     };
     rec.onerror = e => {
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") { srOK = false; note("دسترسی میکروفون داده نشد. می‌توانید گزینه‌ها را لمس کنید یا از نوار آدرس مرورگر اجازه‌ی میکروفون را بدهید."); }
-      else if (e.error === "network" || e.error === "language-not-supported") { srOK = false; note("سرویس تشخیص گفتار مرورگر در دسترس نیست. سؤال‌ها همچنان خوانده می‌شوند؛ گزینه را لمس کنید."); }
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") { srOK = false; note("دسترسی میکروفون داده نشد. گزینه‌ها را لمس کنید یا از نوار آدرس مرورگر اجازه‌ی میکروفون را بدهید."); }
+      else if (e.error === "network" || e.error === "language-not-supported" || e.error === "audio-capture") { srOK = false; note("تشخیص گفتار مرورگر در دسترس نیست؛ گزینه را لمس کنید."); }
     };
     rec.onend = () => { listening = false; panel.classList.remove("is-listening"); rec = null;
-      if (!handled && mode === "voice" && micOn && srOK && curQuiz() && curQuiz().dataset.qid === qid && restarts++ < 6) setTimeout(listen, 250);
-      else if (!handled) state(srOK ? "برای جواب، گزینه را لمس کنید یا «تکرار سؤال» را بزنید." : "جواب را با لمس یکی از گزینه‌ها ثبت کنید."); };
+      if (!handled && mode === "voice" && micOn && srOK && curQuiz() && curQuiz().dataset.qid === qid && restarts++ < 4) setTimeout(listen, 300);
+      else if (!handled) state("برای جواب، گزینه را لمس کنید یا «تکرار سؤال» را بزنید."); };
     try { rec.start(); } catch (e) { srOK = false; state("جواب را با لمس یکی از گزینه‌ها ثبت کنید."); }
   }
   async function onAnswer(alts) {
@@ -188,7 +242,7 @@
     const btns = [...card.querySelectorAll(".x-opt")], likert = !card.querySelector(".x-choice");
     const labels = btns.map(b => (b.querySelector("span") || b).textContent);
     let m = null; for (const a of alts) { m = match(a, labels, likert); if (m) break; }
-    if (!m) { misses++; if (misses <= 2) { await say("retry"); listen(); } else state("برای جواب، گزینه را لمس کنید یا دوباره بگویید."); if (misses > 2) listen(); return; }
+    if (!m) { misses++; if (misses <= 2) { await say("retry"); } else state("متوجه نشدم؛ دوباره بگویید یا گزینه را لمس کنید."); listen(); return; }
     misses = 0;
     if (m.cmd === "repeat") return ask(true);
     if (m.cmd === "back") { const b = $("qBack"); if (b) b.click(); return; }
@@ -218,10 +272,11 @@
       <button type="button" id="vxGoText"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span><b>فرم متنی</b><small>همان روش قبلی؛ گزینه‌ها را خودتان انتخاب می‌کنید.</small></span></button></div>`;
     $("vxGoVoice").onclick = () => setMode("voice");
     $("vxGoText").onclick = () => setMode("text");
+    view.style.display = "none"; panel.scrollIntoView({ block: "center", behavior: "smooth" });
   }
   async function setMode(m) {
-    mode = m; localStorage.setItem(MK, m); stopRec(); audio.pause(); speaking = false;
-    if (m === "voice") { unlock(); liveUI(); state("در حال آماده‌سازی…"); const ok = await micInit(); if (!ok) { note("میکروفون در دسترس نیست. سؤال‌ها خوانده می‌شوند و جواب را با لمس گزینه ثبت می‌کنید."); micOn = false; const b = $("vxMic"); if (b) b.textContent = "وصل میکروفون"; } if (!SR) note("مرورگر شما تشخیص گفتار فارسی ندارد (بهترین تجربه: Chrome). سؤال‌ها خوانده می‌شوند و جواب را لمس می‌کنید."); }
+    mode = m; modeSet(m); stopRec(); audio.pause(); speaking = false; view.style.display = "";
+    if (m === "voice") { unlock(); liveUI(); state("در حال آماده‌سازی…"); const ok = await micInit(); if (!ok) { note("میکروفون در دسترس نیست. سؤال‌ها خوانده می‌شوند و جواب را با لمس گزینه ثبت می‌کنید."); micOn = false; const b = $("vxMic"); if (b) b.textContent = "وصل میکروفون"; } else voskLoad().then(ok2 => { if (!ok2 && engine !== "web") note("تشخیص گفتار در دسترس نیست؛ سؤال‌ها خوانده می‌شوند و جواب را لمس می‌کنید."); }); }
     sync(true);
     if (m === "voice") ask(false);
   }
@@ -234,6 +289,7 @@
   let lastQid = null;
   function sync(force) {
     const card = curQuiz(), inQuiz = !!card;
+    if (inQuiz && !wasQuiz && !force) { const m0 = modeGet(); if (m0 !== mode) { mode = m0; if (mode === "voice") { liveUI(); micInit().then(ok => { if (ok) voskLoad(); }); } } }
     if (inQuiz) {
       if (mode === "text") { panel.hidden = true; addSwitch(); }
       else { panel.hidden = false; if (mode === "ask" && (force || !bodyEl.querySelector(".vx-choose"))) chooser(); }
