@@ -4,7 +4,10 @@
 (() => {
   "use strict";
   const view = document.getElementById("view"); if (!view) return;
-  const BASE = "/assets/v2/360/voice/fa/", IMG = "/assets/img/mascot/", SK = "lx360.sound";
+  const EN = (document.documentElement.lang || "").toLowerCase().startsWith("en");
+  const T = EN ? { on: "Voice on", off: "Voice off", play: "Play question", mute: "Mute the advisor", unmute: "Play the advisor's voice", name: "LignoX advisor" }
+               : { on: "صدا روشن", off: "صدا خاموش", play: "پخش سؤال", mute: "قطع صدای مشاور", unmute: "پخش صدای مشاور", name: "مشاور لیگنواکس" };
+  const BASE = "/assets/v2/360/voice/" + (EN ? "en" : "fa") + "/", IMG = "/assets/img/mascot/", SK = "lx360.sound";
   let soundOn = localStorage.getItem(SK) !== "off";
   let lines = {}; fetch(BASE + "manifest.json").then(r => r.json()).then(j => { lines = j.lines || {}; }).catch(() => {});
 
@@ -65,7 +68,7 @@
         <div class="nx-head"><img src="${IMG}robot_head.webp" alt="" />${faceSVG}</div>
       </div>
       <div class="nx-desk" aria-hidden="true"></div>
-      <p class="nx-name">مشاور لیگنواکس</p>
+      <p class="nx-name">${T.name}</p>
     </div>`;
   }
 
@@ -75,8 +78,8 @@
     if (!el.btn) return;
     const on = soundOn && !blocked;
     el.btn.setAttribute("aria-pressed", String(soundOn));
-    el.btn.setAttribute("aria-label", soundOn ? "قطع صدای مشاور" : "پخش صدای مشاور");
-    el.btn.innerHTML = icon(on) + `<span>${blocked && soundOn ? "پخش سؤال" : soundOn ? "صدا روشن" : "صدا خاموش"}</span>`;
+    el.btn.setAttribute("aria-label", soundOn ? T.mute : T.unmute);
+    el.btn.innerHTML = icon(on) + `<span>${blocked && soundOn ? T.play : soundOn ? T.on : T.off}</span>`;
     el.btn.classList.toggle("is-off", !on); el.btn.classList.toggle("is-wait", blocked && soundOn);
     card.classList.toggle("nx-speaking", speaking);
   }

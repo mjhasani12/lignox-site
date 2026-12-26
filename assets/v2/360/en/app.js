@@ -219,6 +219,7 @@
         <span class="x-saved" aria-live="polite">${answered ? "Answers saved" : ""}</span>
         <button type="button" class="btn btn-primary btn-sm" id="qNext" ${state.answers[q.id] ? "" : "disabled"}>${i === qs.length - 1 ? "See results" : "Next question"}</button></div>
     </div>`;
+    view.firstElementChild.dataset.qid = q.id;
     const pick = ans => {
       state.answers[q.id] = ans; save();
       const nq = list(); const j = nq.findIndex(x => x.id === q.id);
