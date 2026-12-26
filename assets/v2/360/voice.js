@@ -1,6 +1,6 @@
 /* LignoX 360 – voice interview mode.
    The LignoX mascot reads each question (pre-recorded with the open-source Piper TTS, voice fa_IR-amir-medium),
-   listens through the browser's speech recognition, maps the answer to an option and presses the same button the
+   listens through the browser's free speech recognition (Google, fa-IR), maps the answer to an option and presses the same button the
    classic form uses, so answers, scoring and the report stay exactly as before. The classic form is one tap away. */
 (() => {
   "use strict";
@@ -65,7 +65,12 @@
     } catch (e) { /* plays without lip-sync analysis */ }
   }
   const rms = (A, B) => { if (!A) return 0; A.getByteTimeDomainData(B); let s = 0; for (let i = 0; i < B.length; i++) { const v = (B[i] - 128) / 128; s += v * v; } return Math.sqrt(s / B.length); };
+  async function micPermit() { // ask once for the mic, then release it so Chrome's recognizer can own the microphone
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return !!SR;
+    try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); return true; } catch (e) { return false; }
+  }
   async function micInit() {
+    if (!STT_URL) return micPermit();
     if (micStream || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return !!micStream;
     try {
       micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
@@ -165,11 +170,10 @@
   window.LX360Voice = { match, norm, get engine() { return engine; } };
 
   /* ---------- recognition ----------
-     Primary: LignoX's own speech server (open-source Vosk, Persian model, limited to the answer vocabulary);
-     the browser only records the short answer and sends it, nothing to download.
-     Fallback: the browser's own SpeechRecognition when the server cannot be reached. */
-  const STT_URL = window.LX360_STT_URL || "https://stt.lignox.ir/v1/stt";
-  let engine = null, vLoading = null, vPct = 0, cap = null;
+     Primary: the browser's free speech recognition (Google's service in Chrome/Edge, fa-IR), no server of ours.
+     Optional: set window.LX360_STT_URL to a self-hosted Vosk server to record clips and send them there instead. */
+  const STT_URL = window.LX360_STT_URL || "";   // optional self-hosted server; empty = use Google's free browser recognition
+  let engine = STT_URL ? null : (SR ? "web" : "none"), vLoading = null, vPct = 0, cap = null;
   let rec = null, micOn = true, srOK = !!SR, misses = 0, qid = null, handled = false, restarts = 0;
   const wav16 = (chunks, rate) => { // Float32 chunks @rate → 16 kHz 16-bit mono WAV
     const len = chunks.reduce((n, c) => n + c.length, 0), src = new Float32Array(len); let o = 0; chunks.forEach(c => { src.set(c, o); o += c.length; });
@@ -191,6 +195,7 @@
     } catch (e) { handled = true; state("ارتباط با سرور گفتار برقرار نشد؛ گزینه را لمس کنید یا دوباره بگویید."); setTimeout(() => { if (curQuiz() && curQuiz().dataset.qid === qid && !speaking) listen(); }, 1500); }
   }
   function voskLoad() { // connect the recorder to LignoX's speech server
+    if (!STT_URL) return Promise.resolve(engine === "web");
     if (vLoading) return vLoading;
     vLoading = (async () => {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 5000);
@@ -230,7 +235,8 @@
     };
     rec.onerror = e => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") { srOK = false; note("دسترسی میکروفون داده نشد. گزینه‌ها را لمس کنید یا از نوار آدرس مرورگر اجازه‌ی میکروفون را بدهید."); }
-      else if (e.error === "network" || e.error === "language-not-supported" || e.error === "audio-capture") { srOK = false; note("تشخیص گفتار مرورگر در دسترس نیست؛ گزینه را لمس کنید."); }
+      else if (e.error === "network") { srOK = false; note("سرویس تشخیص گفتار گوگل در دسترس نیست (روی برخی اینترنت‌های داخل ایران مسدود است). گزینه را لمس کنید."); }
+      else if (e.error === "language-not-supported" || e.error === "audio-capture") { srOK = false; note("تشخیص گفتار فارسی در این مرورگر در دسترس نیست؛ از Chrome یا Edge استفاده کنید یا گزینه را لمس کنید."); }
     };
     rec.onend = () => { listening = false; panel.classList.remove("is-listening"); rec = null;
       if (!handled && mode === "voice" && micOn && srOK && curQuiz() && curQuiz().dataset.qid === qid && restarts++ < 4) setTimeout(listen, 300);
