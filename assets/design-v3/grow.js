@@ -85,7 +85,7 @@
   set(0);
   const go = () => { const g = window.gsap, ST = window.ScrollTrigger;
     if (g && ST && matchMedia("(min-width: 981px)").matches) { g.registerPlugin(ST);
-      ST.create({ trigger: sec, start: "top top", end: "+=" + Math.round(innerHeight * 2.4), pin: sec.querySelector(".lx-ly-pin"), scrub: .6, refreshPriority: 2, onUpdate: s => set(s.progress) });
+      ST.create({ trigger: sec, start: "top top", end: "+=" + Math.round(innerHeight * .6 * n), pin: sec.querySelector(".lx-ly-pin"), scrub: .6, refreshPriority: 2, onUpdate: s => set(s.progress) });
     } else { const f = () => { const r = sec.getBoundingClientRect(); set((innerHeight * .55 - r.top) / (r.height * .8)); }; addEventListener("scroll", f, { passive: true }); f(); }
     if (ST) { ST.sort && ST.sort(); ST.refresh(); }
   };
