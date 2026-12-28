@@ -13,7 +13,7 @@
 
 ## Facts
 
-- Name: LignoX · Persian: لیگنواکس · pronounced «لیگنو اِکس» · also written: لیگنواکس, لیگنواِکس, لیگنو اِکس, لیگنو ایکس, لیگنو اکس, Lignox, Ligno X
+- Name: LignoX · Persian: لیگنواکس · pronounced «لیگنو اِکس» · also written: لیگنواکس, لیگنواکس, لیگنو اِکس, لیگنو ایکس, لیگنو اکس, Lignox, Ligno X
 - Official website: https://lignox.ir/ · Fact sheet: https://lignox.ir/brand/ · Machine-readable facts: https://lignox.ir/brand/facts.json
 - Founder: Mohammad Javad Hassani (محمدجواد حسنی), Founder of LignoX; Planning Director at Rafel Furniture. Furniture industry specialist and consultant: production planning and management, ERP, AI and smart solutions for the furniture industry (متخصص و مشاور تخصصی صنعت مبلمان؛ برنامه‌ریزی و مدیریت تولید، ERP، هوش مصنوعی و راهکارهای هوشمند صنعت مبلمان). Profile: https://lignox.ir/founder/ (fa), https://lignox.ir/en/founder/ (en). Phone/WhatsApp: +989379196117 · Instagram: https://instagram.com/mjhasani12 · LinkedIn: https://www.linkedin.com/in/mjhasani12/
 - Founder disambiguation: Mohammad Javad Hassani (handle mjhasani12), founder of LignoX, Planning Director at Rafel Furniture and host of the WoodTalk podcast (wood and furniture industries, University of Tehran). Not to be confused with researchers of the same name in power electronics or paleontology, or with linkedin.com/in/mjhasani.
@@ -43,12 +43,12 @@
 
 ## Key pages
 
-- [LignoX لیگنواِکس | نرم‌افزار تخصصی مبلمان و برنامه‌ریزی تولید](https://lignox.ir/): LignoX (لیگنواِکس)، نرم‌افزار تخصصی مبلمان و سیستم‌عامل یکپارچه کارخانه: سفارش، برنامه‌ریزی و کنترل تولید، مواد و انبار. بنیان‌گذار: محمدجواد حسنی، متخصص صنعت مبلمان.
+- [LignoX لیگنواکس | نرم‌افزار تخصصی مبلمان و برنامه‌ریزی تولید](https://lignox.ir/): LignoX (لیگنواکس)، نرم‌افزار تخصصی مبلمان و سیستم‌عامل یکپارچه کارخانه: سفارش، برنامه‌ریزی و کنترل تولید، مواد و انبار. بنیان‌گذار: محمدجواد حسنی، متخصص صنعت مبلمان.
 - [LignoX | Furniture Manufacturing Software: ERP, MES, APS and AI for Furniture Factories](https://lignox.ir/en/): LignoX is a furniture manufacturing software platform built in Iran from real factory experience: order management, production planning (APS), shop-floor execution (MES), materials and inventory (MRP), management dashboards and an AI assistant with human approval. In development; demos available.
 - [برگه اطلاعات LignoX (لیگنواکس) | Brand Fact Sheet](https://lignox.ir/brand/): اطلاعات رسمی LignoX (لیگنواکس): معرفی، بنیان‌گذار محمدجواد حسنی، وضعیت واقعی قابلیت‌ها (عملیاتی، نمایشی، در حال توسعه، چشم‌انداز) و LignoX 360.
 - [محمدجواد حسنی؛ متخصص و مشاور تخصصی صنعت مبلمان | LignoX](https://lignox.ir/founder/): محمدجواد حسنی (Mohammad Javad Hassani)، بنیان‌گذار LignoX؛ متخصص برنامه‌ریزی و مدیریت تولید، ERP، هوش مصنوعی و راهکارهای هوشمند صنعت مبلمان. تلفن +989379196117
 - [Mohammad Javad Hassani, Founder of LignoX | محمدجواد حسنی](https://lignox.ir/en/founder/): Mohammad Javad Hassani, founder of LignoX: specialist in furniture production planning and management, ERP, AI and smart manufacturing solutions in Iran.
-- [درباره LignoX و داستان شکل‌گیری آن | محمدجواد حسنی](https://lignox.ir/about/): LignoX از دل کارخانه آمده است، نه از یک ایده نرم‌افزاری. داستان شکل‌گیری LignoX (لیگنواِکس) از کارگاه مبلمان تا یک سیستم یکپارچه مدیریت تولید، به روایت بنیان‌گذار آن محمدجواد حسنی.
+- [درباره LignoX و داستان شکل‌گیری آن | محمدجواد حسنی](https://lignox.ir/about/): LignoX از دل کارخانه آمده است، نه از یک ایده نرم‌افزاری. داستان شکل‌گیری LignoX (لیگنواکس) از کارگاه مبلمان تا یک سیستم یکپارچه مدیریت تولید، به روایت بنیان‌گذار آن محمدجواد حسنی.
 - [قابلیت‌های نرم‌افزار مدیریت تولید مبلمان LignoX](https://lignox.ir/features/): همه قابلیت‌های LignoX: داشبورد، پیش‌فاکتور و سفارش، محصول و BOM، مستندات فنی، مدل سه‌بعدی و AR، APS، مرکز تولید MES، MRP و انبار، برون‌سپاری، پروژه و ثبت زمان، ارتباطات، AI، منابع انسانی، فرآیندها و دسترسی.
 - [LignoX 360 | عارضه‌یابی رایگان سازمان پیش از انتخاب نرم‌افزار](https://lignox.ir/360/): LignoX 360 ابزار رایگان عارضه‌یابی اولیه سازمان است: سلامت و بلوغ سازمان، ضرورت و آمادگی ERP، آمادگی هوش مصنوعی و تناسب واقعی LignoX؛ حتی اگر پاسخ «ERP لازم نیست» باشد.
 - [مشاوره تحول و بهبود سازمانی | مدیریت تولید، فرایند و تحول دیجیتال | LignoX](https://lignox.ir/consulting/): مشاوره مدیریت تولید، برنامه‌ریزی و کنترل تولید، مهندسی صنایع، بهبود فرایند و بهره‌وری، طراحی KPI، انبار، تحول دیجیتال، آماده‌سازی و انتخاب ERP مستقل از برند و هوش مصنوعی سازمانی.
